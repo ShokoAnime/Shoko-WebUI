@@ -123,6 +123,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.1-dev.3",
+      "minServerVersion": "6.0.0-dev.503",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.3/Shoko-WebUI-v2.6.1-dev.3.zip",
+      "checksum": "sha256:bd1bbb53264d41b84a6b69497b6d8b91929a7355fe5b6049af418f8e3af9ab1f",
+      "commit": "604e110b108257b17d2637a6fbe50d5f6112f83c",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.503** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.503** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(filter): keep OR between conditions when loading a preset by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1535\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.1-dev.2...v2.6.1-dev.3\n"
+    },
+    {
       "version": "2.6.1-dev.2",
       "minServerVersion": "6.0.0-dev.503",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.2/Shoko-WebUI-v2.6.1-dev.2.zip",
