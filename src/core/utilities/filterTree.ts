@@ -110,16 +110,16 @@ const parseAtomicCondition = (condition: FilterCondition, catalog: FilterExpress
   }
 };
 
-// Only leaves of the same expression AND the same mergeable value kind combine - and only
-// when neither is itself negated, since a negated multi/multiPair value can't be folded
-// into a shared value list without losing its per-value Not semantics.
-const mergeKey = (node: TreeNode): string | null => {
-  if (node.kind !== 'leaf') return null;
-  if (node.value.kind === 'tag') return `tag:${node.expression}`;
-  if ((node.value.kind === 'multi' || node.value.kind === 'multiPair') && !node.negate) {
-    return `${node.value.kind}:${node.expression}`;
-  }
-  return null;
+// Leaves of the same expression combine only when one shared value list means the same as
+// the separate leaves: a tag list is always And-joined, a multi/multiPair list joins every
+// value with a single match operator, and a negated leaf can't share its list at all.
+const mergeKey = (node: TreeNode, operator: 'And' | 'Or'): string | null => {
+  if (node.kind !== 'leaf' || node.negate) return null;
+  const { value } = node;
+  if (value.kind === 'boolean') return null;
+  if (value.kind === 'tag') return operator === 'And' ? `tag:${node.expression}` : null;
+  if (value.values.length > 1 && value.match !== operator) return null;
+  return `${value.kind}:${node.expression}`;
 };
 
 const mergeTwoLeaves = (first: LeafNode, second: LeafNode, operator: 'And' | 'Or'): LeafNode => {
@@ -147,8 +147,8 @@ const mergeTwoLeaves = (first: LeafNode, second: LeafNode, operator: 'And' | 'Or
 const mergeGroupChildren = (children: TreeNode[], operator: 'And' | 'Or'): TreeNode[] => {
   const merged: TreeNode[] = [];
   children.forEach((child) => {
-    const key = mergeKey(child);
-    const existingIndex = key === null ? -1 : merged.findIndex(item => mergeKey(item) === key);
+    const key = mergeKey(child, operator);
+    const existingIndex = key === null ? -1 : merged.findIndex(item => mergeKey(item, operator) === key);
     if (existingIndex === -1) {
       merged.push(child);
     } else {
@@ -180,9 +180,13 @@ const parseNode = (condition: FilterCondition, catalog: FilterExpression[]): Tre
   }
 
   if (condition.Type === 'Not' && (condition.Left?.Type === 'And' || condition.Left?.Type === 'Or')) {
-    const innerGroup = parseNode(condition.Left, catalog);
-    if (innerGroup.kind === 'unsupported') return unsupported(condition);
-    return { ...innerGroup, negate: !innerGroup.negate };
+    const inner = parseNode(condition.Left, catalog);
+    if (inner.kind === 'unsupported') return unsupported(condition);
+    // A tag row has no NOT toggle, so it needs a group to show the negation.
+    if (inner.kind === 'leaf' && inner.value.kind === 'tag') {
+      return { id: generateNodeId(), kind: 'group', operator: 'And', negate: true, children: [inner] };
+    }
+    return { ...inner, negate: !inner.negate };
   }
 
   return parseAtomicCondition(condition, catalog);
