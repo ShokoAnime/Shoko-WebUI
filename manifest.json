@@ -123,6 +123,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.1-dev.2",
+      "minServerVersion": "6.0.0-dev.503",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.2/Shoko-WebUI-v2.6.1-dev.2.zip",
+      "checksum": "sha256:bd4173745b6696163cf7eb28d37a6830477fb3a306594fe4341059ef4dad3a6f",
+      "commit": "33ccb1ba9aee28d5a43f70c93402c05a232ff493",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.503** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.503** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* refactor(settings): name layout regions and add SettingsSection by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1528\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.1-dev.1...v2.6.1-dev.2\n"
+    },
+    {
       "version": "2.6.1-dev.1",
       "minServerVersion": "6.0.0-dev.503",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.1/Shoko-WebUI-v2.6.1-dev.1.zip",
