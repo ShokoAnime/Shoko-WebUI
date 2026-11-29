@@ -1,6 +1,9 @@
 import { PaneSpinner } from '@/components/Calendar/PaneState';
 import DynamicField from '@/components/Dynamic/DynamicField';
 import AiringProviderList from '@/components/Settings/AiringScheduleSettings/AiringProviderList';
+import SettingsDivider from '@/components/Settings/SettingsDivider';
+import SettingsHeader from '@/components/Settings/SettingsHeader';
+import SettingsSection from '@/components/Settings/SettingsSection';
 import { sortAiringProviders, withAiringOption, withAiringProviders } from '@/core/react-query/airing-schedule/draft';
 import {
   useAiringProvidersQuery,
@@ -39,17 +42,13 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
 
   return (
     <>
-      <title>Settings &gt; Airing Schedule | Shoko</title>
-      <div className="flex flex-col gap-y-1">
-        <div className="text-xl font-semibold">Airing Schedule</div>
-        <div>
-          Choose the providers Shoko gets broadcast and streaming times from. A provider is active while any of its
-          kinds is on. Everything here waits for Save at the bottom of the page, except a provider&apos;s own settings,
-          which are saved with their own button.
-        </div>
-      </div>
+      <SettingsHeader title="Airing Schedule">
+        Choose the providers Shoko gets broadcast and streaming times from. A provider is active while any of its kinds
+        is on. Everything here waits for Save at the bottom of the page, except a provider&apos;s own settings, which
+        are saved with their own button.
+      </SettingsHeader>
 
-      <div className="border-b border-panel-border" />
+      <SettingsDivider />
 
       {providers.length === 0
         ? <div className="opacity-65">No airing schedule provider is installed.</div>
@@ -60,10 +59,9 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
           />
         )}
 
-      <div className="border-b border-panel-border" />
+      <SettingsDivider />
 
-      <div className="flex flex-col gap-y-6">
-        <div className="font-semibold">General Options</div>
+      <SettingsSection title="General Options">
         {getOptionKeys(schema).map(key => (
           <div className="flex flex-col gap-y-1" key={key}>
             <DynamicField
@@ -77,7 +75,7 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
             )}
           </div>
         ))}
-      </div>
+      </SettingsSection>
     </>
   );
 };
