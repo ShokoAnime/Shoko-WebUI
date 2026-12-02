@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { mdiMinusCircleOutline } from '@mdi/js';
+import { Icon } from '@mdi/react';
 import { filter, map } from 'lodash';
 
 import Button from '@/components/Input/Button';
@@ -196,26 +198,32 @@ const MultiValueCriteriaModal = ({ catalogEntry, node, onClose, onRemove, show }
         )
         : (
           <div className="flex flex-col gap-y-4">
-            <ParameterInput
-              id="parameter"
-              label={firstLabel}
-              onChange={setFirstValue}
-              onSubmit={addEnteredEntry}
-              possibleValues={catalogEntry.PossibleParameters}
-              type={catalogEntry.Parameter}
-              value={firstValue}
-            />
-            {isPair && (
-              <ParameterInput
-                id="secondParameter"
-                label={secondLabel}
-                onChange={setSecondValue}
-                onSubmit={addEnteredEntry}
-                possibleValues={catalogEntry.PossibleSecondParameters}
-                type={catalogEntry.SecondParameter}
-                value={secondValue}
-              />
-            )}
+            <div className="flex gap-x-4">
+              <div className="min-w-0 grow basis-0">
+                <ParameterInput
+                  id="parameter"
+                  label={firstLabel}
+                  onChange={setFirstValue}
+                  onSubmit={addEnteredEntry}
+                  possibleValues={catalogEntry.PossibleParameters}
+                  type={catalogEntry.Parameter}
+                  value={firstValue}
+                />
+              </div>
+              {isPair && (
+                <div className="min-w-0 grow basis-0">
+                  <ParameterInput
+                    id="secondParameter"
+                    label={secondLabel}
+                    onChange={setSecondValue}
+                    onSubmit={addEnteredEntry}
+                    possibleValues={catalogEntry.PossibleSecondParameters}
+                    type={catalogEntry.SecondParameter}
+                    value={secondValue}
+                  />
+                </div>
+              )}
+            </div>
             <div className="flex justify-end font-semibold">
               <Button
                 onClick={addEnteredEntry}
@@ -230,17 +238,21 @@ const MultiValueCriteriaModal = ({ catalogEntry, node, onClose, onRemove, show }
         )}
       <div className="flex grow flex-col gap-y-4">
         <div className="font-semibold">Selected Values</div>
-        <div className="flex grow basis-0 overflow-y-auto rounded-lg bg-panel-input p-4">
-          <div className="flex w-full flex-col gap-y-2 overflow-y-auto bg-panel-input">
+        <div className="flex min-h-40 grow basis-0 overflow-y-auto rounded-lg bg-panel-input p-4">
+          <div className="flex w-full flex-col gap-y-1 overflow-y-auto bg-panel-input">
             {map(usedDisplayValues, value => (
-              <div
-                onClick={() => {
-                  removeEntry(value);
-                }}
-                key={value}
-                className="cursor-pointer capitalize"
-              >
-                {value}
+              <div className="flex justify-between pr-4 leading-tight" key={value}>
+                <span className="capitalize">{value}</span>
+                <div onClick={() => removeEntry(value)}>
+                  <Icon
+                    className="cursor-pointer text-panel-icon-danger"
+                    path={mdiMinusCircleOutline}
+                    size={1}
+                    data-tooltip-id="tooltip"
+                    data-tooltip-content="Remove Value"
+                    data-tooltip-delay-show={500}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -252,6 +264,7 @@ const MultiValueCriteriaModal = ({ catalogEntry, node, onClose, onRemove, show }
           onClick={handleSave}
           buttonType="primary"
           className="px-6 py-2"
+          disabled={usedDisplayValues.length === 0}
         >
           Save
         </Button>
