@@ -47,11 +47,18 @@ class FilterExpressionHelp {
     string? Right;         // required type of the Right slot, if this expression has one
     string? Parameter;     // required type of the constant Parameter slot, if any
     string? SecondParameter;
+    string? ParameterName;       // label for the Parameter input, e.g. "AniDB Character ID"
+    string? SecondParameterName; // label for the SecondParameter input, e.g. "Appearance"
     string[]? PossibleParameters;       // live-computed valid values, e.g. all known tags/years
     string[]? PossibleSecondParameters;
     string[][]? PossibleParameterPairs; // e.g. [year, season] pairs for InSeason
 }
 ```
+
+The server sends one list per parameter: either `PossibleParameters` /
+`PossibleSecondParameters`, or `PossibleParameterPairs`, never both. A
+parameter without a list is free text. The name fields exist from server
+6.0.0-dev.500 (the WebUI's minimum server version is higher).
 
 **`Group` has exactly four values** (`Shoko.Abstractions/Filtering/Expressions/FilterExpressionGroup.cs`):
 `Info`, `Logic`, `Function`, `Selector`. It defaults to `Info` on the base
@@ -111,9 +118,15 @@ The single source of truth for how a catalog entry maps to a leaf widget:
    one place expression identity is checked directly instead of shape,
    because their value source is a separate tag-search API, not
    `PossibleParameters`).
-2. Has `PossibleParameterPairs` → `'multiPair'`.
-3. Has `PossibleParameters`, or `Parameter === 'Number'` → `'multi'`.
-4. Otherwise → `'boolean'`.
+2. Has `PossibleParameterPairs` or a `SecondParameter` → `'multiPair'`.
+3. Has `PossibleParameters` or a `Parameter` → `'multi'`.
+4. Otherwise (no parameters) → `'boolean'`.
+
+Any expression that takes a parameter therefore gets a value widget, whether
+or not the server lists values for it. `MultiValueCriteriaModal` picks from one
+list when the server sends pairs or a list for a single parameter, and shows
+one input per parameter otherwise: a select where that parameter is listed,
+free text (a number input for `Number`) where it is not.
 
 ### `parseFilterTree(condition, catalog): GroupNode | null`
 
@@ -239,7 +252,7 @@ tool or hand-crafted against the API directly.
 - **`': '`-joined parameter pairs**: fixed in this system. `LeafValue.multiPair`
   carries real `[string, string]` tuples end-to-end; the join only happens
   transiently inside `MultiValueCriteriaModal` to build a display string for
-  its option list (matched back against the catalog's original pair, not
+  its lists and keys (each value is kept as its raw parameters and never
   re-split, so a value containing `': '` can't be misinterpreted).
 - **`StringSet`-typed `Parameter` values** (`IWithStringSetParameter`, e.g.
   `StringInExpression`, `SetOverlapsExpression`): the server serializes these
