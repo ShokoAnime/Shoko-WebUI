@@ -232,20 +232,21 @@ const StatusPage = () => {
     serverStatusQuery.isError,
   ]);
 
-  // A restart that ends in a failed start or in first-run setup never reaches Started: stop waiting for it
-  // once the answer comes from a new server process.
+  // A restart that ends in a failed start or in first-run setup never reaches Started, and neither may a server
+  // started by hand after a shutdown: stop waiting for it once the answer comes from a new server process.
   useEffect(() => {
     if (lifecycle.action === 'idle') {
       sawOutageRef.current = false;
       if (bootstrappedAt) bootstrappedAtBeforeRestartRef.current = bootstrappedAt;
       return;
     }
-    if (lifecycle.action !== 'restarting' || serverStatusQuery.isError) return;
-    if (serverState !== 'Failed' && serverState !== 'Waiting') return;
+    if (serverStatusQuery.isError) return;
     const previous = bootstrappedAtBeforeRestartRef.current;
-    if (sawOutageRef.current || (!!previous && !!bootstrappedAt && previous !== bootstrappedAt)) {
-      dispatch(clearAction());
-    }
+    const isNewProcess = !!previous && !!bootstrappedAt && previous !== bootstrappedAt;
+    const isRestartOver = (serverState === 'Failed' || serverState === 'Waiting')
+      && (sawOutageRef.current || isNewProcess);
+    // After a shutdown, an outage alone doesn't show that someone started the server again.
+    if (lifecycle.action === 'restarting' ? isRestartOver : isNewProcess) dispatch(clearAction());
   }, [bootstrappedAt, dispatch, lifecycle.action, serverState, serverStatusQuery.isError]);
 
   useEffect(() => {
