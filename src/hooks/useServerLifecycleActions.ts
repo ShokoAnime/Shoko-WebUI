@@ -24,17 +24,19 @@ const useServerLifecycleActions = (returnTo?: string) => {
   const { isPending: isShuttingDown, mutateAsync: requestShutdown } = useServerShutdownMutation();
 
   const statusPath = returnTo ? `/webui/status?redirectTo=${encodeURIComponent(returnTo)}` : '/webui/status';
+  // Coming back lands on `returnTo` again, so replace its history entry or Back would appear to do nothing.
+  const statusOptions = { replace: !!returnTo };
 
   const run = async (action: ServerLifecycleAction, request: () => Promise<unknown>, errorMessage: string) => {
     dispatch(setAction(action));
     try {
       await request();
-      navigate(statusPath);
+      navigate(statusPath, statusOptions);
     } catch (error) {
       console.error(error);
       if (isNetworkError(error)) {
         // Server likely dropped the connection mid-request; treat as success
-        navigate(statusPath);
+        navigate(statusPath, statusOptions);
         return;
       }
       dispatch(clearAction());
