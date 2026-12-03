@@ -9,6 +9,7 @@ import SettingsHeader from '@/components/Settings/SettingsHeader';
 import { useUpdateConfigurationMutation } from '@/core/react-query/configuration/mutations';
 import { useConfigurationQuery } from '@/core/react-query/configuration/queries';
 import { usePluginsQuery } from '@/core/react-query/plugin/queries';
+import { invalidateQueries } from '@/core/react-query/queryClient';
 import toast from '@/core/toast';
 import useSyncedState from '@/hooks/useSyncedState';
 
@@ -37,6 +38,8 @@ const PluginConfigurationSettings = () => {
           return;
         }
         toast.success(`${title} saved!`);
+        // The pending restart is reported with the plugin, not with its settings.
+        invalidateQueries(['plugin', 'list']);
       },
     });
   };
