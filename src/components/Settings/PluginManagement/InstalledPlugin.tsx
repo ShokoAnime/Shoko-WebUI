@@ -8,6 +8,7 @@ import ConfirmationPromptModal from '@/components/Dialogs/ConfirmationPromptModa
 import Button from '@/components/Input/Button';
 import Checkbox from '@/components/Input/Checkbox';
 import InsetPanel from '@/components/Panels/InsetPanel';
+import { useServerStatusQuery } from '@/core/react-query/init/queries';
 import { useDeleteAllPluginVersionsMutation, useUpdatePluginMutation } from '@/core/react-query/plugin/mutations';
 import toast from '@/core/toast';
 import useNavigateVoid from '@/hooks/useNavigateVoid';
@@ -24,6 +25,8 @@ const InstalledPlugin = ({ pendingVersion, plugin }: Props) => {
   const navigate = useNavigateVoid();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [purgeConfiguration, setPurgeConfiguration] = useState(false);
+  // The settings page needs a started server, and this card is also shown after a failed start and during setup.
+  const isServerStarted = useServerStatusQuery().data?.State === 'Started';
 
   const { isPending: isUninstallPending, mutateAsync: uninstallPlugin } = useDeleteAllPluginVersionsMutation();
   const { isPending: isUpdatePending, mutate: updatePlugin } = useUpdatePluginMutation();
@@ -51,7 +54,7 @@ const InstalledPlugin = ({ pendingVersion, plugin }: Props) => {
             </Badge>
           </div>
           <div className="flex gap-x-2">
-            {plugin.Configuration && (
+            {isServerStarted && plugin.Configuration && (
               <Button
                 onClick={() => navigate(`/webui/settings/plugin/config/${plugin.Configuration?.ID}`)}
                 disabled={!plugin.IsActive}
