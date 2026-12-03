@@ -4,7 +4,7 @@ import { useOutletContext } from 'react-router';
 import Button from '@/components/Input/Button';
 import TransitionDiv from '@/components/TransitionDiv';
 import { useLoginMutation } from '@/core/react-query/auth/mutations';
-import { useCompleteSetupMutation } from '@/core/react-query/init/mutations';
+import { useCompleteSetupMutation, useSetDefaultUserMutation } from '@/core/react-query/init/mutations';
 import { useServerStatusQuery } from '@/core/react-query/init/queries';
 import { setSaved as setFirstRunSaved } from '@/core/slices/firstrun';
 import { useDispatch, useSelector } from '@/core/store';
@@ -24,6 +24,7 @@ const StartServer = () => {
 
   const { setIsPersistent } = useOutletContext<OutletContextType>();
   const { mutate: completeSetup } = useCompleteSetupMutation();
+  const { isPending: isUserPending, mutate: setDefaultUser } = useSetDefaultUserMutation();
   const { mutate: login } = useLoginMutation();
   const serverStatusQuery = useServerStatusQuery(pollingInterval);
 
@@ -46,9 +47,19 @@ const StartServer = () => {
   };
 
   const handleStart = () => {
-    setIsPersistent(true);
-    completeSetup();
-    setPollingInterval(500);
+    // Without an account the server would create `Default` with a blank password.
+    if (!user.Username) {
+      navigate('../local-account');
+      return;
+    }
+    // The server only holds the account in memory, so a restart since `Local Account` has dropped it.
+    setDefaultUser(user, {
+      onSuccess: () => {
+        setIsPersistent(true);
+        completeSetup();
+        setPollingInterval(500);
+      },
+    });
   };
 
   useEffect(() => {
@@ -96,7 +107,12 @@ const StartServer = () => {
               && ((!serverStatusQuery.isSuccess && !serverStatusQuery.isError)
                 || serverStatusQuery.data?.State === 'Waiting')
               && (
-                <Button onClick={() => handleStart()} buttonType="primary" className="w-64 py-2 font-semibold">
+                <Button
+                  onClick={() => handleStart()}
+                  buttonType="primary"
+                  className="w-64 py-2 font-semibold"
+                  loading={isUserPending}
+                >
                   Start Server
                 </Button>
               )}
