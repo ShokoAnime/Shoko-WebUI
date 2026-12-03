@@ -10,7 +10,6 @@ import { useServerRestartMutation } from '@/core/react-query/init/mutations';
 import { useServerStatusQuery } from '@/core/react-query/init/queries';
 import { clearAction, setAction } from '@/core/slices/serverLifecycle';
 import { useDispatch, useSelector } from '@/core/store';
-import { dayjs } from '@/core/util';
 import useNavigateVoid from '@/hooks/useNavigateVoid';
 
 import type { ServerLifecycleAction } from '@/core/slices/serverLifecycle';
@@ -244,15 +243,10 @@ const StatusPage = () => {
     if (lifecycle.action !== 'restarting' || serverStatusQuery.isError) return;
     if (serverState !== 'Failed' && serverState !== 'Waiting') return;
     const previous = bootstrappedAtBeforeRestartRef.current;
-    // After a page reload nothing of the old process is left to compare with, so go by when it was asked.
-    const bootedAfterRequest = !!bootstrappedAt && lifecycle.initiatedAt !== null
-      && dayjs(bootstrappedAt).valueOf() > lifecycle.initiatedAt;
-    if (
-      sawOutageRef.current || bootedAfterRequest || (!!previous && !!bootstrappedAt && previous !== bootstrappedAt)
-    ) {
+    if (sawOutageRef.current || (!!previous && !!bootstrappedAt && previous !== bootstrappedAt)) {
       dispatch(clearAction());
     }
-  }, [bootstrappedAt, dispatch, lifecycle.action, lifecycle.initiatedAt, serverState, serverStatusQuery.isError]);
+  }, [bootstrappedAt, dispatch, lifecycle.action, serverState, serverStatusQuery.isError]);
 
   useEffect(() => {
     if (serverState === 'Waiting' && lifecycle.action === 'idle') {
