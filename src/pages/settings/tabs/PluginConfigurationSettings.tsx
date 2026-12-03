@@ -5,6 +5,7 @@ import { isEqual } from 'lodash';
 
 import DynamicForm from '@/components/Dynamic/DynamicForm';
 import Button from '@/components/Input/Button';
+import SettingsDivider from '@/components/Settings/SettingsDivider';
 import SettingsHeader from '@/components/Settings/SettingsHeader';
 import { useUpdateConfigurationMutation } from '@/core/react-query/configuration/mutations';
 import { useConfigurationQuery } from '@/core/react-query/configuration/queries';
@@ -50,7 +51,7 @@ const PluginConfigurationSettings = () => {
         {configuration?.Description ?? 'Saved with the button below, not with the core settings.'}
       </SettingsHeader>
 
-      <div className="border-b border-panel-border" />
+      <SettingsDivider />
 
       {configuration && configuration.RestartPendingFor.length > 0 && (
         <div className="text-sm text-panel-text-warning">
