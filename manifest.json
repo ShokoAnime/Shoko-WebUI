@@ -123,6 +123,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.1-dev.9",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.9/Shoko-WebUI-v2.6.1-dev.9.zip",
+      "checksum": "sha256:afc05bd228f1fce059a06dcb2a16ebf571ac16b69c478b65e7f1d5121899adb7",
+      "commit": "775e3c9984e812cee7e300e10e352546f1d08ed9",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(status): stop waiting on a shutdown once the server is started again by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1537\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.1-dev.8...v2.6.1-dev.9\n"
+    },
+    {
       "version": "2.6.1-dev.8",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.8/Shoko-WebUI-v2.6.1-dev.8.zip",
