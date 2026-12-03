@@ -21,7 +21,7 @@ const SettingsPluginNav = () => {
           {group.map(page => (
             page.CanEmbed
               ? (
-                <SettingsNavLink to={`plugin/config/${groupId}/${page.ID}`} hasTrailingAction key={page.ID}>
+                <SettingsNavLink to={`plugin/page/${groupId}/${page.ID}`} hasTrailingAction key={page.ID}>
                   {page.Name}
                   <button
                     type="button"

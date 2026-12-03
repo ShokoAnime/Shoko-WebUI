@@ -69,7 +69,7 @@ const SettingsPage = () => {
     return ['user-management', 'api-keys', 'hashing-release', 'dynamic', 'scheduled-actions'].includes(path);
   }, [pathname]);
 
-  const isPluginConfigPage = pathname.includes('settings/plugin/config/');
+  const isPluginPage = pathname.includes('settings/plugin/page/');
 
   // Use debounced value for unsaved changes to avoid flashing the toast for certain changes
   useEffect(() => {
@@ -196,7 +196,7 @@ const SettingsPage = () => {
   return (
     <div className="flex min-h-full grow justify-center gap-x-6" ref={containerRef}>
       <SettingsSidebar />
-      <SettingsContentPanel isLoading={settingsQuery.isPending} isPadded={!isPluginConfigPage}>
+      <SettingsContentPanel isLoading={settingsQuery.isPending} isPadded={!isPluginPage}>
         <Outlet context={settingContext} />
         {!isSpecialPage && (
           <SettingsActionBar
