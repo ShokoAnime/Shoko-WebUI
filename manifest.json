@@ -123,6 +123,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.1-dev.7",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.7/Shoko-WebUI-v2.6.1-dev.7.zip",
+      "checksum": "sha256:0bd4501e8699d02e3922eec93f97627883c09a15d7a48c4c9565b83016afbf44",
+      "commit": "159d217a8eef8e1155d5ed86642dd35b3277897f",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(firstrun): add a plugins step to the setup wizard by @revam in https://github.com/ShokoAnime/Shoko-WebUI/pull/1508\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.1-dev.6...v2.6.1-dev.7\n"
+    },
+    {
       "version": "2.6.1-dev.6",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.6/Shoko-WebUI-v2.6.1-dev.6.zip",
