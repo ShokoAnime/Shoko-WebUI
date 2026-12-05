@@ -1,6 +1,6 @@
 {
   "name": "shoko-webui",
-  "version": "2.6.2-dev.1",
+  "version": "2.6.2-dev",
   "private": true,
   "sideEffects": [
     "**/*.css",
