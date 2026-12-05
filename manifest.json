@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.0",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.0/Shoko-WebUI-v2.6.2-dev.0.zip",
+      "checksum": "sha256:b0dacdda11e078ea94e3800af8a8a9fae66c6fa4da87dfccab651a38081a7e38",
+      "commit": "2c3a9f0fe58e0e74c73d1f94cc2a1e13d0d0f754",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(firstrun): don't crash on Start Server when the page is translated by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1538\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.1...v2.6.2-dev.0\n"
+    },
+    {
       "version": "2.6.1-dev.9",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.1-dev.9/Shoko-WebUI-v2.6.1-dev.9.zip",
