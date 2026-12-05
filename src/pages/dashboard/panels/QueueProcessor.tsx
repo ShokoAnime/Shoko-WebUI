@@ -66,7 +66,7 @@ const Title = () => {
       </div>
       {!queue.Running && (
         <>
-          &nbsp;|&nbsp;
+          <span>&nbsp;|&nbsp;</span>
           <div className="text-panel-text-important">
             Paused
           </div>
@@ -79,11 +79,12 @@ const Title = () => {
 const QueueItem = ({ item }: { item: QueueItemType }) => (
   <div className="mr-3 flex items-center justify-between gap-x-2 rounded-md p-3 even:bg-panel-background-alt">
     <div className="flex flex-col gap-y-1 break-all">
+      {/* Changing text gets its own element: React throws on bare text that a page translator has replaced. */}
       <span className="text-sm opacity-65">
-        {item.IsRunning ? item.Title : item.Type}
-        {item.StartTime && ` | ${formatDate(item.StartTime, 'MMMM DD YYYY, HH:mm')}`}
+        <span>{item.IsRunning ? item.Title : item.Type}</span>
+        {item.StartTime && <span>{` | ${formatDate(item.StartTime, 'MMMM DD YYYY, HH:mm')}`}</span>}
       </span>
-      {map(item.Details, (value, key) => `${key}: ${value}`).join(', ')}
+      <span>{map(item.Details, (value, key) => `${key}: ${value}`).join(', ')}</span>
     </div>
     {item.IsRunning && <Icon path={mdiProgressClock} size={1} className="shrink-0 text-panel-text-primary" />}
   </div>
