@@ -134,7 +134,7 @@ async (action: UnknownAction) => {
       const protocol = new JsonHubProtocol();
 
       // oxlint-disable-next-line no-bitwise -- allow the transport to fall back to LongPolling if it needs to
-      const transport = HttpTransportType.WebSockets | HttpTransportType.LongPolling;
+      const transport: HttpTransportType = HttpTransportType.WebSockets | HttpTransportType.LongPolling;
 
       const options = {
         transport,
