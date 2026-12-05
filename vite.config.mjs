@@ -55,7 +55,8 @@ export default defineConfig(async () => {
             groups: [
               {
                 name: 'vendor',
-                test: /node_modules/,
+                // Monaco stays out so it is only downloaded when a code editor is opened.
+                test: id => id.includes('node_modules') && !id.includes('monaco'),
               },
             ]
           }
