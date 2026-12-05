@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.5",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.5/Shoko-WebUI-v2.6.2-dev.5.zip",
+      "checksum": "sha256:06584be30d4759dd698124c68002bbbcc469614111bcd53a8615571ebe3f82d1",
+      "commit": "700571193946f0196f394cdf8a0abbacec31ba01",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(error-boundary): warn when a page is reset after a DOM race by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1544\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.4...v2.6.2-dev.5\n"
+    },
+    {
       "version": "2.6.2-dev.4",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.4/Shoko-WebUI-v2.6.2-dev.4.zip",
