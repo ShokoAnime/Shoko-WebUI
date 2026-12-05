@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.2",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.2/Shoko-WebUI-v2.6.2-dev.2.zip",
+      "checksum": "sha256:2332fffe3726a909b7dbb9e648ab188dadc68796b65b0c19e9af883c58756471",
+      "commit": "c02d0f12433c49d00a93ba2e4c241e4925e4cb41",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* chore(deps): upgrade @sentry/vite-plugin to 11 by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1541\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.1...v2.6.2-dev.2\n"
+    },
+    {
       "version": "2.6.2-dev.1",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.1/Shoko-WebUI-v2.6.2-dev.1.zip",
