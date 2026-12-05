@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "@rolldown/plugin-babel": "^0.2.4",
-    "@sentry/vite-plugin": "^5.4.1",
+    "@sentry/vite-plugin": "^11.23.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@stylistic/stylelint-config": "^5.0.0",
     "@stylistic/stylelint-plugin": "^5.3.1",
