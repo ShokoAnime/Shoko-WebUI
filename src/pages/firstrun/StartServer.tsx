@@ -29,6 +29,7 @@ const StartServer = () => {
   const serverStatusQuery = useServerStatusQuery(pollingInterval);
 
   const user = useSelector(state => state.firstrun.user);
+  const startupMessage = serverStatusQuery.data?.StartupMessage;
 
   const handleNext = () => {
     setPollingInterval(0);
@@ -83,7 +84,9 @@ const StartServer = () => {
             <span className="font-semibold">Status:</span>
             {serverStatusQuery.data?.State === 'Started'
               ? <span className="font-semibold">Started!</span>
-              : (serverStatusQuery.data?.StartupMessage ?? <span className="font-semibold">Not Started!</span>)}
+              // Never a bare text node: page translators replace those, and React then crashes removing the original.
+              : ((startupMessage && <span key={startupMessage}>{startupMessage}</span>)
+                ?? <span className="font-semibold">Not Started!</span>)}
           </div>
           {serverStatusQuery.data?.State === 'Failed' && (
             <div className="mt-6 flex flex-col gap-y-4">
