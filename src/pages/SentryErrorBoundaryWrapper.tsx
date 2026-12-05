@@ -6,6 +6,7 @@ import semver from 'semver';
 
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useServerStatusQuery, useVersionQuery } from '@/core/react-query/init/queries';
+import toast from '@/core/toast';
 import { getMinimumServerVersion, isDebug } from '@/core/util';
 import useNavigateVoid from '@/hooks/useNavigateVoid';
 
@@ -25,6 +26,18 @@ const isRecoverableDomRaceError = (error: unknown): error is Error =>
   error instanceof Error
   && error.name === 'NotFoundError'
   && error.message.includes('not a child of this node');
+
+// Deferred because each page's toast container is inside this boundary: raised during the recovery itself, the toast
+// can land in the container being torn down and vanish with it.
+const warnAboutRecovery = () => {
+  setTimeout(() => {
+    toast.warning(
+      'The page had to be reset',
+      'A page translator or browser extension may have caused this. Anything unsaved may be lost.',
+      { autoClose: 10000, toastId: 'dom-race-recovery' },
+    );
+  });
+};
 
 type RaceRecoveryFallbackProps = {
   error?: Error;
@@ -46,6 +59,7 @@ const RaceRecoveryFallback = ({ error, lastAutoRecoveredAtRef, resetError }: Rac
     if (!canAutoRecover) return;
     recoveryRef.current = Date.now();
     resetError();
+    warnAboutRecovery();
   }, [canAutoRecover, recoveryRef, resetError]);
 
   if (canAutoRecover) return null;
