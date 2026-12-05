@@ -15,9 +15,10 @@ const RECOVERY_THROTTLE_MS = 5000;
 // something outside its control (a browser extension, a third-party script) mutating a DOM node it manages —
 // see https://react.dev/learn/manipulating-the-dom-with-refs ("Avoid changing DOM nodes managed by React") and
 // https://github.com/facebook/react/issues/17256 (still open; a Chrome extension causes this exact error) — a
-// later commit's removeChild/insertBefore then targets a node that's already gone. It isn't caused by our code —
-// seen on unrelated screens with frequent re-renders, e.g. /webui/firstrun/start-server (status polling) and
-// /webui/collection/filter/live (debounced search) — so we recover instead of showing the crash page.
+// later commit's removeChild/insertBefore then targets a node that's already gone. Page translators do the same to
+// bare text nodes, so wrap text that React swaps out in its own element. We can't cover every outside mutation (seen
+// on screens with frequent re-renders, e.g. /webui/collection/filter/live), so we recover instead of showing the crash
+// page.
 // Chrome and Firefox word the message differently ("Failed to execute 'insertBefore' on 'Node': …" vs
 // "Node.insertBefore: …"), so match the part they share.
 const isRecoverableDomRaceError = (error: unknown): error is Error =>
