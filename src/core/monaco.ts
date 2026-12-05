@@ -12,6 +12,7 @@ import 'monaco-editor/features/register.all';
 // built in, and any other language is shown as plain text.
 import 'monaco-editor/languages/definitions/ini/register';
 import 'monaco-editor/languages/definitions/lua/register';
+import 'monaco-editor/languages/definitions/yaml/register';
 import 'monaco-editor/languages/features/json/register';
 
 // oxlint-disable-next-line no-restricted-globals -- MonacoEnvironment must be assigned on the global scope for the editor loader
