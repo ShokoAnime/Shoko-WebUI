@@ -55,6 +55,10 @@ pnpm lint           # dprint -> oxlint -> stylelint
 
 This project uses the **React Compiler** (via `@rolldown/plugin-babel`). The compiler automatically memoizes components and values, so **do not use `useMemo`, `useCallback`, or `React.memo` unless absolutely required** (e.g., for a library boundary or a measured performance issue).
 
+### Text and Page Translators
+
+Browser page translators replace text nodes with `<font>` elements, after which React can throw (`removeChild`/`insertBefore`) or leave old text on screen. Text that can appear, disappear or change, or that sits beside content that can, must be the only child of its own element (e.g. ``<span>{`${count} files`}</span>``). Static text with no changing neighbours is fine as it is.
+
 ### Inline Component Complexity
 
 - **A simple inline child component is fine.** A small presentational component defined alongside its parent — one that just maps its props straight into JSX — can stay in the same file. No rule against this by itself.
