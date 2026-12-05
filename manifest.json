@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.3",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.3/Shoko-WebUI-v2.6.2-dev.3.zip",
+      "checksum": "sha256:68951a9f3cee5464e6a1efc0dc9f1661940ce4493636b059e5de80725f63f078",
+      "commit": "8c06c8607b9b0f7c85da8da0b5070252b14f0baa",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(input): don't throw when a number input value is corrected by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1542\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.2...v2.6.2-dev.3\n"
+    },
+    {
       "version": "2.6.2-dev.2",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.2/Shoko-WebUI-v2.6.2-dev.2.zip",
