@@ -2,7 +2,10 @@
   "name": "shoko-webui",
   "version": "2.6.2-dev.1",
   "private": true,
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css",
+    "./src/core/monaco.ts"
+  ],
   "engines": {
     "node": ">=22",
     "npm": ">=3.8"
