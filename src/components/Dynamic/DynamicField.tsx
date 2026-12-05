@@ -80,19 +80,22 @@ const DynamicField = ({ onChange, propertyName, propertySchema, value }: Props) 
     return (
       <div className="flex flex-col gap-y-1">
         <span className="text-base font-semibold">{label}</span>
-        <Suspense
-          fallback={
-            <div className="flex items-center justify-center py-8">
-              <Icon path={mdiLoading} spin size={3} />
-            </div>
-          }
-        >
-          <CodeEditor
-            language={language}
-            onChange={onChange}
-            value={(value as string) ?? ''}
-          />
-        </Suspense>
+        {/* The editor fills its parent's height, so it collapses without a set one. */}
+        <div className="h-96">
+          <Suspense
+            fallback={
+              <div className="flex h-full items-center justify-center">
+                <Icon path={mdiLoading} spin size={3} />
+              </div>
+            }
+          >
+            <CodeEditor
+              language={language}
+              onChange={onChange}
+              value={(value as string) ?? ''}
+            />
+          </Suspense>
+        </div>
       </div>
     );
   }
