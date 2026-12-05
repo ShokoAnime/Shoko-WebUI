@@ -8,16 +8,10 @@ import editorWorker from 'monaco-editor/editor/editor.worker?worker';
 import jsonWorker from 'monaco-editor/languages/features/json/json.worker?worker';
 
 import 'monaco-editor/features/register.all';
-// Only the languages in `UiDefinitionType['codeLanguage']`, to keep the bundle small.
-import 'monaco-editor/languages/definitions/csharp/register';
+// Only what Shoko's renamers and plugin settings realistically use, to keep the bundle small. Plain text (WebAOM) is
+// built in, and any other language is shown as plain text.
 import 'monaco-editor/languages/definitions/ini/register';
-import 'monaco-editor/languages/definitions/java/register';
-import 'monaco-editor/languages/definitions/javascript/register';
 import 'monaco-editor/languages/definitions/lua/register';
-import 'monaco-editor/languages/definitions/python/register';
-import 'monaco-editor/languages/definitions/typescript/register';
-import 'monaco-editor/languages/definitions/xml/register';
-import 'monaco-editor/languages/definitions/yaml/register';
 import 'monaco-editor/languages/features/json/register';
 
 // oxlint-disable-next-line no-restricted-globals -- MonacoEnvironment must be assigned on the global scope for the editor loader
