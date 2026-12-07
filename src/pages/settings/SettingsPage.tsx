@@ -66,7 +66,7 @@ const SettingsPage = () => {
       || pathname.includes('settings/plugin-management')
       || pathname.includes('settings/plugin/')
     ) return true;
-    return ['user-management', 'api-keys', 'hashing-release', 'dynamic', 'scheduled-actions'].includes(path);
+    return ['user-management', 'api-keys', 'hashing', 'releases', 'dynamic', 'scheduled-actions'].includes(path);
   }, [pathname]);
 
   const isPluginPage = pathname.includes('settings/plugin/page/');
