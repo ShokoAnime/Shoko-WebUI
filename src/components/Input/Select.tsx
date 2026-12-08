@@ -1,6 +1,7 @@
 import type { ChangeEventHandler, ReactNode } from 'react';
 import { mdiChevronDown } from '@mdi/js';
 import { Icon } from '@mdi/react';
+import cx from 'classnames';
 
 type Props = {
   id: string;
@@ -11,6 +12,7 @@ type Props = {
   label?: string;
   options?: ReactNode;
   disabled?: boolean;
+  selectClassName?: string;
 };
 
 const Select = (props: Props) => {
@@ -22,6 +24,7 @@ const Select = (props: Props) => {
     label,
     onChange,
     options,
+    selectClassName,
     value,
   } = props;
 
@@ -45,7 +48,10 @@ const Select = (props: Props) => {
             id={id}
             value={value}
             onChange={onChange}
-            className="w-full appearance-none rounded-lg border border-panel-border bg-panel-input px-4 py-3 transition ease-in-out focus:shadow-none focus:ring-2 focus:ring-panel-icon-action focus:outline-hidden focus:ring-inset"
+            className={cx(
+              'w-full appearance-none rounded-lg border border-panel-border bg-panel-input px-4 py-3 transition ease-in-out focus:shadow-none focus:ring-2 focus:ring-panel-icon-action focus:outline-hidden focus:ring-inset',
+              selectClassName,
+            )}
             disabled={disabled}
           >
             {children}

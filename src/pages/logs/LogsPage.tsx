@@ -9,9 +9,11 @@ import IconButton from '@/components/Input/IconButton';
 import Input from '@/components/Input/Input';
 import { toServerSearch } from '@/core/react-query/logging/helpers';
 import { useLogsDownloadMutation } from '@/core/react-query/logging/mutations';
-import { useLogsQuery } from '@/core/react-query/logging/queries';
+import { useLogFilesQuery, useLogsQuery } from '@/core/react-query/logging/queries';
 import toast from '@/core/toast';
 import { formatThousand } from '@/core/util';
+import LogFileSelect from '@/pages/logs/LogFileSelect';
+import LogLegacyFileView from '@/pages/logs/LogLegacyFileView';
 import LogLevelChip from '@/pages/logs/LogLevelChip';
 import LogLiveView from '@/pages/logs/LogLiveView';
 import LogSearchView from '@/pages/logs/LogSearchView';
@@ -24,17 +26,28 @@ const logLevels: LogLevelType[] = ['Trace', 'Debug', 'Information', 'Warning', '
 
 const LogsPage = () => {
   const logLines = useLogsQuery().data;
+  const files = useLogFilesQuery().data ?? [];
   const { isPending: isDownloading, mutate: downloadLogs } = useLogsDownloadMutation();
 
+  const [selectedFileId, setSelectedFileId] = useState('');
   const [scrollToBottom, setScrollToBottom] = useState(true);
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebounceValue(search.trim(), 250);
   const [activeLevels, setActiveLevels] = useImmer<Set<LogLevelType>>(new Set());
 
+  // Undefined means live, including when the selected file is no longer in the list.
+  const selectedFile = files.find(file => file.ID === selectedFileId);
+  const isLegacyFile = selectedFile?.Format === 'legacy';
+
   // Live mode shows the SignalR tail; any active filter (debounced search text or level chips)
-  // switches to server-side search over the full history. A future mode toggle could let the
-  // level chips and/or search text filter the live tail client-side instead, if needed.
-  const filtersActive = debouncedSearch !== '' || activeLevels.size > 0;
+  // switches to server-side search over the full history. With a file selected, filters apply
+  // to that file only.
+  const filtersActive = !isLegacyFile && (debouncedSearch !== '' || activeLevels.size > 0);
+  const isLive = !selectedFile && !filtersActive;
+
+  let subtitle = `${formatThousand(logLines.length)} lines in the live tail`;
+  if (selectedFile) subtitle = `Viewing ${selectedFile.Name}`;
+  else if (filtersActive) subtitle = 'Searching the full log history on the server';
 
   const toggleLevel = (level: LogLevelType) => {
     setActiveLevels((draft) => {
@@ -53,8 +66,9 @@ const LogsPage = () => {
 
   const handleDownload = () => {
     downloadLogs({
-      levels: activeLevels,
-      search: toServerSearch(debouncedSearch),
+      file: selectedFile,
+      levels: isLegacyFile ? new Set() : activeLevels,
+      search: isLegacyFile ? '' : toServerSearch(debouncedSearch),
     }, {
       onError: () => toast.error('Failed to download logs.'),
     });
@@ -70,18 +84,18 @@ const LogsPage = () => {
               Logs
             </div>
             <div className="text-sm opacity-65">
-              {filtersActive
-                ? 'Searching the full log history on the server'
-                : `${formatThousand(logLines.length)} lines in the live tail`}
+              {subtitle}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <LogFileSelect files={files} value={selectedFile?.ID ?? ''} onChange={setSelectedFileId} />
             <div className="flex items-center gap-1">
               {logLevels.map(level => (
                 <Button
                   key={level}
                   onClick={() => toggleLevel(level)}
+                  disabled={isLegacyFile}
                   tooltip={`${activeLevels.has(level) ? 'Hide' : 'Show'} ${level} logs`}
                 >
                   <LogLevelChip level={level} active={activeLevels.has(level)} />
@@ -97,6 +111,7 @@ const LogsPage = () => {
               value={search}
               onChange={event => setSearch(event.target.value)}
               inputClassName="py-2!"
+              disabled={isLegacyFile}
             />
             <IconButton
               icon={mdiFilterRemoveOutline}
@@ -118,7 +133,7 @@ const LogsPage = () => {
               icon={mdiArrowVerticalLock}
               buttonType="secondary"
               buttonSize="normal"
-              disabled={filtersActive}
+              disabled={!isLive}
               className={cx(scrollToBottom ? 'text-panel-icon-action' : 'text-panel-text!')}
               onClick={() => setScrollToBottom(prev => !prev)}
               tooltip={`${scrollToBottom ? 'Disable' : 'Enable'} scroll to bottom`}
@@ -127,21 +142,23 @@ const LogsPage = () => {
         </div>
 
         <div className="flex grow rounded-lg border border-panel-border bg-panel-background p-6">
-          {filtersActive
-            ? (
-              <LogSearchView
-                search={debouncedSearch}
-                activeLevels={activeLevels}
-                onClearFilters={clearFilters}
-              />
-            )
-            : (
-              <LogLiveView
-                logLines={logLines}
-                scrollToBottom={scrollToBottom}
-                setScrollToBottom={setScrollToBottom}
-              />
-            )}
+          {isLive && (
+            <LogLiveView
+              logLines={logLines}
+              scrollToBottom={scrollToBottom}
+              setScrollToBottom={setScrollToBottom}
+            />
+          )}
+          {isLegacyFile && <LogLegacyFileView isDownloading={isDownloading} onDownload={handleDownload} />}
+          {!isLive && !isLegacyFile && (
+            <LogSearchView
+              key={selectedFile?.ID ?? 'history'}
+              fileId={selectedFile?.ID}
+              search={debouncedSearch}
+              activeLevels={activeLevels}
+              onClearFilters={clearFilters}
+            />
+          )}
         </div>
       </div>
     </>

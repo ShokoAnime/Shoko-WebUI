@@ -17,6 +17,19 @@ export type LogReadResultType = {
   Entries: LogEventType[];
 };
 
+export type LogFileType = {
+  ID: string;
+  Date: string;
+  DailyNumber: number;
+  Name: string;
+  Size: number;
+  IsCurrent: boolean;
+  IsCompressed: boolean;
+  // Legacy files can only be downloaded, the server can't read them.
+  Format: 'jsonl' | 'legacy';
+  LastModifiedAt: string;
+};
+
 export type LogsSearchParamsType = {
   search: string;
   levels: Set<LogLevelType>;
