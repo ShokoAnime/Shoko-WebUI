@@ -3,10 +3,10 @@ import { useMutation } from '@tanstack/react-query';
 import { axios } from '@/core/axios';
 import { dayjs, downloadBlob } from '@/core/util';
 
-import type { LogFileType, LogsSearchParamsType } from '@/core/react-query/logging/types';
+import type { LogsSearchParamsType } from '@/core/react-query/logging/types';
 
 export const useLogsDownloadMutation = () =>
-  useMutation<Blob, unknown, LogsSearchParamsType & { file?: LogFileType }>({
+  useMutation<Blob, unknown, LogsSearchParamsType>({
     mutationFn: ({ file, levels, search }) => {
       // Same derivation as filtersActive in LogsPage: without a selected file, any active
       // filter switches from the current-file download to a range download.

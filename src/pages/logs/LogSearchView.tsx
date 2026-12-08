@@ -9,20 +9,20 @@ import { useLogsSearchQuery } from '@/core/react-query/logging/queries';
 import useVirtualizerScrollRectWorkaround from '@/hooks/useVirtualizerScrollRectWorkaround';
 import LogRow from '@/pages/logs/LogRow';
 
-import type { LogLevelType } from '@/core/react-query/logging/types';
+import type { LogFileType, LogLevelType } from '@/core/react-query/logging/types';
 
 type Props = {
   activeLevels: Set<LogLevelType>;
-  fileId?: string;
+  file?: LogFileType;
   onClearFilters: () => void;
   search: string;
 };
 
-const LogSearchView = ({ activeLevels, fileId, onClearFilters, search }: Props) => {
+const LogSearchView = ({ activeLevels, file, onClearFilters, search }: Props) => {
   const serverSearch = toServerSearch(search);
 
   const { data, fetchNextPage, hasNextPage, isError, isFetching, isFetchingNextPage } = useLogsSearchQuery({
-    fileId,
+    file,
     search: serverSearch,
     levels: activeLevels,
   });
@@ -62,10 +62,8 @@ const LogSearchView = ({ activeLevels, fileId, onClearFilters, search }: Props) 
       {searching && (
         <div className="flex h-full flex-col items-center justify-center gap-y-2 text-panel-text">
           <Icon path={mdiLoading} size={2} spin className="text-panel-icon-action" />
-          <div className="font-semibold">{fileId ? 'Reading log file...' : 'Searching server logs...'}</div>
-          {!fileId && (
-            <div className="text-sm opacity-65">This covers the full log history, not just the live tail.</div>
-          )}
+          <div className="font-semibold">{file ? 'Reading log file...' : 'Searching server logs...'}</div>
+          {!file && <div className="text-sm opacity-65">This covers the full log history, not just the live tail.</div>}
         </div>
       )}
 

@@ -86,8 +86,8 @@ export const useLogFilesQuery = () =>
     queryFn: () => axios.get('Logging/File'),
   });
 
-// Without a fileId the search covers the full log history.
-export const useLogsSearchQuery = ({ fileId, levels, search }: LogsSearchParamsType & { fileId?: string }) => {
+export const useLogsSearchQuery = ({ file, levels, search }: LogsSearchParamsType) => {
+  const fileId = file?.ID;
   // Sets serialize to {} in the query key hash, so derive a stable, content-sensitive string instead.
   // Sorted so any chip-toggle order produces the same key.
   const levelKey = [...levels].sort().join(',');

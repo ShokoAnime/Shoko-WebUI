@@ -153,7 +153,7 @@ const LogsPage = () => {
           {!isLive && !isLegacyFile && (
             <LogSearchView
               key={selectedFile?.ID ?? 'history'}
-              fileId={selectedFile?.ID}
+              file={selectedFile}
               search={debouncedSearch}
               activeLevels={activeLevels}
               onClearFilters={clearFilters}

@@ -31,6 +31,8 @@ export type LogFileType = {
 };
 
 export type LogsSearchParamsType = {
+  // Without a file, the full log history (search) or the live view (download) is meant.
+  file?: LogFileType;
   search: string;
   levels: Set<LogLevelType>;
 };
