@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import AnimateHeight from 'react-animate-height';
-import { Link, NavLink, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import {
   mdiCalendarMonthOutline,
-  mdiCogOutline,
   mdiDownloadCircleOutline,
   mdiFileDocumentAlertOutline,
   mdiFileDocumentEditOutline,
@@ -18,8 +17,6 @@ import {
   mdiInformationOutline,
   mdiLayersTripleOutline,
   mdiLoading,
-  mdiLogout,
-  mdiServer,
   mdiTextBoxOutline,
   mdiTools,
   mdiViewDashboardEditOutline,
@@ -39,36 +36,18 @@ import Button from '@/components/Input/Button';
 import ExternalLinkMenuItem from '@/components/Layout/ExternalLinkMenuItem';
 import LinkMenuItem from '@/components/Layout/LinkMenuItem';
 import MenuItem from '@/components/Layout/MenuItem';
-import RestartNotice from '@/components/RestartNotice';
+import UserControls from '@/components/Layout/UserControls';
 import ShokoIcon from '@/components/ShokoIcon';
 import Events from '@/core/events';
 import { useVersionQuery } from '@/core/react-query/init/queries';
 import { useCheckNetworkConnectivityMutation } from '@/core/react-query/settings/mutations';
 import { useSettingsQuery } from '@/core/react-query/settings/queries';
-import { useCurrentUserQuery } from '@/core/react-query/user/queries';
 import { useServerUpdateCheckQuery, useWebuiUpdateCheckQuery } from '@/core/react-query/webui/queries';
 import { useDispatch, useSelector } from '@/core/store';
 import { getUiVersion, isDebug } from '@/core/util';
 import useDocsUrl from '@/hooks/useDocsUrl';
 
 import AniDBBanDetectionItem from './AniDBBanDetectionItem';
-
-const QueueCount = () => {
-  const queue = useSelector(state => state.mainpage.queueStatus);
-
-  return (
-    <div
-      className="flex items-center gap-x-2"
-      data-tooltip-id="tooltip"
-      data-tooltip-content={`Queue Count: ${queue.TotalCount}`}
-    >
-      <Icon path={mdiServer} size={1} />
-      <span className="text-header-text-important">
-        {queue.TotalCount}
-      </span>
-    </div>
-  );
-};
 
 const TopNav = () => {
   const dispatch = useDispatch();
@@ -82,6 +61,7 @@ const TopNav = () => {
   const { data: versionData } = useVersionQuery();
   const settingsQuery = useSettingsQuery();
   const webuiSettings = settingsQuery.data.WebUI_Settings;
+  const isCompactHeader = webuiSettings.headerStyle === 'compact';
 
   const serverUpdateCheckQuery = useServerUpdateCheckQuery(
     { channel: webuiSettings.serverUpdateChannel, force: false },
@@ -96,7 +76,6 @@ const TopNav = () => {
 
   const { isPending: isNetworkCheckPending, mutate: checkNetworkConnectivity } = useCheckNetworkConnectivityMutation();
 
-  const currentUserQuery = useCurrentUserQuery();
   const docsUrl = useDocsUrl();
 
   const [showUtilitiesMenu, setShowUtilitiesMenu] = useState(false);
@@ -130,52 +109,21 @@ const TopNav = () => {
           layoutEditMode && 'pointer-events-none opacity-65',
         )}
       >
-        <div className="mx-auto flex w-full max-w-480 items-center justify-between px-6 py-2">
-          <Link to="/webui/dashboard" className="flex items-center gap-x-3">
-            <ShokoIcon className="size-20" />
-            <span className="mt-1 text-2xl font-semibold text-header-text">Shoko</span>
-          </Link>
-          <div className="flex items-center gap-x-6">
-            <RestartNotice />
-            <QueueCount />
-            <div className="flex items-center gap-x-2">
-              <div className="mr-1 flex size-8 items-center justify-center rounded-full bg-header-user-background text-xl text-header-user-text">
-                {currentUserQuery.data?.Avatar
-                  ? <img src={currentUserQuery.data?.Avatar} alt="avatar" className="size-8 rounded-full" />
-                  : currentUserQuery.data?.Username.charAt(0)}
-              </div>
-              <span className="text-header-text">{currentUserQuery.data?.Username}</span>
-            </div>
-            <NavLink
-              to="settings"
-              className={({ isActive }) =>
-                cx({ 'text-topnav-text-primary': isActive, 'pointer-events-none opacity-65': layoutEditMode })}
-              onClick={closeModalsAndSubmenus}
-              data-tooltip-id="tooltip"
-              data-tooltip-content="Settings"
-              data-tooltip-place="bottom"
-            >
-              <Icon
-                className="transition-colors hover:text-header-icon-primary"
-                path={mdiCogOutline}
-                size={1}
-              />
-            </NavLink>
-            <Button
-              onClick={handleLogout}
-              tooltip="Log out"
-              tooltipPlace="bottom"
-            >
-              <Icon
-                className="transition-colors hover:text-header-icon-primary"
-                path={mdiLogout}
-                size={1}
-              />
-            </Button>
+        {!isCompactHeader && (
+          <div className="mx-auto flex w-full max-w-480 items-center justify-between px-6 py-2">
+            <Link to="/webui/dashboard" className="flex items-center gap-x-3">
+              <ShokoIcon className="size-20" />
+              <span className="mt-1 text-2xl font-semibold text-header-text">Shoko</span>
+            </Link>
+            <UserControls
+              layoutEditMode={layoutEditMode}
+              onLogout={handleLogout}
+              onSettingsClick={closeModalsAndSubmenus}
+            />
           </div>
-        </div>
+        )}
         <div className="bg-topnav-background text-topnav-text">
-          <div className="mx-auto flex w-full max-w-480 justify-between px-6 py-4">
+          <div className="mx-auto flex w-full max-w-480 items-center justify-between px-6 py-4">
             <div className="flex gap-x-6">
               <LinkMenuItem
                 icon={mdiViewDashboardOutline}
@@ -223,7 +171,7 @@ const TopNav = () => {
                 isHighlighted={showActionsModal}
               />
             </div>
-            <div className="flex justify-end gap-6">
+            <div className="flex items-center justify-end gap-6">
               {pathname === '/webui/dashboard' && (
                 <MenuItem
                   id="dashboard-settings"
@@ -234,6 +182,8 @@ const TopNav = () => {
                     setShowDashboardSettingsModal(true);
                   }}
                   isHighlighted={layoutEditMode || showDashboardSettingsModal}
+                  hideText={isCompactHeader}
+                  tooltip={isCompactHeader ? 'Dashboard Settings' : undefined}
                 />
               )}
               {updateCheckIsFetching && (
@@ -292,11 +242,21 @@ const TopNav = () => {
               )}
               <AniDBBanDetectionItem type="HTTP" banStatus={banStatus.http} />
               <AniDBBanDetectionItem type="UDP" banStatus={banStatus.udp} />
-              <div className="flex items-center gap-x-5">
-                <ExternalLinkMenuItem url="https://discord.gg/vpeHDsg" icon={siDiscord.path} name="Discord" />
-                <ExternalLinkMenuItem url={docsUrl} icon={mdiHelpCircleOutline} name="Docs" />
-                <ExternalLinkMenuItem url="https://github.com/ShokoAnime" icon={mdiGithub} name="GitHub" />
-              </div>
+              {isCompactHeader
+                ? (
+                  <UserControls
+                    layoutEditMode={layoutEditMode}
+                    onLogout={handleLogout}
+                    onSettingsClick={closeModalsAndSubmenus}
+                  />
+                )
+                : (
+                  <div className="flex items-center gap-x-5">
+                    <ExternalLinkMenuItem url="https://discord.gg/vpeHDsg" icon={siDiscord.path} name="Discord" />
+                    <ExternalLinkMenuItem url={docsUrl} icon={mdiHelpCircleOutline} name="Docs" />
+                    <ExternalLinkMenuItem url="https://github.com/ShokoAnime" icon={mdiGithub} name="GitHub" />
+                  </div>
+                )}
             </div>
           </div>
         </div>

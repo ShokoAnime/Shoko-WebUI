@@ -286,6 +286,17 @@ const GeneralSettings = () => {
             <span>Author</span>
             {currentTheme?.Author ?? 'Shoko Staff'}
           </div>
+          <div className="flex items-center justify-between">
+            <span>Header Style</span>
+            <SelectSmall
+              id="header-style"
+              value={WebUI_Settings.headerStyle}
+              onChange={event => updateSetting('WebUI_Settings', 'headerStyle', event.target.value)}
+            >
+              <option value="full">Full (Default)</option>
+              <option value="compact">Compact</option>
+            </SelectSmall>
+          </div>
         </div>
       </SettingsSection>
 

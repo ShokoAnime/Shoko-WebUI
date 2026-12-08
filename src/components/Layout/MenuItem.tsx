@@ -7,9 +7,11 @@ export type MenuItemProps = {
   icon: string;
   onClick: () => void;
   isHighlighted: boolean;
+  hideText?: boolean;
+  tooltip?: string;
 };
 
-const MenuItem = ({ icon, id, isHighlighted, onClick, text }: MenuItemProps) => (
+const MenuItem = ({ hideText = false, icon, id, isHighlighted, onClick, text, tooltip }: MenuItemProps) => (
   <div
     key={id}
     className={cx(
@@ -17,9 +19,12 @@ const MenuItem = ({ icon, id, isHighlighted, onClick, text }: MenuItemProps) => 
       isHighlighted && 'text-topnav-text-primary',
     )}
     onClick={onClick}
+    data-tooltip-id={tooltip ? 'tooltip' : undefined}
+    data-tooltip-content={tooltip}
+    data-tooltip-place={tooltip ? 'bottom' : undefined}
   >
     <Icon path={icon} size={1} />
-    {text}
+    {!hideText && <span>{text}</span>}
   </div>
 );
 
