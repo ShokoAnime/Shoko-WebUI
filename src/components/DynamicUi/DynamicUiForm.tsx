@@ -16,14 +16,18 @@ type Props = {
   onChange: (value: Record<string, unknown>) => void;
   onErrorsChange: (errors: Record<string, string[]>) => void;
   value: Record<string, unknown>;
+  hideCodeEditors?: boolean;
   hideHeader?: boolean;
+  hideReadOnly?: boolean;
   savedValue?: Record<string, unknown>;
 };
 
 const ConfigurationForm = ({
   configurationId,
   errors,
+  hideCodeEditors = false,
   hideHeader = false,
+  hideReadOnly = false,
   onChange,
   onErrorsChange,
   savedValue,
@@ -50,6 +54,8 @@ const ConfigurationForm = ({
         definitions,
         draft: value,
         errors,
+        hideCodeEditors,
+        hideReadOnly,
         isModified: savedValue === undefined || !isEqual(savedValue, value),
         onAction,
         onReact,

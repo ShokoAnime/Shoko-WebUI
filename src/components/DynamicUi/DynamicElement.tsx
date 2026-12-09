@@ -85,7 +85,7 @@ const renderElement = ({ disabled, element, hideHeader, onChange, path, scope, v
 };
 
 const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path, scope, value }: Props) => {
-  const { definitions, onReact, showAdvanced } = useDynamicUiContext();
+  const { definitions, hideCodeEditors, hideReadOnly, onReact, showAdvanced } = useDynamicUiContext();
 
   const resolved = resolveReference(element, definitions);
   if (!resolved) {
@@ -96,6 +96,7 @@ const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path,
   if (!isElementShown(visibility, scope, showAdvanced)) return null;
 
   const isReadOnly = resolveVisibilityState(visibility, scope) === 'read-only';
+  if ((hideReadOnly && isReadOnly) || (hideCodeEditors && resolved.Kind === 'code-editor')) return null;
   const isLocked = resolved.EnvironmentVariable !== null && !resolved.EnvironmentVariable.AllowOverride;
   const isDisabled = disabled || isReadOnly || isLocked || isElementDisabled(visibility, scope);
 
