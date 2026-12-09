@@ -3,7 +3,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { axios } from '@/core/axios';
 import { resolveSchemaRefs } from '@/core/react-query/configuration/helpers';
 
-import type { FormSchemaType, UiDefinitionDocumentType, UiOptionType } from '@/core/types/api/configuration';
+import type {
+  ConfigurationInfoType,
+  FormSchemaType,
+  UiDefinitionDocumentType,
+  UiOptionType,
+} from '@/core/types/api/configuration';
 
 export const useConfigurationSchemaQuery = (id: string) =>
   useQuery<FormSchemaType>({
@@ -35,4 +40,11 @@ export const useConfigurationOptionsQuery = (id: string, path: string, draft: un
     gcTime: 0,
     placeholderData: keepPreviousData,
     retry: false,
+  });
+
+// Every configuration reported `IsHidden` on a real server, so without `hidden` the list comes back empty.
+export const useConfigurationListQuery = () =>
+  useQuery<ConfigurationInfoType[]>({
+    queryFn: () => axios.get('Configuration', { params: { hidden: true } }),
+    queryKey: ['configuration', 'list'],
   });

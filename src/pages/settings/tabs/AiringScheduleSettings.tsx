@@ -1,5 +1,8 @@
+import { useState } from 'react';
+import { isEqual } from 'lodash';
+
 import { PaneSpinner } from '@/components/Calendar/PaneState';
-import DynamicField from '@/components/Dynamic/DynamicField';
+import DynamicUiForm from '@/components/DynamicUi/DynamicUiForm';
 import AiringProviderList from '@/components/Settings/AiringScheduleSettings/AiringProviderList';
 import SettingsDivider from '@/components/Settings/SettingsDivider';
 import SettingsHeader from '@/components/Settings/SettingsHeader';
@@ -9,36 +12,26 @@ import {
   useAiringProvidersQuery,
   useAiringScheduleConfigurationQuery,
 } from '@/core/react-query/airing-schedule/queries';
-import { useConfigurationQuery, useConfigurationSchemaQuery } from '@/core/react-query/configuration/queries';
+import { useConfigurationQuery } from '@/core/react-query/configuration/queries';
 import useSettingsContext from '@/hooks/useSettingsContext';
-
-import type { FormSchemaType } from '@/core/types/api/configuration';
 
 const loadError = <div className="m-auto font-semibold text-panel-text-danger">Failed to load the settings.</div>;
 
 const loading = <PaneSpinner />;
 
-/** The plain members the schema shows; the lists and records have editors of their own, or none. */
-const getOptionKeys = (schema: FormSchemaType) =>
-  Object.keys(schema['x-uiDefinition'].structure ?? {}).filter((key) => {
-    const definition = schema.properties[key]?.['x-uiDefinition'];
-    return definition?.elementType === 'auto' && (definition.visibility?.default ?? 'visible') === 'visible';
-  });
-
 const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: string }) => {
   const { airingScheduleDraft: draft, setAiringScheduleDraft: setDraft } = useSettingsContext();
   const providersQuery = useAiringProvidersQuery();
   const configQuery = useConfigurationQuery(configurationId);
-  const schemaQuery = useConfigurationSchemaQuery(configurationId);
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
 
-  if (providersQuery.isError || configQuery.isError || schemaQuery.isError) return loadError;
-  if (providersQuery.isPending || configQuery.isPending || schemaQuery.isPending) return loading;
+  if (providersQuery.isError || configQuery.isError) return loadError;
+  if (providersQuery.isPending || configQuery.isPending) return loading;
 
   const serverProviders = sortAiringProviders(providersQuery.data);
   const providers = draft.providers ?? serverProviders;
   const serverOptions = configQuery.data;
   const options = { ...serverOptions, ...draft.options };
-  const schema = schemaQuery.data;
 
   return (
     <>
@@ -62,19 +55,22 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
       <SettingsDivider />
 
       <SettingsSection title="General Options">
-        {getOptionKeys(schema).map(key => (
-          <div className="flex flex-col gap-y-1" key={key}>
-            <DynamicField
-              onChange={value => setDraft(withAiringOption(draft, serverOptions, key, value))}
-              propertyName={key}
-              propertySchema={schema.properties[key]}
-              value={options[key]}
-            />
-            {schema.properties[key].description && (
-              <div className="text-sm opacity-65">{schema.properties[key].description}</div>
-            )}
-          </div>
-        ))}
+        <DynamicUiForm
+          configurationId={configurationId}
+          errors={errors}
+          onChange={(value) => {
+            const changed = Object.keys(value).filter(key => !isEqual(value[key], options[key]));
+            setDraft(changed.reduce(
+              (current, key) => withAiringOption(current, serverOptions, key, value[key]),
+              draft,
+            ));
+          }}
+          onErrorsChange={setErrors}
+          savedValue={serverOptions}
+          value={options}
+          hideHeader
+          hideReadOnly
+        />
       </SettingsSection>
     </>
   );

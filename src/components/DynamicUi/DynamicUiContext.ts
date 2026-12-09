@@ -7,6 +7,8 @@ type DynamicUiContextType = {
   definitions: Record<string, UiElementType>;
   draft: Record<string, unknown>;
   errors: Record<string, string[]>;
+  hideCodeEditors: boolean;
+  hideReadOnly: boolean;
   isModified: boolean;
   pendingAction: string | null;
   showAdvanced: boolean;
@@ -19,6 +21,8 @@ export const DynamicUiContext = createContext<DynamicUiContextType>({
   definitions: {},
   draft: {},
   errors: {},
+  hideCodeEditors: false,
+  hideReadOnly: false,
   isModified: false,
   onAction: () => undefined,
   onReact: () => undefined,
