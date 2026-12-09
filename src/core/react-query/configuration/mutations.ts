@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { axios } from '@/core/axios';
 import { invalidateQueries } from '@/core/react-query/queryClient';
 
-import type { ConfigurationActionResultType, UiOptionType, UiReactiveEventType } from '@/core/types/api/configuration';
+import type { ConfigurationActionResultType, UiReactiveEventType } from '@/core/types/api/configuration';
 
 /** Overwrites a configuration through `PUT Configuration/{id}`. A refused save answers with `ValidationErrors`. */
 export const useUpdateConfigurationMutation = (id: string) =>
@@ -38,10 +38,4 @@ export const useValidateConfigurationMutation = (id: string) =>
   useMutation({
     mutationFn: (draft: unknown) =>
       axios.post<unknown, ConfigurationActionResultType>(`Configuration/${id}/Validate`, draft),
-  });
-
-export const useConfigurationOptionsMutation = (id: string) =>
-  useMutation({
-    mutationFn: ({ draft, path }: DraftRequest & { path: string }) =>
-      axios.post<unknown, UiOptionType[]>(`Configuration/${id}/Options`, draft, { params: { path } }),
   });

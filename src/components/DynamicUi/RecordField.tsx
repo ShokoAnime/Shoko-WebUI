@@ -3,12 +3,14 @@ import { isPlainObject } from 'lodash';
 
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/ElementFrame';
+import FieldErrors from '@/components/DynamicUi/FieldErrors';
 import FlatRecord from '@/components/DynamicUi/FlatRecord';
 import PickedRecord from '@/components/DynamicUi/PickedRecord';
-import { findEnumMember, resolveReference } from '@/core/utilities/dynamicForm';
+import useElementOptions from '@/components/DynamicUi/useElementOptions';
+import { findEnumMember, findOption, resolveReference } from '@/core/utilities/dynamicForm';
 import { createDefaultValue, moveEntry } from '@/core/utilities/dynamicValues';
 
-import type { UiElementOfKindType } from '@/core/types/api/configuration';
+import type { UiElementOfKindType, UiOptionType } from '@/core/types/api/configuration';
 
 type Props = {
   disabled: boolean;
@@ -26,6 +28,8 @@ export type RecordLayoutProps = {
   element: UiElementOfKindType<'record'>;
   entries: [string, unknown][];
   getKeyLabel: (key: string) => string;
+  keyOptions: UiOptionType[] | undefined;
+  listsKeys: boolean;
   onAdd: (key: string) => void;
   onMove: (key: string, offset: number) => void;
   onRemove: (key: string) => void;
@@ -41,6 +45,13 @@ const RecordField = ({ disabled, element, onChange, path, scope, value }: Props)
   const { definitions } = useDynamicUiContext();
   const record = isPlainObject(value) ? (value as Record<string, unknown>) : emptyRecord;
   const keyElement = resolveReference(element.KeyItem, definitions);
+  const listsKeys = keyElement?.HasOptions === true;
+  const { error: keyError, options: keyOptions } = useElementOptions(path, listsKeys);
+  const getKeyLabel = (key: string) => {
+    const option = keyOptions ? findOption(keyOptions, key) : undefined;
+    if (option) return option.Label;
+    return keyElement?.Kind === 'enum' ? (findEnumMember(keyElement.Values, key)?.Title ?? key) : key;
+  };
 
   const layout: RecordLayoutProps = {
     canAdd: !disabled && !element.HideAddAction,
@@ -48,7 +59,9 @@ const RecordField = ({ disabled, element, onChange, path, scope, value }: Props)
     disabled,
     element,
     entries: Object.entries(record),
-    getKeyLabel: key => (keyElement?.Kind === 'enum' ? (findEnumMember(keyElement.Values, key)?.Title ?? key) : key),
+    getKeyLabel,
+    keyOptions,
+    listsKeys,
     onAdd: key =>
       onChange(
         produce(record, (draftRecord) => {
@@ -77,7 +90,12 @@ const RecordField = ({ disabled, element, onChange, path, scope, value }: Props)
     ? <FlatRecord {...layout} />
     : <PickedRecord {...layout} picker={element.RecordType === 'complex-tab' ? 'tab' : 'dropdown'} />;
 
-  return <ElementFrame element={element} path={path}>{body}</ElementFrame>;
+  return (
+    <ElementFrame element={element} path={path}>
+      {body}
+      {keyError && <FieldErrors messages={keyError} />}
+    </ElementFrame>
+  );
 };
 
 export default RecordField;

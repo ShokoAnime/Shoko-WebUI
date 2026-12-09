@@ -5,6 +5,7 @@ import type { UiActionType, UiElementType, UiReactiveEventType } from '@/core/ty
 type DynamicUiContextType = {
   configurationId: string;
   definitions: Record<string, UiElementType>;
+  draft: Record<string, unknown>;
   errors: Record<string, string[]>;
   isModified: boolean;
   pendingAction: string | null;
@@ -16,6 +17,7 @@ type DynamicUiContextType = {
 export const DynamicUiContext = createContext<DynamicUiContextType>({
   configurationId: '',
   definitions: {},
+  draft: {},
   errors: {},
   isModified: false,
   onAction: () => undefined,

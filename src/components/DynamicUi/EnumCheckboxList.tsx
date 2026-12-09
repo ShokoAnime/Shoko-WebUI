@@ -1,7 +1,9 @@
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
+import FieldErrors from '@/components/DynamicUi/FieldErrors';
 import UnsupportedElement from '@/components/DynamicUi/UnsupportedElement';
+import useElementOptions from '@/components/DynamicUi/useElementOptions';
 import Checkbox from '@/components/Input/Checkbox';
-import { findEnumMember, getEnumChoices, resolveReference } from '@/core/utilities/dynamicForm';
+import { findEnumMember, getEnumChoices, getOptionText, resolveReference } from '@/core/utilities/dynamicForm';
 
 import type { ListLayoutProps } from '@/components/DynamicUi/ListField';
 
@@ -12,6 +14,7 @@ type Props = ListLayoutProps & {
 const EnumCheckboxList = ({ disabled, element, items, onChange, path }: Props) => {
   const { configurationId, definitions } = useDynamicUiContext();
   const item = resolveReference(element.Item, definitions);
+  const { error, options } = useElementOptions(path, item?.HasOptions === true);
 
   if (item?.Kind !== 'enum') {
     return <UnsupportedElement label={element.Label} reason="A checkbox list needs an enum item." />;
@@ -21,10 +24,13 @@ const EnumCheckboxList = ({ disabled, element, items, onChange, path }: Props) =
     const member = findEnumMember(item.Values, entry);
     return member ? [member.Value] : [];
   });
-  const choices = getEnumChoices(item.Values, item.DeniedValues);
+  const choices = options
+    ? options.map(option => ({ Title: option.Label, Value: getOptionText(option.Value) }))
+    : getEnumChoices(item.Values, item.DeniedValues);
 
   return (
     <div className="flex flex-col gap-y-2">
+      {error && <FieldErrors messages={error} />}
       {choices.map(choice => (
         <Checkbox
           disabled={disabled}

@@ -4,23 +4,30 @@ import AddRowButton from '@/components/DynamicUi/AddRowButton';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import Input from '@/components/Input/Input';
 import Select from '@/components/Input/Select';
-import { resolveReference } from '@/core/utilities/dynamicForm';
+import { getOptionText, resolveReference } from '@/core/utilities/dynamicForm';
 import { getUnusedKeyChoices } from '@/core/utilities/dynamicValues';
 
 import type { RecordLayoutProps } from '@/components/DynamicUi/RecordField';
 
-type Props = Pick<RecordLayoutProps, 'canAdd' | 'element' | 'onAdd' | 'path' | 'record'> & {
-  onAdded?: (key: string) => void;
-};
+type Props =
+  & Pick<RecordLayoutProps, 'canAdd' | 'element' | 'keyOptions' | 'listsKeys' | 'onAdd' | 'path' | 'record'>
+  & {
+    onAdded?: (key: string) => void;
+  };
 
-const NewEntryControl = ({ canAdd, element, onAdd, onAdded, path, record }: Props) => {
+const NewEntryControl = ({ canAdd, element, keyOptions, listsKeys, onAdd, onAdded, path, record }: Props) => {
   const { definitions } = useDynamicUiContext();
   const [typed, setTyped] = useState('');
   const [picked, setPicked] = useState('');
 
   const keyElement = resolveReference(element.KeyItem, definitions);
-  const choices = getUnusedKeyChoices(element.KeyItem, record, definitions);
-  const isEnum = keyElement?.Kind === 'enum';
+  const choices = keyOptions
+    ? keyOptions.filter(option => !(getOptionText(option.Value) in record)).map(option => ({
+      Title: option.Label,
+      Value: getOptionText(option.Value),
+    }))
+    : getUnusedKeyChoices(element.KeyItem, record, definitions);
+  const isEnum = keyElement?.Kind === 'enum' || listsKeys;
   const key = isEnum ? picked : typed.trim();
   const isTaken = key in record;
   const id = `dynamic-ui-${path}-new-key`;
@@ -37,7 +44,12 @@ const NewEntryControl = ({ canAdd, element, onAdd, onAdded, path, record }: Prop
       <div className="grow">
         {isEnum
           ? (
-            <Select disabled={!canAdd} id={id} onChange={event => setPicked(event.target.value)} value={picked}>
+            <Select
+              disabled={!canAdd || (listsKeys && !keyOptions)}
+              id={id}
+              onChange={event => setPicked(event.target.value)}
+              value={picked}
+            >
               <option value="">Choose a key</option>
               {choices.map(choice => <option key={choice.Value} value={choice.Value}>{choice.Title}</option>)}
             </Select>

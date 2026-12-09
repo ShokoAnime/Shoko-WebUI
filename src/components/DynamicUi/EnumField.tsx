@@ -1,5 +1,7 @@
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/ElementFrame';
+import OptionsField from '@/components/DynamicUi/OptionsField';
+import useElementOptions from '@/components/DynamicUi/useElementOptions';
 import Select from '@/components/Input/Select';
 import { findEnumMember, getEnumChoices } from '@/core/utilities/dynamicForm';
 
@@ -17,7 +19,23 @@ const EnumField = ({ disabled, element, onChange, path, value }: Props) => {
   const { configurationId } = useDynamicUiContext();
   const id = `dynamic-ui-${configurationId}-${path}`;
 
+  const { error, options } = useElementOptions(path, element.HasOptions);
   const current = findEnumMember(element.Values, value);
+
+  if (element.HasOptions) {
+    return (
+      <OptionsField
+        disabled={disabled}
+        element={element}
+        error={error}
+        onChange={onChange}
+        options={options}
+        path={path}
+        value={current?.Value ?? value}
+      />
+    );
+  }
+
   const choices = getEnumChoices(element.Values, element.DeniedValues, current?.Value);
   // A stored value no member stands for stays visible rather than silently turning into the first option.
   const unlisted = typeof value === 'string' && value !== '' && !current ? value : null;

@@ -3,7 +3,9 @@ import cx from 'classnames';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/ElementFrame';
 import FieldLabel from '@/components/DynamicUi/FieldLabel';
+import OptionsField from '@/components/DynamicUi/OptionsField';
 import PasswordInput from '@/components/DynamicUi/PasswordInput';
+import useElementOptions from '@/components/DynamicUi/useElementOptions';
 import Checkbox from '@/components/Input/Checkbox';
 import Input from '@/components/Input/Input';
 import InputSmall from '@/components/Input/InputSmall';
@@ -30,6 +32,22 @@ const numberWidth = {
 const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
   const { configurationId } = useDynamicUiContext();
   const id = `dynamic-ui-${configurationId}-${path}`;
+  const listsOptions = element.HasOptions && element.Kind !== 'boolean' && element.Kind !== 'password';
+  const { error, options } = useElementOptions(path, listsOptions);
+
+  if (listsOptions) {
+    return (
+      <OptionsField
+        disabled={disabled}
+        element={element}
+        error={error}
+        onChange={onChange}
+        options={options}
+        path={path}
+        value={value}
+      />
+    );
+  }
 
   if (element.Kind === 'boolean') {
     return (

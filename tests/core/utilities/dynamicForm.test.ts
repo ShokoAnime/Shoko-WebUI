@@ -6,9 +6,12 @@ import {
   appendMemberPath,
   applyResultPatch,
   findEnumMember,
+  findOption,
   getElementAtPath,
   getEnumChoices,
   getFormLevelErrors,
+  getOptionsPath,
+  getRefusalMessages,
   getRelativeValue,
   getRowText,
   hasAdvancedElement,
@@ -338,5 +341,33 @@ describe('getElementAtPath and getFormLevelErrors', () => {
   it('keeps only the errors no field can show', () => {
     const errors = { Name: ['a'], Missing: ['b'], Nested: ['c'], 'Rows[0].Title': ['d'], '': ['e'] };
     expect(getFormLevelErrors(errors, root, {})).toEqual({ Missing: ['b'], Nested: ['c'], '': ['e'] });
+  });
+});
+
+describe('server-listed options', () => {
+  it('asks a list for its choices, not one of its rows', () => {
+    expect(getOptionsPath('Tags[3]')).toBe('Tags');
+    expect(getOptionsPath('Rows[2].Name')).toBe('Rows[2].Name');
+    expect(getOptionsPath('ModeByFolder["Anime"]')).toBe('ModeByFolder["Anime"]');
+    expect(getOptionsPath('ModeByFolder["12"]')).toBe('ModeByFolder["12"]');
+  });
+
+  it('matches a stored value to an option by value or by its text', () => {
+    const options = [{ Label: 'Web', Value: 8000 }, { Label: 'Shoko Core', Value: 'Shoko.Server' }];
+    expect(findOption(options, 8000)?.Label).toBe('Web');
+    expect(findOption(options, '8000')?.Label).toBe('Web');
+    expect(findOption(options, 'Shoko.Server')?.Label).toBe('Shoko Core');
+    expect(findOption(options, 'Uninstalled.Plugin')).toBeUndefined();
+  });
+
+  it('reads the reason out of a refused request', () => {
+    expect(getRefusalMessages({ errors: { 'Options.ApiKey': ['Set an API key.'], Other: ['x', 'y'] } })).toEqual([
+      'Set an API key.',
+      'x',
+      'y',
+    ]);
+    expect(getRefusalMessages('Nope')).toEqual(['Nope']);
+    expect(getRefusalMessages(undefined)).toEqual([]);
+    expect(getRefusalMessages('')).toEqual([]);
   });
 });

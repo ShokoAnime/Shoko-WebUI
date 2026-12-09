@@ -63,6 +63,7 @@ const DynamicUiForm = ({
       value={{
         configurationId,
         definitions,
+        draft: value,
         errors,
         isModified: savedValue === undefined || !isEqual(savedValue, value),
         onAction,

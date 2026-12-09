@@ -7,6 +7,7 @@ import type {
   UiElementType,
   UiElementVisibilityType,
   UiEnumValueType,
+  UiOptionType,
   UiVisibilityStateType,
 } from '@/core/types/api/configuration';
 import type { Operation } from 'fast-json-patch';
@@ -202,3 +203,20 @@ export const getFormLevelErrors = (
       return !element || element.Kind === 'section-container';
     }),
   );
+
+// The server lists a list's choices under the list itself, not under one of its rows.
+export const getOptionsPath = (path: string) => path.replace(/\[\d+\]$/, '');
+
+export const getOptionText = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value));
+
+export const findOptionIndex = (options: UiOptionType[], value: unknown) =>
+  options.findIndex(option => isEqual(option.Value, value) || getOptionText(option.Value) === getOptionText(value));
+
+export const findOption = (options: UiOptionType[], value: unknown) => options[findOptionIndex(options, value)];
+
+export const getRefusalMessages = (data: unknown): string[] => {
+  if (typeof data === 'string') return data === '' ? [] : [data];
+  const errors = (data as { errors?: Record<string, unknown> } | null | undefined)?.errors;
+  if (!isPlainObject(errors)) return [];
+  return Object.values(errors!).flatMap(messages => (Array.isArray(messages) ? messages.map(String) : []));
+};

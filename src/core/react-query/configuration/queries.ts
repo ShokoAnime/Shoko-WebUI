@@ -1,9 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { axios } from '@/core/axios';
 import { resolveSchemaRefs } from '@/core/react-query/configuration/helpers';
 
-import type { FormSchemaType, UiDefinitionDocumentType } from '@/core/types/api/configuration';
+import type { FormSchemaType, UiDefinitionDocumentType, UiOptionType } from '@/core/types/api/configuration';
 
 export const useConfigurationSchemaQuery = (id: string) =>
   useQuery<FormSchemaType>({
@@ -24,4 +24,13 @@ export const useConfigurationUiDefinitionQuery = (id: string, enabled = true) =>
     queryFn: () => axios.get(`Configuration/${id}/UiDefinition`),
     queryKey: ['configuration', id, 'ui-definition'],
     enabled,
+  });
+
+export const useConfigurationOptionsQuery = (id: string, path: string, draft: unknown, enabled: boolean) =>
+  useQuery<UiOptionType[]>({
+    queryFn: () => axios.post(`Configuration/${id}/Options`, draft, { params: { path } }),
+    queryKey: ['configuration', id, 'options', path, draft],
+    enabled,
+    placeholderData: keepPreviousData,
+    retry: false,
   });
