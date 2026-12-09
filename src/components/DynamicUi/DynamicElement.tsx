@@ -2,7 +2,10 @@ import CodeEditorField from '@/components/DynamicUi/CodeEditorField';
 import DynamicContainer from '@/components/DynamicUi/DynamicContainer';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import EnumField from '@/components/DynamicUi/EnumField';
+import ListField from '@/components/DynamicUi/ListField';
+import RecordField from '@/components/DynamicUi/RecordField';
 import ScalarField from '@/components/DynamicUi/ScalarField';
+import SelectField from '@/components/DynamicUi/SelectField';
 import TextAreaField from '@/components/DynamicUi/TextAreaField';
 import UnsupportedElement from '@/components/DynamicUi/UnsupportedElement';
 import {
@@ -62,6 +65,30 @@ const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path,
       return <EnumField disabled={isDisabled} element={resolved} onChange={onChange} path={path} value={value} />;
     case 'text-area':
       return <TextAreaField disabled={isDisabled} element={resolved} onChange={onChange} path={path} value={value} />;
+    case 'list':
+      return (
+        <ListField
+          disabled={isDisabled}
+          element={resolved}
+          onChange={onChange}
+          path={path}
+          scope={scope}
+          value={value}
+        />
+      );
+    case 'record':
+      return (
+        <RecordField
+          disabled={isDisabled}
+          element={resolved}
+          onChange={onChange}
+          path={path}
+          scope={scope}
+          value={value}
+        />
+      );
+    case 'select':
+      return <SelectField disabled={isDisabled} element={resolved} onChange={onChange} path={path} value={value} />;
     case 'section-container':
       return (
         <DynamicContainer

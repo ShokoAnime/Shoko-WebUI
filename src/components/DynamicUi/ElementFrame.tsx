@@ -16,7 +16,7 @@ type Props = {
 
 const ElementFrame = ({ children, element, htmlFor, inlineLabel = false }: Props) => (
   <div className={cx('flex flex-col gap-y-1', element.Size === 'full' && 'w-full')}>
-    {!inlineLabel && (
+    {!inlineLabel && element.Label !== '' && (
       <label htmlFor={htmlFor} className="font-semibold">
         <FieldLabel element={element} />
       </label>
