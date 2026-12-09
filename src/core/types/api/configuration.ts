@@ -282,6 +282,8 @@ export type UiElementType =
   | UiRecordElementType
   | UiSectionContainerElementType;
 
+export type UiElementOfKindType<Kind extends UiElementType['Kind']> = Extract<UiElementType, { Kind: Kind }>;
+
 export type UiDefinitionDocumentType = {
   ID: string;
   Name: string;

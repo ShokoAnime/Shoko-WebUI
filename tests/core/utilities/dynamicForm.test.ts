@@ -7,8 +7,10 @@ import {
   applyResultPatch,
   getRelativeValue,
   getRowText,
+  hasAdvancedElement,
   isConditionMet,
   isElementDisabled,
+  isElementShown,
   mergeValidationErrors,
   resolveReference,
   resolveVisibilityState,
@@ -217,5 +219,39 @@ describe('mergeValidationErrors', () => {
     expect(mergeValidationErrors(existing, { KeepExistingValidationErrors: true, ValidationErrors: null })).toEqual(
       existing,
     );
+  });
+});
+
+describe('isElementShown', () => {
+  const visibility = (Default: 'hidden' | 'read-only' | 'visible', Advanced = false) => ({
+    Advanced,
+    Default,
+    Disable: null,
+    Toggle: null,
+  });
+
+  it('hides a hidden element and shows a read-only one', () => {
+    expect(isElementShown(visibility('hidden'), {}, true)).toBe(false);
+    expect(isElementShown(visibility('read-only'), {}, false)).toBe(true);
+  });
+
+  it('folds advanced elements away until they are asked for', () => {
+    expect(isElementShown(visibility('visible', true), {}, false)).toBe(false);
+    expect(isElementShown(visibility('visible', true), {}, true)).toBe(true);
+    expect(isElementShown(visibility('hidden', true), {}, true)).toBe(false);
+  });
+});
+
+describe('hasAdvancedElement', () => {
+  it('finds an advanced element at any depth', () => {
+    const tree = {
+      Items: { A: { Visibility: { Advanced: false } }, B: { Items: [{ Visibility: { Advanced: true } }] } },
+    };
+    expect(hasAdvancedElement(tree)).toBe(true);
+  });
+
+  it('is false when nothing is advanced', () => {
+    expect(hasAdvancedElement({ Items: { A: { Visibility: { Advanced: false } } } })).toBe(false);
+    expect(hasAdvancedElement(null)).toBe(false);
   });
 });

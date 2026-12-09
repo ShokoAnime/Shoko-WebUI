@@ -124,3 +124,17 @@ export const mergeValidationErrors = (
   const incoming = result.ValidationErrors ?? {};
   return result.KeepExistingValidationErrors ? { ...existing, ...incoming } : incoming;
 };
+
+/** Whether an element shows at all: not hidden by its state, and not advanced while advanced ones are folded away. */
+export const isElementShown = (visibility: UiElementVisibilityType, scope: unknown, showAdvanced: boolean) =>
+  resolveVisibilityState(visibility, scope) !== 'hidden' && (showAdvanced || !visibility.Advanced);
+
+/** Whether anything below `node` is marked advanced, so the form only offers the toggle when it would do something. */
+export const hasAdvancedElement = (node: unknown): boolean => {
+  if (Array.isArray(node)) return node.some(hasAdvancedElement);
+  if (!isPlainObject(node)) return false;
+  const record = node as Record<string, unknown>;
+  const visibility = record.Visibility;
+  if (isPlainObject(visibility) && (visibility as { Advanced?: unknown }).Advanced === true) return true;
+  return Object.values(record).some(hasAdvancedElement);
+};

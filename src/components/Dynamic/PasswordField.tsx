@@ -7,6 +7,7 @@ import Input from '@/components/Input/Input';
 import type { EndIcon } from '@/components/Input/Input';
 
 type Props = {
+  disabled?: boolean;
   id: string;
   label: string;
   value: unknown;
@@ -25,7 +26,7 @@ const isMaskedSecret = (value: unknown): value is string => typeof value === 'st
  * A secret. A stored one is never shown: the input stays empty until the user types a new one. Left alone, the masked
  * value goes back as it came, so the server keeps the secret; cleared, an empty string goes back, which clears it.
  */
-const PasswordField = ({ id, label, onChange, value }: Props) => {
+const PasswordField = ({ disabled, id, label, onChange, value }: Props) => {
   const isUnchanged = isMaskedSecret(value);
 
   // The masked value of the stored secret, to send back when the user undoes their change.
@@ -57,6 +58,7 @@ const PasswordField = ({ id, label, onChange, value }: Props) => {
 
   return (
     <Input
+      disabled={disabled}
       id={id}
       label={label}
       type={showPassword && hasTyped ? 'text' : 'password'}
