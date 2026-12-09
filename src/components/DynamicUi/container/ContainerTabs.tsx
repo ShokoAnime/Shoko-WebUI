@@ -1,12 +1,12 @@
 import { useState } from 'react';
 
-import ContainerMember from '@/components/DynamicUi/ContainerMember';
+import ContainerMember from '@/components/DynamicUi/container/ContainerMember';
+import FloatingSection from '@/components/DynamicUi/container/FloatingSection';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import FloatingSection from '@/components/DynamicUi/FloatingSection';
 import TabPills from '@/components/TabPills';
 import { isElementShown, resolveReference } from '@/core/utilities/dynamicForm';
 
-import type { ContainerScopeProps } from '@/components/DynamicUi/ContainerStructure';
+import type { ContainerScopeProps } from '@/components/DynamicUi/container/ContainerStructure';
 
 type Tab = { id: string, key: string, kind: 'item' | 'section', name: string };
 

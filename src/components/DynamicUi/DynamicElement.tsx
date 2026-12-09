@@ -1,12 +1,12 @@
-import CodeEditorField from '@/components/DynamicUi/CodeEditorField';
-import DynamicContainer from '@/components/DynamicUi/DynamicContainer';
+import DynamicContainer from '@/components/DynamicUi/container/DynamicContainer';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import EnumField from '@/components/DynamicUi/EnumField';
-import ListField from '@/components/DynamicUi/ListField';
-import RecordField from '@/components/DynamicUi/RecordField';
-import ScalarField from '@/components/DynamicUi/ScalarField';
-import SelectField from '@/components/DynamicUi/SelectField';
-import TextAreaField from '@/components/DynamicUi/TextAreaField';
+import CodeEditorField from '@/components/DynamicUi/field/CodeEditorField';
+import EnumField from '@/components/DynamicUi/field/EnumField';
+import ScalarField from '@/components/DynamicUi/field/ScalarField';
+import SelectField from '@/components/DynamicUi/field/SelectField';
+import TextAreaField from '@/components/DynamicUi/field/TextAreaField';
+import ListField from '@/components/DynamicUi/list/ListField';
+import RecordField from '@/components/DynamicUi/record/RecordField';
 import UnsupportedElement from '@/components/DynamicUi/UnsupportedElement';
 import {
   isElementDisabled,

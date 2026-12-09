@@ -1,6 +1,6 @@
-import ActionButton from '@/components/DynamicUi/ActionButton';
+import ActionButton from '@/components/DynamicUi/container/ActionButton';
 
-import type { ContainerScopeProps } from '@/components/DynamicUi/ContainerStructure';
+import type { ContainerScopeProps } from '@/components/DynamicUi/container/ContainerStructure';
 
 type Props = Pick<ContainerScopeProps, 'container' | 'disabled' | 'draft' | 'path'> & {
   names: string[];

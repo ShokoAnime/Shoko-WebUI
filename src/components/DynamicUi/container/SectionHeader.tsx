@@ -1,4 +1,4 @@
-import ElementDescription from '@/components/DynamicUi/ElementDescription';
+import ElementDescription from '@/components/DynamicUi/field/ElementDescription';
 
 type Props = {
   description: string | null;

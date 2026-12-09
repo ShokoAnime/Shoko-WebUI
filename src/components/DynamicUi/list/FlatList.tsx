@@ -1,11 +1,11 @@
-import AddRowButton from '@/components/DynamicUi/AddRowButton';
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
-import EmptyEntries from '@/components/DynamicUi/EmptyEntries';
-import RowActions from '@/components/DynamicUi/RowActions';
+import AddRowButton from '@/components/DynamicUi/entry/AddRowButton';
+import EmptyEntries from '@/components/DynamicUi/entry/EmptyEntries';
+import RowActions from '@/components/DynamicUi/entry/RowActions';
 import { appendIndexPath } from '@/core/utilities/dynamicForm';
 import { findDuplicateIndexes } from '@/core/utilities/dynamicValues';
 
-import type { ListLayoutProps } from '@/components/DynamicUi/ListField';
+import type { ListLayoutProps } from '@/components/DynamicUi/list/ListField';
 
 const FlatList = (props: ListLayoutProps) => {
   const { canAdd, canRemove, disabled, element, items, onAdd, onMove, onRemove, onSetItem, path, scope } = props;

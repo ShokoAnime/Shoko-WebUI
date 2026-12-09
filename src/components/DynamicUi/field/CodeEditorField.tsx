@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { mdiLoading } from '@mdi/js';
 import { Icon } from '@mdi/react';
 
-import ElementFrame from '@/components/DynamicUi/ElementFrame';
+import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
 
 import type { UiElementOfKindType } from '@/core/types/api/configuration';
 

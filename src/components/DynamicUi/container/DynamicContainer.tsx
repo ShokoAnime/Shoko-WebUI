@@ -1,15 +1,15 @@
 import { produce } from 'immer';
 import { isPlainObject } from 'lodash';
 
-import ActionBar from '@/components/DynamicUi/ActionBar';
-import ContainerStructure from '@/components/DynamicUi/ContainerStructure';
-import ContainerTabs from '@/components/DynamicUi/ContainerTabs';
+import ActionBar from '@/components/DynamicUi/container/ActionBar';
+import ContainerStructure from '@/components/DynamicUi/container/ContainerStructure';
+import ContainerTabs from '@/components/DynamicUi/container/ContainerTabs';
+import SectionHeader from '@/components/DynamicUi/container/SectionHeader';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import FieldLabel from '@/components/DynamicUi/FieldLabel';
-import SectionHeader from '@/components/DynamicUi/SectionHeader';
+import FieldLabel from '@/components/DynamicUi/field/FieldLabel';
 import Checkbox from '@/components/Input/Checkbox';
 
-import type { ContainerScopeProps } from '@/components/DynamicUi/ContainerStructure';
+import type { ContainerScopeProps } from '@/components/DynamicUi/container/ContainerStructure';
 import type { UiElementOfKindType } from '@/core/types/api/configuration';
 
 type Props = {

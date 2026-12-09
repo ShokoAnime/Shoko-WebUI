@@ -1,11 +1,11 @@
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import FieldErrors from '@/components/DynamicUi/FieldErrors';
+import FieldErrors from '@/components/DynamicUi/field/FieldErrors';
 import UnsupportedElement from '@/components/DynamicUi/UnsupportedElement';
 import useElementOptions from '@/components/DynamicUi/useElementOptions';
 import Checkbox from '@/components/Input/Checkbox';
 import { findEnumMember, getEnumChoices, getOptionText, resolveReference } from '@/core/utilities/dynamicForm';
 
-import type { ListLayoutProps } from '@/components/DynamicUi/ListField';
+import type { ListLayoutProps } from '@/components/DynamicUi/list/ListField';
 
 type Props = ListLayoutProps & {
   onChange: (value: unknown) => void;

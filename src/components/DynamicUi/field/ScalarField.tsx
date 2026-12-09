@@ -1,10 +1,10 @@
 import cx from 'classnames';
 
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import ElementFrame from '@/components/DynamicUi/ElementFrame';
-import FieldLabel from '@/components/DynamicUi/FieldLabel';
-import OptionsField from '@/components/DynamicUi/OptionsField';
-import PasswordInput from '@/components/DynamicUi/PasswordInput';
+import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
+import FieldLabel from '@/components/DynamicUi/field/FieldLabel';
+import OptionsField from '@/components/DynamicUi/field/OptionsField';
+import PasswordInput from '@/components/DynamicUi/field/PasswordInput';
 import useElementOptions from '@/components/DynamicUi/useElementOptions';
 import Checkbox from '@/components/Input/Checkbox';
 import Input from '@/components/Input/Input';

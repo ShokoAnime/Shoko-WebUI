@@ -1,6 +1,6 @@
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import ElementFrame from '@/components/DynamicUi/ElementFrame';
-import FieldErrors from '@/components/DynamicUi/FieldErrors';
+import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
+import FieldErrors from '@/components/DynamicUi/field/FieldErrors';
 import Select from '@/components/Input/Select';
 import { findOptionIndex, getOptionText } from '@/core/utilities/dynamicForm';
 

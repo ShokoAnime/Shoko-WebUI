@@ -1,9 +1,9 @@
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import ElementFrame from '@/components/DynamicUi/ElementFrame';
-import EnumCheckboxList from '@/components/DynamicUi/EnumCheckboxList';
-import FlatList from '@/components/DynamicUi/FlatList';
-import PickedList from '@/components/DynamicUi/PickedList';
-import StackedList from '@/components/DynamicUi/StackedList';
+import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
+import EnumCheckboxList from '@/components/DynamicUi/list/EnumCheckboxList';
+import FlatList from '@/components/DynamicUi/list/FlatList';
+import PickedList from '@/components/DynamicUi/list/PickedList';
+import StackedList from '@/components/DynamicUi/list/StackedList';
 import { createDefaultValue, moveItem } from '@/core/utilities/dynamicValues';
 
 import type { UiElementOfKindType } from '@/core/types/api/configuration';

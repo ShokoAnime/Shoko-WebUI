@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
-import AddRowButton from '@/components/DynamicUi/AddRowButton';
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
-import EmptyEntries from '@/components/DynamicUi/EmptyEntries';
-import EntryPicker from '@/components/DynamicUi/EntryPicker';
-import RowActions from '@/components/DynamicUi/RowActions';
+import AddRowButton from '@/components/DynamicUi/entry/AddRowButton';
+import EmptyEntries from '@/components/DynamicUi/entry/EmptyEntries';
+import EntryPicker from '@/components/DynamicUi/entry/EntryPicker';
+import RowActions from '@/components/DynamicUi/entry/RowActions';
 import { appendIndexPath, getRowText } from '@/core/utilities/dynamicForm';
 
-import type { ListLayoutProps } from '@/components/DynamicUi/ListField';
+import type { ListLayoutProps } from '@/components/DynamicUi/list/ListField';
 
 type Props = ListLayoutProps & {
   picker: 'dropdown' | 'tab';

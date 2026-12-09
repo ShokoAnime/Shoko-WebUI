@@ -1,6 +1,6 @@
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import ElementFrame from '@/components/DynamicUi/ElementFrame';
-import OptionsField from '@/components/DynamicUi/OptionsField';
+import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
+import OptionsField from '@/components/DynamicUi/field/OptionsField';
 import useElementOptions from '@/components/DynamicUi/useElementOptions';
 import Select from '@/components/Input/Select';
 import { findEnumMember, getEnumChoices } from '@/core/utilities/dynamicForm';

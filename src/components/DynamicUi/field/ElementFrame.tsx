@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import cx from 'classnames';
 
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import ElementDescription from '@/components/DynamicUi/ElementDescription';
-import FieldErrors from '@/components/DynamicUi/FieldErrors';
-import FieldLabel from '@/components/DynamicUi/FieldLabel';
+import ElementDescription from '@/components/DynamicUi/field/ElementDescription';
+import FieldErrors from '@/components/DynamicUi/field/FieldErrors';
+import FieldLabel from '@/components/DynamicUi/field/FieldLabel';
 
 import type { UiBaseElementType } from '@/core/types/api/configuration';
 

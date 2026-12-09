@@ -1,7 +1,7 @@
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
 import { appendMemberPath } from '@/core/utilities/dynamicForm';
 
-import type { ContainerScopeProps } from '@/components/DynamicUi/ContainerStructure';
+import type { ContainerScopeProps } from '@/components/DynamicUi/container/ContainerStructure';
 import type { UiElementType } from '@/core/types/api/configuration';
 
 type Props = Pick<ContainerScopeProps, 'disabled' | 'draft' | 'path' | 'setMember'> & {

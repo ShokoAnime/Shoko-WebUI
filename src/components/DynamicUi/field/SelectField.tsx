@@ -1,5 +1,5 @@
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import ElementFrame from '@/components/DynamicUi/ElementFrame';
+import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
 import Checkbox from '@/components/Input/Checkbox';
 import Select from '@/components/Input/Select';
 import { setSelectedOption } from '@/core/utilities/dynamicValues';

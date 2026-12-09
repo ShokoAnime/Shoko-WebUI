@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
-import AddRowButton from '@/components/DynamicUi/AddRowButton';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
+import AddRowButton from '@/components/DynamicUi/entry/AddRowButton';
 import Input from '@/components/Input/Input';
 import Select from '@/components/Input/Select';
 import { getOptionText, resolveReference } from '@/core/utilities/dynamicForm';
 import { getUnusedKeyChoices } from '@/core/utilities/dynamicValues';
 
-import type { RecordLayoutProps } from '@/components/DynamicUi/RecordField';
+import type { RecordLayoutProps } from '@/components/DynamicUi/record/RecordField';
 
 type Props =
   & Pick<RecordLayoutProps, 'canAdd' | 'element' | 'keyOptions' | 'listsKeys' | 'onAdd' | 'path' | 'record'>

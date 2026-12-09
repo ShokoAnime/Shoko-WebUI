@@ -2,10 +2,10 @@ import { produce } from 'immer';
 import { isPlainObject } from 'lodash';
 
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import ElementFrame from '@/components/DynamicUi/ElementFrame';
-import FieldErrors from '@/components/DynamicUi/FieldErrors';
-import FlatRecord from '@/components/DynamicUi/FlatRecord';
-import PickedRecord from '@/components/DynamicUi/PickedRecord';
+import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
+import FieldErrors from '@/components/DynamicUi/field/FieldErrors';
+import FlatRecord from '@/components/DynamicUi/record/FlatRecord';
+import PickedRecord from '@/components/DynamicUi/record/PickedRecord';
 import useElementOptions from '@/components/DynamicUi/useElementOptions';
 import { findEnumMember, findOption, resolveReference } from '@/core/utilities/dynamicForm';
 import { createDefaultValue, moveEntry } from '@/core/utilities/dynamicValues';

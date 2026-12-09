@@ -1,6 +1,6 @@
-import ActionButton from '@/components/DynamicUi/ActionButton';
-import ContainerMember from '@/components/DynamicUi/ContainerMember';
-import FloatingSection from '@/components/DynamicUi/FloatingSection';
+import ActionButton from '@/components/DynamicUi/container/ActionButton';
+import ContainerMember from '@/components/DynamicUi/container/ContainerMember';
+import FloatingSection from '@/components/DynamicUi/container/FloatingSection';
 
 import type { UiSectionContainerElementType, UiStructureEntryType } from '@/core/types/api/configuration';
 

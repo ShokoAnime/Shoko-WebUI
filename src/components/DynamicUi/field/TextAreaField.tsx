@@ -1,5 +1,5 @@
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import ElementFrame from '@/components/DynamicUi/ElementFrame';
+import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
 import TextArea from '@/components/Input/TextArea';
 
 import type { UiElementOfKindType } from '@/core/types/api/configuration';

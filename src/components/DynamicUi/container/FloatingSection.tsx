@@ -1,8 +1,8 @@
-import ActionBar from '@/components/DynamicUi/ActionBar';
-import ContainerStructure from '@/components/DynamicUi/ContainerStructure';
-import SectionHeader from '@/components/DynamicUi/SectionHeader';
+import ActionBar from '@/components/DynamicUi/container/ActionBar';
+import ContainerStructure from '@/components/DynamicUi/container/ContainerStructure';
+import SectionHeader from '@/components/DynamicUi/container/SectionHeader';
 
-import type { ContainerScopeProps } from '@/components/DynamicUi/ContainerStructure';
+import type { ContainerScopeProps } from '@/components/DynamicUi/container/ContainerStructure';
 import type { UiFloatingSectionType } from '@/core/types/api/configuration';
 
 type Props = ContainerScopeProps & {
