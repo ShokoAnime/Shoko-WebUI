@@ -18,8 +18,8 @@ const noGroup = -1;
 
 /** Its choices come from the value it binds to, not from the definition; the server populates them. */
 const SelectField = ({ disabled, element, onChange, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
-  const id = `dynamic-ui-${configurationId}-${path}`;
+  const { source } = useDynamicUiContext();
+  const id = `dynamic-ui-${source.id}-${path}`;
 
   const selectValue: UiSelectValueType = (value ?? { Groups: null, Options: null }) as UiSelectValueType;
   const options = selectValue.Options ?? [];

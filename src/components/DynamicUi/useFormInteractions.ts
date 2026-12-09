@@ -14,7 +14,7 @@ import type { ConfigurationActionResultType, UiActionType, UiReactiveEventType }
 const LIVE_EDIT_DELAY = 300;
 
 type Options = {
-  configurationId: string;
+  configurationId: string | null;
   errors: Record<string, string[]>;
   onChange: (value: Record<string, unknown>) => void;
   onErrorsChange: (errors: Record<string, string[]>) => void;
@@ -37,8 +37,8 @@ const getRefusalErrors = (error: unknown): Record<string, string[]> | string => 
 };
 
 const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange, value }: Options) => {
-  const liveEdit = useLiveEditConfigurationMutation(configurationId);
-  const performAction = usePerformConfigurationActionMutation(configurationId);
+  const liveEdit = useLiveEditConfigurationMutation(configurationId ?? '');
+  const performAction = usePerformConfigurationActionMutation(configurationId ?? '');
   const [pendingAction, setPendingAction] = useState<string | null>(null);
 
   // Debounced requests go out after the render that asked for them.
@@ -80,7 +80,7 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
   const applyResult = (result: ConfigurationActionResultType) => {
     for (const message of result.Messages) showMessage(message);
     if (result.ShowSaveMessage) toast.success('Saved');
-    if (result.Refresh) invalidateQueries(['configuration', configurationId]);
+    if (result.Refresh && configurationId !== null) invalidateQueries(['configuration', configurationId]);
     if (isActive.current) applyToForm(result);
   };
 
@@ -93,7 +93,7 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
       sequence.current.applied = ticket;
       applyResult(result);
     }).catch((error: unknown) => {
-      // A refusal names the fields at fault. Anything else is already reported by the mutation's own toast.
+      // A refusal names the fields at fault. Other failures stay quiet: live edits are best effort.
       const refusal = getRefusalErrors(error);
       if (typeof refusal === 'string' || !isActive.current || ticket < sequence.current.applied) return;
       sequence.current.applied = ticket;
@@ -102,6 +102,7 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
   };
 
   const onReact = (path: string, event: UiReactiveEventType) => {
+    if (configurationId === null) return;
     const key = `${path}|${event}`;
     clearTimeout(timers.current.get(key));
     timers.current.set(
@@ -114,6 +115,7 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
   };
 
   const onAction = (action: UiActionType, path: string) => {
+    if (configurationId === null) return;
     setPendingAction(action.Name);
     performAction.mutateAsync({ actionName: action.Name, draft: latest.current.value, path }).then(applyResult).catch(
       (error: unknown) => {

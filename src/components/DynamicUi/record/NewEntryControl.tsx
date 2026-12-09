@@ -17,7 +17,7 @@ type Props =
   };
 
 const NewEntryControl = ({ canAdd, element, keyOptions, listsKeys, onAdd, onAdded, path, record }: Props) => {
-  const { configurationId, definitions } = useDynamicUiContext();
+  const { definitions, source } = useDynamicUiContext();
   const [typed, setTyped] = useState('');
   const [picked, setPicked] = useState('');
 
@@ -32,7 +32,7 @@ const NewEntryControl = ({ canAdd, element, keyOptions, listsKeys, onAdd, onAdde
   const key = isEnum ? picked : typed.trim();
   const isTaken = Object.hasOwn(record, key);
   const isReserved = isReservedKey(key);
-  const id = `dynamic-ui-${configurationId}-${path}-new-key`;
+  const id = `dynamic-ui-${source.id}-${path}-new-key`;
 
   const handleAdd = () => {
     onAdd(key);

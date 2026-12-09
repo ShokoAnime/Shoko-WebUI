@@ -56,7 +56,7 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
 
       <SettingsSection title="General Options">
         <DynamicUiForm
-          configurationId={configurationId}
+          source={{ id: configurationId, kind: 'configuration' }}
           errors={errors}
           onChange={(value) => {
             const changed = Object.keys(value).filter(key => !isEqual(value[key], options[key]));

@@ -54,7 +54,7 @@ const ConfigurationEditor = ({ configurationId, enabled = true, onSaved, saveLab
   return (
     <>
       <DynamicUiForm
-        configurationId={configurationId}
+        source={{ id: configurationId, kind: 'configuration' }}
         errors={errors}
         onChange={setDraft}
         onErrorsChange={setErrors}

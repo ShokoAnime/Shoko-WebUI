@@ -2,13 +2,13 @@ import { isAxiosError } from 'axios';
 import { useDebounceValue } from 'usehooks-ts';
 
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
-import { useConfigurationOptionsQuery } from '@/core/react-query/configuration/queries';
+import { useUiOptionsQuery } from '@/core/react-query/configuration/queries';
 import { getOptionsPath, getRefusalMessages } from '@/core/utilities/dynamicForm';
 
 const useElementOptions = (path: string, enabled: boolean) => {
-  const { configurationId, draft } = useDynamicUiContext();
+  const { draft, source } = useDynamicUiContext();
   const [debouncedDraft] = useDebounceValue(draft, 400);
-  const query = useConfigurationOptionsQuery(configurationId, getOptionsPath(path), debouncedDraft, enabled);
+  const query = useUiOptionsQuery(source, getOptionsPath(path), debouncedDraft, enabled);
 
   if (!query.isError) return { error: null, options: query.data };
 
