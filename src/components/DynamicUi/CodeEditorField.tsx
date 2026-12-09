@@ -1,10 +1,14 @@
 import { Suspense, lazy } from 'react';
+import type { ReactNode } from 'react';
 import { mdiLoading } from '@mdi/js';
 import { Icon } from '@mdi/react';
 
 import ElementFrame from '@/components/DynamicUi/ElementFrame';
 
 import type { UiElementOfKindType } from '@/core/types/api/configuration';
+
+// The editor fills its parent's height, so it collapses without a set one.
+const CodeEditorFrame = ({ children }: { children: ReactNode }) => <div className="h-96">{children}</div>;
 
 const CodeEditor = lazy(() => import('@/components/Dynamic/CodeEditor'));
 
@@ -18,8 +22,7 @@ type Props = {
 
 const CodeEditorField = ({ disabled, element, onChange, path, value }: Props) => (
   <ElementFrame element={element} path={path}>
-    {/* The editor fills its parent's height, so it collapses without a set one. */}
-    <div className="h-96">
+    <CodeEditorFrame>
       <Suspense
         fallback={
           <div className="flex h-full items-center justify-center">
@@ -35,7 +38,7 @@ const CodeEditorField = ({ disabled, element, onChange, path, value }: Props) =>
           value={typeof value === 'string' ? value : ''}
         />
       </Suspense>
-    </div>
+    </CodeEditorFrame>
   </ElementFrame>
 );
 

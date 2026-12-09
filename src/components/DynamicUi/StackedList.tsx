@@ -1,5 +1,7 @@
 import AddRowButton from '@/components/DynamicUi/AddRowButton';
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
+import EmptyEntries from '@/components/DynamicUi/EmptyEntries';
+import EntryCard from '@/components/DynamicUi/EntryCard';
 import RowActions from '@/components/DynamicUi/RowActions';
 import { appendIndexPath, getRowText } from '@/core/utilities/dynamicForm';
 
@@ -10,38 +12,36 @@ const StackedList = (props: ListLayoutProps) => {
 
   return (
     <div className="flex flex-col gap-y-4">
-      {items.map((item, index) => {
-        const category = getRowText(item, element.ItemCategoryPath);
-        return (
+      {items.map((item, index) => (
+        <EntryCard
           // oxlint-disable-next-line react/no-array-index-key -- rows have no identity of their own
-          <div key={index} className="flex flex-col gap-y-3 rounded-lg border border-panel-border p-4">
-            <div className="flex items-center justify-between gap-x-2">
-              <div className="flex flex-col">
-                <span className="font-semibold">{getRowText(item, element.ItemTitlePath) ?? `#${index + 1}`}</span>
-                {category && <span className="text-sm opacity-65">{category}</span>}
-              </div>
-              <RowActions
-                disabled={disabled}
-                isFirst={index === 0}
-                isLast={index === items.length - 1}
-                onMoveDown={element.Sortable ? () => onMove(index, 1) : undefined}
-                onMoveUp={element.Sortable ? () => onMove(index, -1) : undefined}
-                onRemove={canRemove ? () => onRemove(index) : undefined}
-              />
-            </div>
-            <DynamicElement
+          key={index}
+          actions={
+            <RowActions
+              canRemove={canRemove}
+              count={items.length}
               disabled={disabled}
-              element={element.Item}
-              hideHeader
-              onChange={next => onSetItem(index, next)}
-              path={appendIndexPath(path, index)}
-              scope={scope}
-              value={item}
+              index={index}
+              onMove={offset => onMove(index, offset)}
+              onRemove={() => onRemove(index)}
+              sortable={element.Sortable}
             />
-          </div>
-        );
-      })}
-      {items.length === 0 && <span className="text-sm opacity-65">No entries.</span>}
+          }
+          category={getRowText(item, element.ItemCategoryPath)}
+          title={getRowText(item, element.ItemTitlePath) ?? `#${index + 1}`}
+        >
+          <DynamicElement
+            disabled={disabled}
+            element={element.Item}
+            hideHeader
+            onChange={next => onSetItem(index, next)}
+            path={appendIndexPath(path, index)}
+            scope={scope}
+            value={item}
+          />
+        </EntryCard>
+      ))}
+      {items.length === 0 && <EmptyEntries />}
       {!element.HideAddAction && <AddRowButton disabled={!canAdd} onClick={onAdd} />}
     </div>
   );

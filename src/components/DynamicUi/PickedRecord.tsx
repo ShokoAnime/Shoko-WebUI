@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
+import EmptyEntries from '@/components/DynamicUi/EmptyEntries';
+import EntryPicker from '@/components/DynamicUi/EntryPicker';
 import NewEntryControl from '@/components/DynamicUi/NewEntryControl';
 import RowActions from '@/components/DynamicUi/RowActions';
-import Select from '@/components/Input/Select';
-import TabPills from '@/components/TabPills';
 import { appendKeyPath, getRowText } from '@/core/utilities/dynamicForm';
 
 import type { RecordLayoutProps } from '@/components/DynamicUi/RecordField';
@@ -27,34 +27,23 @@ const PickedRecord = ({ picker, ...props }: Props) => {
 
   return (
     <div className="flex flex-col gap-y-3">
-      {entries.length > 0 && picker === 'tab' && (
-        <TabPills
-          tabs={labels.map(entry => ({
-            active: entry.key === activeKey,
-            id: entry.key,
-            name: <span>{entry.label}</span>,
-            onClick: () => setSelectedKey(entry.key),
-          }))}
-        />
-      )}
-      {entries.length > 0 && picker === 'dropdown' && (
-        <Select
-          id={`dynamic-ui-${path}-picker`}
-          onChange={event => setSelectedKey(event.target.value)}
-          value={activeKey}
-        >
-          {labels.map(entry => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
-        </Select>
-      )}
+      <EntryPicker
+        activeId={activeKey}
+        entries={labels.map(entry => ({ id: entry.key, label: entry.label }))}
+        id={`dynamic-ui-${path}-picker`}
+        onSelect={setSelectedKey}
+        picker={picker}
+      />
       {activeIndex >= 0 && (
         <div className="flex justify-end">
           <RowActions
+            canRemove={canRemove}
+            count={entries.length}
             disabled={disabled}
-            isFirst={activeIndex === 0}
-            isLast={activeIndex === entries.length - 1}
-            onMoveDown={element.Sortable ? () => onMove(activeKey, 1) : undefined}
-            onMoveUp={element.Sortable ? () => onMove(activeKey, -1) : undefined}
-            onRemove={canRemove ? () => onRemove(activeKey) : undefined}
+            index={activeIndex}
+            onMove={offset => onMove(activeKey, offset)}
+            onRemove={() => onRemove(activeKey)}
+            sortable={element.Sortable}
           />
         </div>
       )}
@@ -71,7 +60,7 @@ const PickedRecord = ({ picker, ...props }: Props) => {
           value={entries[activeIndex][1]}
         />
       )}
-      {entries.length === 0 && <span className="text-sm opacity-65">No entries.</span>}
+      {entries.length === 0 && <EmptyEntries />}
       {!element.HideAddAction && <NewEntryControl {...props} onAdded={setSelectedKey} />}
     </div>
   );

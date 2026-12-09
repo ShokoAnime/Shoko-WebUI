@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import DynamicElement from '@/components/DynamicUi/DynamicElement';
+import ContainerMember from '@/components/DynamicUi/ContainerMember';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import FloatingSection from '@/components/DynamicUi/FloatingSection';
 import TabPills from '@/components/TabPills';
@@ -54,15 +54,15 @@ const ContainerTabs = (scope: ContainerScopeProps) => {
       />
       {section && <FloatingSection hideTitle section={section} {...scope} />}
       {item && (
-        <DynamicElement
+        <ContainerMember
           disabled={disabled}
+          draft={draft}
           element={item}
           hideHeader
           key={activeTab.id}
-          onChange={value => setMember(name, value)}
-          path={path === '' ? name : `${path}.${name}`}
-          scope={draft}
-          value={draft[name]}
+          name={name}
+          path={path}
+          setMember={setMember}
         />
       )}
     </div>

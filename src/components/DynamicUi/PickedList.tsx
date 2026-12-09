@@ -2,9 +2,9 @@ import { useState } from 'react';
 
 import AddRowButton from '@/components/DynamicUi/AddRowButton';
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
+import EmptyEntries from '@/components/DynamicUi/EmptyEntries';
+import EntryPicker from '@/components/DynamicUi/EntryPicker';
 import RowActions from '@/components/DynamicUi/RowActions';
-import Select from '@/components/Input/Select';
-import TabPills from '@/components/TabPills';
 import { appendIndexPath, getRowText } from '@/core/utilities/dynamicForm';
 
 import type { ListLayoutProps } from '@/components/DynamicUi/ListField';
@@ -23,28 +23,13 @@ const PickedList = ({ picker, ...props }: Props) => {
 
   return (
     <div className="flex flex-col gap-y-3">
-      {items.length > 0 && picker === 'tab' && (
-        <TabPills
-          tabs={labels.map((label, index) => ({
-            active: index === active,
-            id: String(index),
-            name: <span>{label}</span>,
-            onClick: () => setSelected(index),
-          }))}
-        />
-      )}
-      {items.length > 0 && picker === 'dropdown' && (
-        <Select
-          id={`dynamic-ui-${path}-picker`}
-          onChange={event => setSelected(Number(event.target.value))}
-          value={active}
-        >
-          {labels.map((label, index) => (
-            // oxlint-disable-next-line react/no-array-index-key -- rows have no identity of their own
-            <option key={index} value={index}>{label}</option>
-          ))}
-        </Select>
-      )}
+      <EntryPicker
+        activeId={String(active)}
+        entries={labels.map((label, index) => ({ id: String(index), label }))}
+        id={`dynamic-ui-${path}-picker`}
+        onSelect={id => setSelected(Number(id))}
+        picker={picker}
+      />
       <div className="flex items-center justify-between gap-x-2">
         {!element.HideAddAction && (
           <AddRowButton
@@ -57,22 +42,16 @@ const PickedList = ({ picker, ...props }: Props) => {
         )}
         {active >= 0 && (
           <RowActions
+            canRemove={canRemove}
+            count={items.length}
             disabled={disabled}
-            isFirst={active === 0}
-            isLast={active === items.length - 1}
-            onMoveDown={element.Sortable
-              ? () => {
-                onMove(active, 1);
-                setSelected(active + 1);
-              }
-              : undefined}
-            onMoveUp={element.Sortable
-              ? () => {
-                onMove(active, -1);
-                setSelected(active - 1);
-              }
-              : undefined}
-            onRemove={canRemove ? () => onRemove(active) : undefined}
+            index={active}
+            onMove={(offset) => {
+              onMove(active, offset);
+              setSelected(active + offset);
+            }}
+            onRemove={() => onRemove(active)}
+            sortable={element.Sortable}
           />
         )}
       </div>
@@ -89,7 +68,7 @@ const PickedList = ({ picker, ...props }: Props) => {
           value={items[active]}
         />
       )}
-      {items.length === 0 && <span className="text-sm opacity-65">No entries.</span>}
+      {items.length === 0 && <EmptyEntries />}
     </div>
   );
 };

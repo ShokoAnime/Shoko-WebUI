@@ -1,5 +1,6 @@
 import AddRowButton from '@/components/DynamicUi/AddRowButton';
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
+import EmptyEntries from '@/components/DynamicUi/EmptyEntries';
 import RowActions from '@/components/DynamicUi/RowActions';
 import { appendIndexPath } from '@/core/utilities/dynamicForm';
 import { findDuplicateIndexes } from '@/core/utilities/dynamicValues';
@@ -27,18 +28,19 @@ const FlatList = (props: ListLayoutProps) => {
               />
             </div>
             <RowActions
+              canRemove={canRemove}
+              count={items.length}
               disabled={disabled}
-              isFirst={index === 0}
-              isLast={index === items.length - 1}
-              onMoveDown={element.Sortable ? () => onMove(index, 1) : undefined}
-              onMoveUp={element.Sortable ? () => onMove(index, -1) : undefined}
-              onRemove={canRemove ? () => onRemove(index) : undefined}
+              index={index}
+              onMove={offset => onMove(index, offset)}
+              onRemove={() => onRemove(index)}
+              sortable={element.Sortable}
             />
           </div>
           {duplicates.has(index) && <span className="text-sm text-panel-text-warning">Duplicate entry</span>}
         </div>
       ))}
-      {items.length === 0 && <span className="text-sm opacity-65">No entries.</span>}
+      {items.length === 0 && <EmptyEntries />}
       {!element.HideAddAction && <AddRowButton disabled={!canAdd} onClick={onAdd} />}
     </div>
   );

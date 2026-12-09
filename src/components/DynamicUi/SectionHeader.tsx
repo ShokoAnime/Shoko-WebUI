@@ -1,18 +1,15 @@
-import ShokoMarkdown from '@/components/ShokoMarkdown';
+import ElementDescription from '@/components/DynamicUi/ElementDescription';
 
 type Props = {
   description: string | null;
   title?: string;
+  isSub?: boolean;
 };
 
-const SectionHeader = ({ description, title }: Props) => (
+const SectionHeader = ({ description, isSub = false, title }: Props) => (
   <div className="flex flex-col gap-y-1">
-    {title && <div className="text-xl font-semibold">{title}</div>}
-    {description && (
-      <div className="text-sm opacity-65">
-        <ShokoMarkdown>{description}</ShokoMarkdown>
-      </div>
-    )}
+    {title && <div className={isSub ? 'font-semibold' : 'text-xl font-semibold'}>{title}</div>}
+    {description && <ElementDescription>{description}</ElementDescription>}
   </div>
 );
 

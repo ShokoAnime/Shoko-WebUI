@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { mdiLoading } from '@mdi/js';
-import { Icon } from '@mdi/react';
 import { isEqual } from 'lodash';
 
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
 import { DynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import FormErrors from '@/components/DynamicUi/FormErrors';
+import FormStatus from '@/components/DynamicUi/FormStatus';
 import useFormInteractions from '@/components/DynamicUi/useFormInteractions';
 import Checkbox from '@/components/Input/Checkbox';
 import { useConfigurationUiDefinitionQuery } from '@/core/react-query/configuration/queries';
@@ -40,21 +39,7 @@ const DynamicUiForm = ({
     value,
   });
 
-  if (definitionQuery.isPending) {
-    return (
-      <div className="flex grow items-center justify-center py-16 text-panel-text-primary">
-        <Icon path={mdiLoading} spin size={5} />
-      </div>
-    );
-  }
-
-  if (definitionQuery.isError) {
-    return (
-      <div className="flex grow items-center justify-center py-16 text-panel-text-important">
-        <span>Failed to load the configuration form.</span>
-      </div>
-    );
-  }
+  if (definitionQuery.isPending || definitionQuery.isError) return <FormStatus isError={definitionQuery.isError} />;
 
   const { Definitions: definitions, Root: root } = definitionQuery.data;
 

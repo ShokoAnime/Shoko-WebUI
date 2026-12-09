@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import cx from 'classnames';
 
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
+import ElementDescription from '@/components/DynamicUi/ElementDescription';
 import FieldErrors from '@/components/DynamicUi/FieldErrors';
 import FieldLabel from '@/components/DynamicUi/FieldLabel';
-import ShokoMarkdown from '@/components/ShokoMarkdown';
 
 import type { UiBaseElementType } from '@/core/types/api/configuration';
 
@@ -30,11 +30,7 @@ const ElementFrame = ({ children, element, htmlFor, inlineLabel = false, path }:
       )}
       {children}
       {messages.length > 0 && <FieldErrors messages={messages} />}
-      {element.Description && (
-        <div className="text-sm opacity-65">
-          <ShokoMarkdown>{element.Description}</ShokoMarkdown>
-        </div>
-      )}
+      {element.Description && <ElementDescription>{element.Description}</ElementDescription>}
     </div>
   );
 };

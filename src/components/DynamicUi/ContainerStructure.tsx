@@ -1,5 +1,5 @@
 import ActionButton from '@/components/DynamicUi/ActionButton';
-import DynamicElement from '@/components/DynamicUi/DynamicElement';
+import ContainerMember from '@/components/DynamicUi/ContainerMember';
 import FloatingSection from '@/components/DynamicUi/FloatingSection';
 
 import type { UiSectionContainerElementType, UiStructureEntryType } from '@/core/types/api/configuration';
@@ -43,14 +43,14 @@ const ContainerStructure = ({ skipMember = null, structure, ...scope }: Props) =
         if (!element) return null;
 
         return (
-          <DynamicElement
+          <ContainerMember
             key={`item:${entry.Name}`}
             disabled={disabled}
+            draft={draft}
             element={element}
-            onChange={value => setMember(entry.Name, value)}
-            path={path === '' ? entry.Name : `${path}.${entry.Name}`}
-            scope={draft}
-            value={draft[entry.Name]}
+            name={entry.Name}
+            path={path}
+            setMember={setMember}
           />
         );
       })}

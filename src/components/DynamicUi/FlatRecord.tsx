@@ -1,4 +1,5 @@
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
+import EmptyEntries from '@/components/DynamicUi/EmptyEntries';
 import NewEntryControl from '@/components/DynamicUi/NewEntryControl';
 import RowActions from '@/components/DynamicUi/RowActions';
 import { appendKeyPath } from '@/core/utilities/dynamicForm';
@@ -24,16 +25,17 @@ const FlatRecord = (props: RecordLayoutProps) => {
             />
           </div>
           <RowActions
+            canRemove={canRemove}
+            count={entries.length}
             disabled={disabled}
-            isFirst={index === 0}
-            isLast={index === entries.length - 1}
-            onMoveDown={element.Sortable ? () => onMove(key, 1) : undefined}
-            onMoveUp={element.Sortable ? () => onMove(key, -1) : undefined}
-            onRemove={canRemove ? () => onRemove(key) : undefined}
+            index={index}
+            onMove={offset => onMove(key, offset)}
+            onRemove={() => onRemove(key)}
+            sortable={element.Sortable}
           />
         </div>
       ))}
-      {entries.length === 0 && <span className="text-sm opacity-65">No entries.</span>}
+      {entries.length === 0 && <EmptyEntries />}
       {!element.HideAddAction && <NewEntryControl {...props} />}
     </div>
   );
