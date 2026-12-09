@@ -1,5 +1,5 @@
-import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
+import useFieldId from '@/components/DynamicUi/useFieldId';
 import TextArea from '@/components/Input/TextArea';
 
 import type { UiElementOfKindType } from '@/core/types/api/configuration';
@@ -13,8 +13,7 @@ type Props = {
 };
 
 const TextAreaField = ({ disabled, element, onChange, path, value }: Props) => {
-  const { source } = useDynamicUiContext();
-  const id = `dynamic-ui-${source.id}-${path}`;
+  const id = useFieldId(path);
 
   return (
     <ElementFrame element={element} path={path} htmlFor={id}>

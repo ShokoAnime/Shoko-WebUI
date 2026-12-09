@@ -34,7 +34,7 @@ export type ConfigurationActionResultType = {
 // ---- UiDefinition document (`GET Configuration/{id}/UiDefinition`) ----
 
 export type UiThemeType = 'danger' | 'default' | 'important' | 'primary' | 'secondary' | 'warning';
-export type UiSizeType = 'full' | 'large' | 'normal' | 'small';
+type UiSizeType = 'full' | 'large' | 'normal' | 'small';
 export type UiVisibilityStateType = 'hidden' | 'read-only' | 'visible';
 export type UiReactiveEventType = 'all' | 'clicked' | 'edited' | 'focused' | 'new-value' | 'unfocused' | 'view-changed';
 
@@ -57,7 +57,7 @@ export type UiConditionType = {
   Values: unknown[] | null;
 };
 
-export type UiVisibilityConditionType = UiConditionType & { Visibility: UiVisibilityStateType };
+type UiVisibilityConditionType = UiConditionType & { Visibility: UiVisibilityStateType };
 
 export type UiElementVisibilityType = {
   Default: UiVisibilityStateType;
@@ -66,7 +66,7 @@ export type UiElementVisibilityType = {
   Disable: UiConditionType | null;
 };
 
-export type UiCodeLanguageType =
+type UiCodeLanguageType =
   | 'csharp'
   | 'ini'
   | 'java'
@@ -96,7 +96,7 @@ export type UiBaseElementType = {
   DeniedValues: unknown[] | null;
 };
 
-export type UiTextFieldsType = {
+type UiTextFieldsType = {
   MinLength: number | null;
   MaxLength: number | null;
   Pattern: string | null;
@@ -153,7 +153,7 @@ export type UiSectionContainerElementType = UiBaseElementType & {
   Structure: UiStructureEntryType[];
 };
 
-export type UiListElementType = UiBaseElementType & {
+type UiListElementType = UiBaseElementType & {
   Kind: 'list';
   ListType: 'complex-dropdown' | 'complex-inline' | 'complex-tab' | 'enum-checkbox' | 'flat';
   Item: UiElementType;
@@ -167,7 +167,7 @@ export type UiListElementType = UiBaseElementType & {
   ItemCategoryPath: string | null;
 };
 
-export type UiRecordElementType = UiBaseElementType & {
+type UiRecordElementType = UiBaseElementType & {
   Kind: 'record';
   RecordType: 'complex-dropdown' | 'complex-tab' | 'flat';
   KeyItem: UiElementType;

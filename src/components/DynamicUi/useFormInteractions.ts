@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { isAxiosError } from 'axios';
 
 import {
@@ -7,7 +7,12 @@ import {
 } from '@/core/react-query/configuration/mutations';
 import { invalidateQueries } from '@/core/react-query/queryClient';
 import toast from '@/core/toast';
-import { applyResultPatch, mergeValidationErrors } from '@/core/utilities/dynamicForm';
+import {
+  applyResultPatch,
+  getRefusalFieldErrors,
+  getRefusalMessages,
+  mergeValidationErrors,
+} from '@/core/utilities/dynamicForm';
 
 import type { ConfigurationActionResultType, UiActionType, UiReactiveEventType } from '@/core/types/api/configuration';
 
@@ -28,18 +33,9 @@ const showMessage = (message: ConfigurationActionResultType['Messages'][number])
   else toast.info(header, message.Message);
 };
 
-const getRefusalErrors = (error: unknown): Record<string, string[]> | string => {
-  if (!isAxiosError(error)) return 'The request failed.';
-  const data = error.response?.data as unknown;
-  if (typeof data === 'string' && data !== '') return data;
-  const errors = (data as { errors?: Record<string, string[]> } | undefined)?.errors;
-  return errors ?? 'The request failed.';
-};
-
 const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange, value }: Options) => {
   const liveEdit = useLiveEditConfigurationMutation(configurationId ?? '');
   const performAction = usePerformConfigurationActionMutation(configurationId ?? '');
-  const [pendingAction, setPendingAction] = useState<string | null>(null);
 
   // Debounced requests go out after the render that asked for them.
   const latest = useRef({ errors, value });
@@ -94,10 +90,10 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
       applyResult(result);
     }).catch((error: unknown) => {
       // A refusal names the fields at fault. Other failures stay quiet: live edits are best effort.
-      const refusal = getRefusalErrors(error);
-      if (typeof refusal === 'string' || !isActive.current || ticket < sequence.current.applied) return;
+      const fieldErrors = isAxiosError(error) ? getRefusalFieldErrors(error.response?.data) : null;
+      if (!fieldErrors || !isActive.current || ticket < sequence.current.applied) return;
       sequence.current.applied = ticket;
-      onErrorsChange(refusal);
+      onErrorsChange(fieldErrors);
     });
   };
 
@@ -116,15 +112,17 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
 
   const onAction = (action: UiActionType, path: string) => {
     if (configurationId === null) return;
-    setPendingAction(action.Name);
     performAction.mutateAsync({ actionName: action.Name, draft: latest.current.value, path }).then(applyResult).catch(
       (error: unknown) => {
-        const refusal = getRefusalErrors(error);
-        if (typeof refusal === 'string') toast.error(action.Title, refusal);
-        else if (isActive.current) onErrorsChange(refusal);
+        const data = isAxiosError(error) ? error.response?.data as unknown : undefined;
+        const fieldErrors = getRefusalFieldErrors(data);
+        if (!fieldErrors) toast.error(action.Title, getRefusalMessages(data)[0] ?? 'The request failed.');
+        else if (isActive.current) onErrorsChange(fieldErrors);
       },
-    ).finally(() => setPendingAction(null));
+    );
   };
+
+  const pendingAction = performAction.isPending ? (performAction.variables?.actionName ?? null) : null;
 
   return { onAction, onReact, pendingAction };
 };

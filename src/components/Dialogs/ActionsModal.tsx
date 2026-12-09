@@ -117,6 +117,25 @@ const Action = ({ actionKey, length }: { actionKey: string, length: number }) =>
   );
 };
 
+type TabItemProps = {
+  active: boolean;
+  onClick: () => void;
+  title: string;
+};
+
+const TabItem = ({ active, onClick, title }: TabItemProps) => (
+  <div
+    className={cx(
+      active
+        ? 'w-30 cursor-pointer rounded-lg bg-panel-menu-item-background p-3 text-center text-panel-menu-item-text'
+        : 'w-30 cursor-pointer rounded-lg p-3 text-center transition-colors hover:bg-panel-menu-item-background-hover',
+    )}
+    onClick={onClick}
+  >
+    {title}
+  </div>
+);
+
 const ActionsModal = ({ onClose, show }: Props) => {
   const [activeTab, setActiveTab] = useState('import');
 
@@ -132,28 +151,18 @@ const ActionsModal = ({ onClose, show }: Props) => {
         <div className="flex shrink-0 flex-col gap-y-6 font-semibold">
           <div className="flex flex-col gap-y-1">
             {map(actions, (value, key) => (
-              <div
-                className={cx(
-                  activeTab === key
-                    ? 'w-30 cursor-pointer rounded-lg bg-panel-menu-item-background p-3 text-center text-panel-menu-item-text'
-                    : 'w-30 cursor-pointer rounded-lg p-3 text-center transition-colors hover:bg-panel-menu-item-background-hover',
-                )}
+              <TabItem
+                active={activeTab === key}
                 key={key}
                 onClick={() => setActiveTab(key)}
-              >
-                {value.title}
-              </div>
+                title={value.title}
+              />
             ))}
-            <div
-              className={cx(
-                activeTab === serverTab
-                  ? 'w-30 cursor-pointer rounded-lg bg-panel-menu-item-background p-3 text-center text-panel-menu-item-text'
-                  : 'w-30 cursor-pointer rounded-lg p-3 text-center transition-colors hover:bg-panel-menu-item-background-hover',
-              )}
+            <TabItem
+              active={activeTab === serverTab}
               onClick={() => setActiveTab(serverTab)}
-            >
-              Server
-            </div>
+              title="Server"
+            />
           </div>
         </div>
         <div className="border-r border-panel-border" />
