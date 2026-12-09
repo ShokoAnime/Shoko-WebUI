@@ -2,7 +2,6 @@ type Props = {
   errors: Record<string, string[]>;
 };
 
-/** The errors that belong to no field on screen, so they are not lost. */
 const FormErrors = ({ errors }: Props) => {
   const entries = Object.entries(errors);
   if (entries.length === 0) return null;

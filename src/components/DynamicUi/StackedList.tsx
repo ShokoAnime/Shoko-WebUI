@@ -5,7 +5,6 @@ import { appendIndexPath, getRowText } from '@/core/utilities/dynamicForm';
 
 import type { ListLayoutProps } from '@/components/DynamicUi/ListField';
 
-/** Every row drawn in full, one after another, each under its own title. */
 const StackedList = (props: ListLayoutProps) => {
   const { canAdd, canRemove, disabled, element, items, onAdd, onMove, onRemove, onSetItem, path, scope } = props;
 

@@ -19,7 +19,7 @@ export const appendIndexPath = (base: string, index: number) => `${base}[${index
 
 export const appendKeyPath = (base: string, key: string) => `${base}[${JSON.stringify(key)}]`;
 
-/** Reads a dotted path relative to `scope`. It only descends through objects, never through an index. */
+/** Conditions can only descend through objects, never through a list index. */
 export const getRelativeValue = (scope: unknown, path: string): unknown => {
   let current = scope;
   for (const segment of path.split('.')) {
@@ -45,7 +45,7 @@ const containsValue = (actual: unknown, wanted: unknown) => {
 const compareNumbers = (actual: unknown, wanted: unknown, test: (left: number, right: number) => boolean) =>
   typeof actual === 'number' && typeof wanted === 'number' && test(actual, wanted);
 
-/** Evaluates a condition against the draft object its element sits in. An operator we do not know is unmet. */
+/** An operator we do not know counts as unmet, as the server asks. */
 export const isConditionMet = (condition: UiConditionType, scope: unknown): boolean => {
   const actual = getRelativeValue(scope, condition.Path);
   const values = condition.Values ?? [];
@@ -74,7 +74,6 @@ export const isConditionMet = (condition: UiConditionType, scope: unknown): bool
   }
 };
 
-/** The state an element shows in: the toggle's state while its condition holds, else the default. */
 export const resolveVisibilityState = (visibility: UiElementVisibilityType, scope: unknown): UiVisibilityStateType => {
   const { Default, Toggle } = visibility;
   if (Toggle && isConditionMet(Toggle, scope)) return Toggle.Visibility;
@@ -84,7 +83,6 @@ export const resolveVisibilityState = (visibility: UiElementVisibilityType, scop
 export const isElementDisabled = (visibility: UiElementVisibilityType, scope: unknown) =>
   visibility.Disable !== null && isConditionMet(visibility.Disable, scope);
 
-/** Follows `reference` elements into the definition's own table. A missing or cyclic target gives `undefined`. */
 export const resolveReference = (
   element: UiElementType,
   definitions: Record<string, UiElementType>,
@@ -99,14 +97,12 @@ export const resolveReference = (
   return current;
 };
 
-/** The text a list or record row labels itself with, read from the row's own value. */
 export const getRowText = (row: unknown, path: string | null) => {
   if (!path) return undefined;
   const value = getRelativeValue(row, path);
   return typeof value === 'string' && value !== '' ? value : undefined;
 };
 
-/** Applies a live-edit or action patch to the posted draft. A patch that does not apply leaves the draft alone. */
 export const applyResultPatch = <T>(draft: T, operations: Operation[] | null): T => {
   if (!operations || operations.length === 0) return draft;
   try {
@@ -117,7 +113,6 @@ export const applyResultPatch = <T>(draft: T, operations: Operation[] | null): T
   }
 };
 
-/** What the form shows after a result: its own errors, plus the ones already showing when it asks to keep them. */
 export const mergeValidationErrors = (
   existing: Record<string, string[]>,
   result: Pick<ConfigurationActionResultType, 'KeepExistingValidationErrors' | 'ValidationErrors'>,
@@ -126,11 +121,9 @@ export const mergeValidationErrors = (
   return result.KeepExistingValidationErrors ? { ...existing, ...incoming } : incoming;
 };
 
-/** Whether an element shows at all: not hidden by its state, and not advanced while advanced ones are folded away. */
 export const isElementShown = (visibility: UiElementVisibilityType, scope: unknown, showAdvanced: boolean) =>
   resolveVisibilityState(visibility, scope) !== 'hidden' && (showAdvanced || !visibility.Advanced);
 
-/** Whether anything below `node` is marked advanced, so the form only offers the toggle when it would do something. */
 export const hasAdvancedElement = (node: unknown): boolean => {
   if (Array.isArray(node)) return node.some(hasAdvancedElement);
   if (!isPlainObject(node)) return false;
@@ -140,7 +133,6 @@ export const hasAdvancedElement = (node: unknown): boolean => {
   return Object.values(record).some(hasAdvancedElement);
 };
 
-/** The member an enum value stands for, by its wire value or by an alias it is also known by. */
 export const findEnumMember = (members: UiEnumValueType[], value: unknown) => (typeof value === 'string'
   ? members.find(member => member.Value === value || member.AliasValues.includes(value) || member.Alias.includes(value))
   : undefined);
@@ -150,11 +142,9 @@ const isDeniedMember = (member: UiEnumValueType, deniedValues: unknown[]) =>
     isEqual(denied, member.Value) || (typeof denied === 'string' && member.AliasValues.includes(denied))
   );
 
-/** The members to offer: denied ones are left out, unless one of them is what is selected now. */
 export const getEnumChoices = (members: UiEnumValueType[], deniedValues: unknown[] | null, selected?: string) =>
   members.filter(member => member.Value === selected || !isDeniedMember(member, deniedValues ?? []));
 
-/** Splits a server path (`Rows[2].Name`, `Map["a.b"].Value`) into member names, indexes and record keys. */
 export const parseServerPath = (path: string): (number | string)[] => {
   const segments: (number | string)[] = [];
   let index = 0;
@@ -185,7 +175,6 @@ export const parseServerPath = (path: string): (number | string)[] => {
   return segments;
 };
 
-/** The element a server path points at, found by walking the definition. `undefined` when no element is there. */
 export const getElementAtPath = (
   root: UiElementType,
   definitions: Record<string, UiElementType>,
@@ -202,7 +191,6 @@ export const getElementAtPath = (
   return current;
 };
 
-/** The errors no field shows: their path leads to nothing, or to a section that has no place of its own for them. */
 export const getFormLevelErrors = (
   errors: Record<string, string[]>,
   root: UiElementType,

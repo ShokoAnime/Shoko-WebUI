@@ -5,7 +5,6 @@ import { appendKeyPath } from '@/core/utilities/dynamicForm';
 
 import type { RecordLayoutProps } from '@/components/DynamicUi/RecordField';
 
-/** One row per key, the key as the row's label and its value beside it. */
 const FlatRecord = (props: RecordLayoutProps) => {
   const { canRemove, disabled, element, entries, getKeyLabel, onMove, onRemove, onSetValue, path, scope } = props;
 

@@ -9,7 +9,6 @@ type Props = ListLayoutProps & {
   onChange: (value: unknown) => void;
 };
 
-/** A checkbox per member of the item's enum. The value is the array of the checked members' names. */
 const EnumCheckboxList = ({ disabled, element, items, onChange, path }: Props) => {
   const { configurationId, definitions } = useDynamicUiContext();
   const item = resolveReference(element.Item, definitions);

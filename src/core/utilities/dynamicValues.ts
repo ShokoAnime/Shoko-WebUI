@@ -4,7 +4,6 @@ import { findEnumMember, resolveReference } from '@/core/utilities/dynamicForm';
 
 import type { UiElementType, UiSelectValueType } from '@/core/types/api/configuration';
 
-/** The value a new list row or record entry starts with: the element's own default, else one built from its kind. */
 export const createDefaultValue = (
   element: UiElementType,
   definitions: Record<string, UiElementType>,
@@ -49,7 +48,6 @@ export const createDefaultValue = (
   }
 };
 
-/** Moves the item at `index` by `offset` places, or returns the same array when it cannot move that far. */
 export const moveItem = <T>(items: T[], index: number, offset: number) => {
   const target = index + offset;
   if (index < 0 || index >= items.length || target < 0 || target >= items.length) return items;
@@ -58,7 +56,6 @@ export const moveItem = <T>(items: T[], index: number, offset: number) => {
   return next;
 };
 
-/** Moves a record entry by `offset` places in key order, keeping every value. */
 export const moveEntry = <T>(record: Record<string, T>, key: string, offset: number) => {
   const keys = Object.keys(record);
   const moved = moveItem(keys, keys.indexOf(key), offset);
@@ -66,7 +63,6 @@ export const moveEntry = <T>(record: Record<string, T>, key: string, offset: num
   return Object.fromEntries(moved.map(entry => [entry, record[entry]]));
 };
 
-/** The enum members a new record key can still pick: not in the record yet, not denied. */
 export const getUnusedKeyChoices = (
   keyElement: UiElementType,
   record: Record<string, unknown>,
@@ -79,7 +75,6 @@ export const getUnusedKeyChoices = (
   return resolved.Values.filter(member => !used.includes(member.Value) && !denied.includes(member.Value));
 };
 
-/** Selects (or deselects) the option at `index`. A single-choice select keeps exactly one selected. */
 export const setSelectedOption = (value: UiSelectValueType, index: number, selected: boolean, multiple: boolean) =>
   produce(value, (draftValue) => {
     for (const [position, option] of (draftValue.Options ?? []).entries()) {
@@ -88,7 +83,6 @@ export const setSelectedOption = (value: UiSelectValueType, index: number, selec
     }
   });
 
-/** The indexes of entries that repeat an earlier one, for a list that must hold unique items. */
 export const findDuplicateIndexes = (items: unknown[]) => {
   const seen = new Set<string>();
   const duplicates = new Set<number>();

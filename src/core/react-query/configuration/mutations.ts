@@ -18,7 +18,6 @@ export const useUpdateConfigurationMutation = (id: string) =>
 
 type DraftRequest = { draft: unknown, path?: string };
 
-/** Asks the configuration's live-edit handlers about an edit made at `path`, before anything is saved. */
 export const useLiveEditConfigurationMutation = (id: string) =>
   useMutation({
     mutationFn: ({ draft, event, path = '' }: DraftRequest & { event: UiReactiveEventType }) =>
@@ -27,7 +26,6 @@ export const useLiveEditConfigurationMutation = (id: string) =>
       }),
   });
 
-/** Invokes one of the configuration's action buttons on the draft; `path` is the container chain the client walked. */
 export const usePerformConfigurationActionMutation = (id: string) =>
   useMutation({
     mutationFn: ({ actionName, draft, path = '' }: DraftRequest & { actionName: string }) =>
@@ -42,7 +40,6 @@ export const useValidateConfigurationMutation = (id: string) =>
       axios.post<unknown, ConfigurationActionResultType>(`Configuration/${id}/Validate`, draft),
   });
 
-/** Lists the choices only the server can enumerate for the element at `path`, as seen from the unsaved draft. */
 export const useConfigurationOptionsMutation = (id: string) =>
   useMutation({
     mutationFn: ({ draft, path }: DraftRequest & { path: string }) =>

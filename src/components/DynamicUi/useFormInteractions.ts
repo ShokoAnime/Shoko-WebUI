@@ -28,7 +28,6 @@ const showMessage = (message: ConfigurationActionResultType['Messages'][number])
   else toast.info(header, message.Message);
 };
 
-/** The errors of a refused request: a validation problem keyed by member path, or a plain-text reason. */
 const getRefusalErrors = (error: unknown): Record<string, string[]> | string => {
   if (!isAxiosError(error)) return 'The request failed.';
   const data = error.response?.data as unknown;
@@ -37,13 +36,12 @@ const getRefusalErrors = (error: unknown): Record<string, string[]> | string => 
   return errors ?? 'The request failed.';
 };
 
-/** Live edits and action buttons: sends the draft, then merges what comes back the same way for both. */
 const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange, value }: Options) => {
   const liveEdit = useLiveEditConfigurationMutation(configurationId);
   const performAction = usePerformConfigurationActionMutation(configurationId);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
 
-  // What the form holds right now, for requests that go out after the render that asked for them.
+  // Debounced requests go out after the render that asked for them.
   const latest = useRef({ errors, value });
   useEffect(() => {
     latest.current = { errors, value };

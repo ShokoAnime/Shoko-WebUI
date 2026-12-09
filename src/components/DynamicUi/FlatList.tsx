@@ -6,7 +6,6 @@ import { findDuplicateIndexes } from '@/core/utilities/dynamicValues';
 
 import type { ListLayoutProps } from '@/components/DynamicUi/ListField';
 
-/** One field per index, with the reorder and remove controls the list allows. */
 const FlatList = (props: ListLayoutProps) => {
   const { canAdd, canRemove, disabled, element, items, onAdd, onMove, onRemove, onSetItem, path, scope } = props;
   const duplicates = element.UniqueItems ? findDuplicateIndexes(items) : new Set<number>();

@@ -14,16 +14,12 @@ type Props = {
 };
 
 type Session = {
-  /** What the server sent. A non-empty one means a secret is stored; it is never read, shown or compared by shape. */
+  /** A non-empty value from the server means a secret is stored. It is opaque: never shown or inspected. */
   original: unknown;
-  /** The last value this field wrote itself, to tell its own edits from a change that came from outside. */
+  /** Tells this field's own edits apart from a change that came from outside. */
   written: string | null;
 };
 
-/**
- * A secret. The server's stored-secret placeholder is opaque: it is never shown and goes back as it came unless the
- * user types, so the server keeps the secret. Cleared, an empty string goes back, which clears it.
- */
 const PasswordInput = ({ disabled, id, onChange, value }: Props) => {
   const [session, setSession] = useState<Session>({ original: value, written: null });
   const [showPassword, toggleShowPassword] = useToggle(false);

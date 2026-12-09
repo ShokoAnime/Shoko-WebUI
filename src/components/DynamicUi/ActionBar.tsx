@@ -3,7 +3,6 @@ import ActionButton from '@/components/DynamicUi/ActionButton';
 import type { ContainerScopeProps } from '@/components/DynamicUi/ContainerStructure';
 
 type Props = Pick<ContainerScopeProps, 'container' | 'disabled' | 'draft' | 'path'> & {
-  /** The names of the actions pinned here, in order. */
   names: string[];
 };
 

@@ -13,7 +13,6 @@ type Props = RecordLayoutProps & {
   picker: 'dropdown' | 'tab';
 };
 
-/** One entry shown at a time, chosen by key from a dropdown or from tabs. */
 const PickedRecord = ({ picker, ...props }: Props) => {
   const { canRemove, disabled, element, entries, getKeyLabel, onMove, onRemove, onSetValue, path, scope } = props;
   const [selectedKey, setSelectedKey] = useState('');

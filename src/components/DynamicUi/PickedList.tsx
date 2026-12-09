@@ -13,7 +13,6 @@ type Props = ListLayoutProps & {
   picker: 'dropdown' | 'tab';
 };
 
-/** One row shown at a time, chosen from a dropdown or from tabs. */
 const PickedList = ({ picker, ...props }: Props) => {
   const { canAdd, canRemove, disabled, element, items, onAdd, onMove, onRemove, onSetItem, path, scope } = props;
   const [selected, setSelected] = useState(0);

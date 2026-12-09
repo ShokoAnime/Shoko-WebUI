@@ -13,13 +13,11 @@ import { getFormLevelErrors, hasAdvancedElement } from '@/core/utilities/dynamic
 
 type Props = {
   configurationId: string;
-  /** The errors by member path: the ones from a save, and the ones live edits and actions file. */
   errors: Record<string, string[]>;
   onChange: (value: Record<string, unknown>) => void;
   onErrorsChange: (errors: Record<string, string[]>) => void;
   value: Record<string, unknown>;
   hideHeader?: boolean;
-  /** What is saved, so that "disable if no changes" actions know whether anything changed. */
   savedValue?: Record<string, unknown>;
 };
 

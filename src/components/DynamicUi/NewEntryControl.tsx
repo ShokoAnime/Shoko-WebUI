@@ -13,7 +13,6 @@ type Props = Pick<RecordLayoutProps, 'canAdd' | 'element' | 'onAdd' | 'path' | '
   onAdded?: (key: string) => void;
 };
 
-/** A new entry picks its key first: from the enum's unused members, or typed in for any other key. */
 const NewEntryControl = ({ canAdd, element, onAdd, onAdded, path, record }: Props) => {
   const { definitions } = useDynamicUiContext();
   const [typed, setTyped] = useState('');

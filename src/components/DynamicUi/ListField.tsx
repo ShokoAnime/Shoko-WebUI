@@ -17,7 +17,6 @@ type Props = {
   value: unknown;
 };
 
-/** What every list layout works with: the rows and what can be done to them. */
 export type ListLayoutProps = {
   canAdd: boolean;
   canRemove: boolean;

@@ -20,7 +20,6 @@ import type { UiElementType, UiReactiveEventType } from '@/core/types/api/config
 type Props = {
   element: UiElementType;
   onChange: (value: unknown) => void;
-  /** Where this element sits, in the server's path syntax. */
   path: string;
   /** The draft object the element sits in, which its conditions read. */
   scope: unknown;
@@ -100,7 +99,6 @@ const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path,
   const isLocked = resolved.EnvironmentVariable !== null && !resolved.EnvironmentVariable.AllowOverride;
   const isDisabled = disabled || isReadOnly || isLocked || isElementDisabled(visibility, scope);
 
-  // Only what the definition says is listened to goes to the server.
   const listensTo = (event: UiReactiveEventType) =>
     resolved.ReactsToLiveEdit.includes('all') || resolved.ReactsToLiveEdit.includes(event);
   const handleChange = (next: unknown) => {

@@ -293,13 +293,11 @@ export type UiDefinitionDocumentType = {
   Definitions: Record<string, UiElementType>;
 };
 
-/** One answer of `POST Configuration/{id}/Options`: `Value` is serialised the way the member is. */
 export type UiOptionType = {
   Value: unknown;
   Label: string;
 };
 
-/** What a `select` element's value holds. */
 export type UiSelectValueType = {
   Options: {
     Label: string;

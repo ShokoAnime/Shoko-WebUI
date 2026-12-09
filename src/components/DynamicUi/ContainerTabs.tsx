@@ -10,7 +10,7 @@ import type { ContainerScopeProps } from '@/components/DynamicUi/ContainerStruct
 
 type Tab = { id: string, key: string, kind: 'item' | 'section', name: string };
 
-/** One tab per structure entry: a nested class or a floating section. A leaf has no tab of its own to name. */
+/** A leaf has no title to name a tab with, so only nested classes and floating sections get one. */
 const ContainerTabs = (scope: ContainerScopeProps) => {
   const { container, disabled, draft, path, setMember } = scope;
   const { definitions, showAdvanced } = useDynamicUiContext();

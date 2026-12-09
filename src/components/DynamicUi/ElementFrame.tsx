@@ -11,10 +11,9 @@ import type { UiBaseElementType } from '@/core/types/api/configuration';
 type Props = {
   children: ReactNode;
   element: UiBaseElementType;
-  /** Where the element sits, to show the errors the server filed against it. */
   path: string;
   htmlFor?: string;
-  /** The control draws its own label, so only the description is added around it. */
+  /** The control draws its own label. */
   inlineLabel?: boolean;
 };
 

@@ -7,9 +7,7 @@ import type { UiActionType, UiThemeType } from '@/core/types/api/configuration';
 
 type Props = {
   action: UiActionType;
-  /** Where the button sits, which is the path the server needs to run it. */
   path: string;
-  /** The draft object its conditions read. */
   scope: unknown;
   disabled?: boolean;
 };

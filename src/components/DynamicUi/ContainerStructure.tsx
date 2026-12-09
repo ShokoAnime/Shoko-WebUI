@@ -14,11 +14,9 @@ export type ContainerScopeProps = {
 
 type Props = ContainerScopeProps & {
   structure: UiStructureEntryType[];
-  /** A member drawn elsewhere, such as a checkbox section's toggle. */
   skipMember?: string | null;
 };
 
-/** Walks a `Structure` in order, looking each entry up in the map it names. Nothing is regrouped or sorted. */
 const ContainerStructure = ({ skipMember = null, structure, ...scope }: Props) => {
   const { container, disabled, draft, path, setMember } = scope;
 

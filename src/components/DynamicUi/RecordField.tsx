@@ -19,7 +19,6 @@ type Props = {
   value: unknown;
 };
 
-/** What every record layout works with: the entries and what can be done to them. */
 export type RecordLayoutProps = {
   canAdd: boolean;
   canRemove: boolean;
