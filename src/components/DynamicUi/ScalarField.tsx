@@ -1,9 +1,9 @@
 import cx from 'classnames';
 
-import PasswordField from '@/components/Dynamic/PasswordField';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/ElementFrame';
 import FieldLabel from '@/components/DynamicUi/FieldLabel';
+import PasswordInput from '@/components/DynamicUi/PasswordInput';
 import Checkbox from '@/components/Input/Checkbox';
 import Input from '@/components/Input/Input';
 import InputSmall from '@/components/Input/InputSmall';
@@ -49,7 +49,7 @@ const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
   if (element.Kind === 'password') {
     return (
       <ElementFrame element={element} htmlFor={id}>
-        <PasswordField disabled={disabled} id={id} label="" onChange={onChange} value={value} />
+        <PasswordInput disabled={disabled} id={id} onChange={onChange} value={value} />
       </ElementFrame>
     );
   }

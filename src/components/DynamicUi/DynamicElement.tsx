@@ -1,6 +1,9 @@
+import CodeEditorField from '@/components/DynamicUi/CodeEditorField';
 import DynamicContainer from '@/components/DynamicUi/DynamicContainer';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
+import EnumField from '@/components/DynamicUi/EnumField';
 import ScalarField from '@/components/DynamicUi/ScalarField';
+import TextAreaField from '@/components/DynamicUi/TextAreaField';
 import UnsupportedElement from '@/components/DynamicUi/UnsupportedElement';
 import {
   isElementDisabled,
@@ -53,6 +56,12 @@ const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path,
           value={value}
         />
       );
+    case 'code-editor':
+      return <CodeEditorField disabled={isDisabled} element={resolved} onChange={onChange} value={value} />;
+    case 'enum':
+      return <EnumField disabled={isDisabled} element={resolved} onChange={onChange} path={path} value={value} />;
+    case 'text-area':
+      return <TextAreaField disabled={isDisabled} element={resolved} onChange={onChange} path={path} value={value} />;
     case 'section-container':
       return (
         <DynamicContainer

@@ -5,6 +5,8 @@ import {
   appendKeyPath,
   appendMemberPath,
   applyResultPatch,
+  findEnumMember,
+  getEnumChoices,
   getRelativeValue,
   getRowText,
   hasAdvancedElement,
@@ -253,5 +255,41 @@ describe('hasAdvancedElement', () => {
   it('is false when nothing is advanced', () => {
     expect(hasAdvancedElement({ Items: { A: { Visibility: { Advanced: false } } } })).toBe(false);
     expect(hasAdvancedElement(null)).toBe(false);
+  });
+});
+
+describe('enum helpers', () => {
+  const member = (Value: string, extra: object = {}) => ({
+    Alias: [],
+    AliasValues: [],
+    Description: null,
+    Title: Value,
+    Value,
+    ...extra,
+  });
+  const members = [member('Slow'), member('Balanced', { Alias: ['Middle'], AliasValues: ['Mid'] }), member('Fast')];
+
+  it('finds a member by wire value, alias or alias value', () => {
+    expect(findEnumMember(members, 'Fast')?.Value).toBe('Fast');
+    expect(findEnumMember(members, 'Middle')?.Value).toBe('Balanced');
+    expect(findEnumMember(members, 'Mid')?.Value).toBe('Balanced');
+  });
+
+  it('finds nothing for an unknown or non-text value', () => {
+    expect(findEnumMember(members, 'Nope')).toBeUndefined();
+    expect(findEnumMember(members, null)).toBeUndefined();
+    expect(findEnumMember(members, 3)).toBeUndefined();
+  });
+
+  it('offers every member when nothing is denied', () => {
+    expect(getEnumChoices(members, null).map(item => item.Value)).toEqual(['Slow', 'Balanced', 'Fast']);
+  });
+
+  it('leaves denied members out, matching an alias value too', () => {
+    expect(getEnumChoices(members, ['Fast', 'Mid']).map(item => item.Value)).toEqual(['Slow']);
+  });
+
+  it('keeps a denied member that is the current selection', () => {
+    expect(getEnumChoices(members, ['Fast'], 'Fast').map(item => item.Value)).toEqual(['Slow', 'Balanced', 'Fast']);
   });
 });

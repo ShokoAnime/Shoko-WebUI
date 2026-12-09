@@ -6,6 +6,7 @@ import type {
   UiConditionType,
   UiElementType,
   UiElementVisibilityType,
+  UiEnumValueType,
   UiVisibilityStateType,
 } from '@/core/types/api/configuration';
 import type { Operation } from 'fast-json-patch';
@@ -138,3 +139,17 @@ export const hasAdvancedElement = (node: unknown): boolean => {
   if (isPlainObject(visibility) && (visibility as { Advanced?: unknown }).Advanced === true) return true;
   return Object.values(record).some(hasAdvancedElement);
 };
+
+/** The member an enum value stands for, by its wire value or by an alias it is also known by. */
+export const findEnumMember = (members: UiEnumValueType[], value: unknown) => (typeof value === 'string'
+  ? members.find(member => member.Value === value || member.AliasValues.includes(value) || member.Alias.includes(value))
+  : undefined);
+
+const isDeniedMember = (member: UiEnumValueType, deniedValues: unknown[]) =>
+  deniedValues.some(denied =>
+    isEqual(denied, member.Value) || (typeof denied === 'string' && member.AliasValues.includes(denied))
+  );
+
+/** The members to offer: denied ones are left out, unless one of them is what is selected now. */
+export const getEnumChoices = (members: UiEnumValueType[], deniedValues: unknown[] | null, selected?: string) =>
+  members.filter(member => member.Value === selected || !isDeniedMember(member, deniedValues ?? []));
