@@ -5,6 +5,8 @@ import {
   appendKeyPath,
   appendMemberPath,
   applyResultPatch,
+  describeValidationErrors,
+  describeValidationMessage,
   findEnumMember,
   findOption,
   getElementAtPath,
@@ -450,5 +452,33 @@ describe('parseNumberText', () => {
   it('gives nothing for text that is not a number yet', () => {
     expect(parseNumberText('', false)).toBeUndefined();
     expect(parseNumberText('-', false)).toBeUndefined();
+  });
+});
+
+describe('action parameter validation messages', () => {
+  const message = { Kind: 'string', Label: 'Message', MinLength: 3, MaxLength: null } as unknown as UiElementType;
+
+  it('words the schema validator keywords from the element constraints', () => {
+    expect(describeValidationMessage('Property Required', message)).toBe('This field is required.');
+    expect(describeValidationMessage('String Too Short', message)).toBe('Must be at least 3 characters.');
+    expect(describeValidationMessage('String Too Short', { ...message, MinLength: 1 } as UiElementType)).toBe(
+      'Must be at least 1 character.',
+    );
+    expect(describeValidationMessage('Not In Enumeration', message)).toBe('Choose one of the listed values.');
+  });
+
+  it('falls back to the keyword it does not know', () => {
+    expect(describeValidationMessage('Refused on request.', message)).toBe('Refused on request.');
+    expect(describeValidationMessage('String Too Short', undefined)).toBe('Too short.');
+  });
+
+  it('describes each error under the member it came for', () => {
+    const root = { Kind: 'section-container', Items: { Message: message } } as unknown as UiElementType;
+    expect(describeValidationErrors({ Message: ['String Too Short'], Other: ['Property Required'] }, root, {})).toEqual(
+      {
+        Message: ['Must be at least 3 characters.'],
+        Other: ['This field is required.'],
+      },
+    );
   });
 });

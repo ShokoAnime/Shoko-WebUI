@@ -590,7 +590,7 @@ const Renamer = () => {
                       <>
                         <div className="flex grow overflow-y-auto pr-2">
                           <DynamicUiForm
-                            configurationId={renamer.Configuration.ID}
+                            source={{ id: renamer.Configuration.ID, kind: 'configuration' }}
                             errors={configErrors}
                             onChange={setNewConfig}
                             onErrorsChange={setConfigErrors}

@@ -13,8 +13,8 @@ type Props = {
 };
 
 const TextAreaField = ({ disabled, element, onChange, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
-  const id = `dynamic-ui-${configurationId}-${path}`;
+  const { source } = useDynamicUiContext();
+  const id = `dynamic-ui-${source.id}-${path}`;
 
   return (
     <ElementFrame element={element} path={path} htmlFor={id}>

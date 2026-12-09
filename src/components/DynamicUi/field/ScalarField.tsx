@@ -22,8 +22,8 @@ type Props = {
 };
 
 const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
-  const id = `dynamic-ui-${configurationId}-${path}`;
+  const { source } = useDynamicUiContext();
+  const id = `dynamic-ui-${source.id}-${path}`;
   const listsOptions = element.HasOptions && element.Kind !== 'boolean' && element.Kind !== 'password';
   const { error, options } = useElementOptions(path, listsOptions);
 

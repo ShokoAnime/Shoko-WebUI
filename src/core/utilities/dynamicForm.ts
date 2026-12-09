@@ -294,3 +294,60 @@ export const getRefusalMessages = (data: unknown): string[] => {
   if (!isPlainObject(errors)) return [];
   return Object.values(errors!).flatMap(messages => (Array.isArray(messages) ? messages.map(String) : []));
 };
+
+const pluralize = (count: number, singular: string, plural = `${singular}s`) => (count === 1 ? singular : plural);
+
+// The server relays the schema validator's own keywords, so the wording comes from the element's constraints.
+export const describeValidationMessage = (message: string, element: UiElementType | undefined) => {
+  const limits = element as
+    | Partial<Record<'MaxItems' | 'MaxLength' | 'Maximum' | 'MinItems' | 'MinLength' | 'Minimum', number | null>>
+    | undefined;
+  switch (message) {
+    case 'Property Required':
+      return 'This field is required.';
+    case 'String Too Short':
+      return limits?.MinLength
+        ? `Must be at least ${limits.MinLength} ${pluralize(limits.MinLength, 'character')}.`
+        : 'Too short.';
+    case 'String Too Long':
+      return limits?.MaxLength
+        ? `Must be at most ${limits.MaxLength} ${pluralize(limits.MaxLength, 'character')}.`
+        : 'Too long.';
+    case 'Number Too Small':
+      return limits?.Minimum === null || limits?.Minimum === undefined
+        ? 'Too small.'
+        : `Must be at least ${limits.Minimum}.`;
+    case 'Number Too Big':
+      return limits?.Maximum === null || limits?.Maximum === undefined
+        ? 'Too big.'
+        : `Must be at most ${limits.Maximum}.`;
+    case 'Too Few Items':
+      return limits?.MinItems
+        ? `Needs at least ${limits.MinItems} ${pluralize(limits.MinItems, 'entry', 'entries')}.`
+        : 'Needs more entries.';
+    case 'Too Many Items':
+      return limits?.MaxItems
+        ? `Allows at most ${limits.MaxItems} ${pluralize(limits.MaxItems, 'entry', 'entries')}.`
+        : 'Has too many entries.';
+    case 'Array Item Not Unique':
+      return 'Entries must be unique.';
+    case 'Not In Enumeration':
+      return 'Choose one of the listed values.';
+    case 'Pattern Mismatch':
+      return 'Does not match the expected format.';
+    default:
+      return message;
+  }
+};
+
+export const describeValidationErrors = (
+  errors: Record<string, string[]>,
+  root: UiElementType,
+  definitions: Record<string, UiElementType>,
+) =>
+  Object.fromEntries(
+    Object.entries(errors).map(([path, messages]) => {
+      const element = getElementAtPath(root, definitions, path);
+      return [path, messages.map(message => describeValidationMessage(message, element))];
+    }),
+  );

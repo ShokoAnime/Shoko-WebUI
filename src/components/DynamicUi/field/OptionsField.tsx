@@ -17,8 +17,8 @@ type Props = {
 };
 
 const OptionsField = ({ disabled, element, error, onChange, options, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
-  const id = `dynamic-ui-${configurationId}-${path}`;
+  const { source } = useDynamicUiContext();
+  const id = `dynamic-ui-${source.id}-${path}`;
 
   const hasValue = value !== null && value !== undefined && value !== '';
   const selectedIndex = options && hasValue ? findOptionIndex(options, value) : -1;

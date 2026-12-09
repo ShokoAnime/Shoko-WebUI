@@ -1,9 +1,9 @@
 import { createContext, use } from 'react';
 
-import type { UiActionType, UiElementType, UiReactiveEventType } from '@/core/types/api/configuration';
+import type { UiActionType, UiElementType, UiReactiveEventType, UiSourceType } from '@/core/types/api/configuration';
 
 type DynamicUiContextType = {
-  configurationId: string;
+  source: UiSourceType;
   definitions: Record<string, UiElementType>;
   draft: Record<string, unknown>;
   errors: Record<string, string[]>;
@@ -17,7 +17,6 @@ type DynamicUiContextType = {
 };
 
 export const DynamicUiContext = createContext<DynamicUiContextType>({
-  configurationId: '',
   definitions: {},
   draft: {},
   errors: {},
@@ -28,6 +27,7 @@ export const DynamicUiContext = createContext<DynamicUiContextType>({
   onReact: () => undefined,
   pendingAction: null,
   showAdvanced: false,
+  source: { id: '', kind: 'configuration' },
 });
 
 export const useDynamicUiContext = () => use(DynamicUiContext);

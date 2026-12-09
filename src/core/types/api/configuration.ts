@@ -293,6 +293,11 @@ export type UiDefinitionDocumentType = {
   Definitions: Record<string, UiElementType>;
 };
 
+// An action's parameters are described and answered at the route the action is invoked on.
+export type UiSourceType =
+  | { kind: 'configuration', id: string }
+  | { kind: 'action', id: string, invokeUrl: string };
+
 export type UiOptionType = {
   Value: unknown;
   Label: string;

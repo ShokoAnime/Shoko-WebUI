@@ -16,8 +16,8 @@ type Props = {
 };
 
 const EnumField = ({ disabled, element, onChange, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
-  const id = `dynamic-ui-${configurationId}-${path}`;
+  const { source } = useDynamicUiContext();
+  const id = `dynamic-ui-${source.id}-${path}`;
 
   const { error, options } = useElementOptions(path, element.HasOptions);
   const current = findEnumMember(element.Values, value);
