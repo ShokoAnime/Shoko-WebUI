@@ -1,8 +1,7 @@
-import { mdiLoading } from '@mdi/js';
-import { Icon } from '@mdi/react';
 import { isEqual } from 'lodash';
 
 import DynamicUiForm from '@/components/DynamicUi/DynamicUiForm';
+import FormStatus from '@/components/DynamicUi/FormStatus';
 import Button from '@/components/Input/Button';
 import { useUpdateConfigurationMutation } from '@/core/react-query/configuration/mutations';
 import { useConfigurationQuery } from '@/core/react-query/configuration/queries';
@@ -42,13 +41,8 @@ const ConfigurationEditor = ({ configurationId, enabled = true, onSaved, saveLab
     });
   };
 
-  if (configQuery.isError) return <div className="text-panel-text-danger">Failed to load the settings.</div>;
   if (!configQuery.isSuccess) {
-    return (
-      <div className="flex justify-center text-panel-text-primary">
-        <Icon path={mdiLoading} size={3} spin />
-      </div>
-    );
+    return <FormStatus errorText="Failed to load the settings." isError={configQuery.isError} />;
   }
 
   return (

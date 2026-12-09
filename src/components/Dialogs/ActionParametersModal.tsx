@@ -9,7 +9,7 @@ import ModalPanel from '@/components/Panels/ModalPanel';
 import { useInvokeActionMutation } from '@/core/react-query/action/mutations';
 import { useUiDefinitionQuery } from '@/core/react-query/configuration/queries';
 import toast from '@/core/toast';
-import { describeValidationErrors, getRefusalMessages } from '@/core/utilities/dynamicForm';
+import { describeValidationErrors, getRefusalFieldErrors, getRefusalMessages } from '@/core/utilities/dynamicForm';
 import { createDefaultValue } from '@/core/utilities/dynamicValues';
 import useSyncedState from '@/hooks/useSyncedState';
 import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
@@ -49,7 +49,7 @@ const ActionParametersModal = ({ action, invokeUrl, onClose, show }: Props) => {
       onError: (error) => {
         scrollRef.current?.scrollTo({ top: 0 });
         const data = isAxiosError(error) ? (error.response?.data as unknown) : undefined;
-        const fieldErrors = (data as { errors?: Record<string, string[]> } | undefined)?.errors;
+        const fieldErrors = getRefusalFieldErrors(data);
         if (fieldErrors && definitionQuery.data) {
           const { Definitions: definitions, Root: root } = definitionQuery.data;
           setErrors(describeValidationErrors(fieldErrors, root, definitions));

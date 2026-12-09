@@ -35,9 +35,3 @@ export const usePerformConfigurationActionMutation = (id: string) =>
         params: { actionName, path },
       }),
   });
-
-export const useValidateConfigurationMutation = (id: string) =>
-  useMutation({
-    mutationFn: (draft: unknown) =>
-      axios.post<unknown, ConfigurationActionResultType>(`Configuration/${id}/Validate`, draft),
-  });

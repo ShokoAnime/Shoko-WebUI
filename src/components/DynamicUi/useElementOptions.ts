@@ -7,7 +7,7 @@ import { getOptionsPath, getRefusalMessages } from '@/core/utilities/dynamicForm
 
 const useElementOptions = (path: string, enabled: boolean) => {
   const { draft, source } = useDynamicUiContext();
-  const [debouncedDraft] = useDebounceValue(draft, 400);
+  const [debouncedDraft] = useDebounceValue(enabled ? draft : null, 400);
   const query = useUiOptionsQuery(source, getOptionsPath(path), debouncedDraft, enabled);
 
   if (!query.isError) return { error: null, options: query.data };

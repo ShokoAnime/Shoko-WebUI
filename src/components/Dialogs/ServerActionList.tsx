@@ -9,6 +9,8 @@ import toast from '@/core/toast';
 
 import type { ActionInfoType } from '@/core/types/api/action';
 
+const getInvokeUrl = (action: ActionInfoType) => `Action/${action.ID}`;
+
 type RunProps = {
   action: ActionInfoType;
   onClose: () => void;
@@ -21,7 +23,7 @@ const ConfirmAndRun = ({ action, onClose }: RunProps) => {
     <ConfirmationPromptModal
       onClose={onClose}
       onConfirm={() =>
-        invoke({ invokeUrl: `Action/${action.ID}` }).then(() => {
+        invoke({ invokeUrl: getInvokeUrl(action) }).then(() => {
           toast.success(`Running action "${action.Name}"`);
         })}
       show
@@ -74,7 +76,7 @@ const ServerActionList = () => {
       {selected?.HasParameters && (
         <ActionParametersModal
           action={selected}
-          invokeUrl={`Action/${selected.ID}`}
+          invokeUrl={getInvokeUrl(selected)}
           onClose={() => setSelected(undefined)}
           show
         />

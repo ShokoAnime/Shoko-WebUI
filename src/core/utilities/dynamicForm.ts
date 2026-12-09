@@ -283,10 +283,17 @@ export const getFormLevelErrors = (
 // The server lists a list's choices under the list itself, not under one of its rows.
 export const getOptionsPath = (path: string) => path.replace(/\[\d+\]$/, '');
 
-export const findOptionIndex = (options: UiOptionType[], value: unknown) =>
-  options.findIndex(option => isEqual(option.Value, value) || getOptionText(option.Value) === getOptionText(value));
+export const findOptionIndex = (options: UiOptionType[], value: unknown) => {
+  const text = getOptionText(value);
+  return options.findIndex(option => option.Value === value || getOptionText(option.Value) === text);
+};
 
 export const findOption = (options: UiOptionType[], value: unknown) => options[findOptionIndex(options, value)];
+
+export const getRefusalFieldErrors = (data: unknown) => {
+  const errors = (data as { errors?: unknown } | null | undefined)?.errors;
+  return isPlainObject(errors) ? (errors as Record<string, string[]>) : null;
+};
 
 export const getRefusalMessages = (data: unknown): string[] => {
   if (typeof data === 'string') return data === '' ? [] : [data];
