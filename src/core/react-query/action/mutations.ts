@@ -7,10 +7,11 @@ export const useRunActionMutation = () =>
     mutationFn: (action: string) => axios.get(`Action/${action}`),
   });
 
+type InvokeRequest = { invokeUrl: string, parameters?: Record<string, unknown> };
+
 // A valid invocation answers with an empty body; a refusal is a validation problem or plain text.
-export const useInvokeActionMutation = (invokeUrl: string) =>
+export const useInvokeActionMutation = () =>
   useMutation({
     meta: { handlesErrors: true },
-    mutationFn: (parameters: Record<string, unknown> | undefined) =>
-      axios.post<unknown, unknown>(invokeUrl, parameters),
+    mutationFn: ({ invokeUrl, parameters }: InvokeRequest) => axios.post<unknown, unknown>(invokeUrl, parameters),
   });

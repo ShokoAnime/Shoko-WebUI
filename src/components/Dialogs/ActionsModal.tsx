@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import cx from 'classnames';
 import { map } from 'lodash';
 
+import ServerActionList from '@/components/Dialogs/ServerActionList';
 import ModalPanel from '@/components/Panels/ModalPanel';
 import quickActions from '@/core/quick-actions';
 import { useRunActionMutation } from '@/core/react-query/action/mutations';
@@ -72,6 +73,8 @@ const actions = {
   },
 } as Record<string, { title: string, data: string[] }>;
 
+const serverTab = 'server';
+
 type Props = {
   show: boolean;
   onClose: () => void;
@@ -141,14 +144,26 @@ const ActionsModal = ({ onClose, show }: Props) => {
                 {value.title}
               </div>
             ))}
+            <div
+              className={cx(
+                activeTab === serverTab
+                  ? 'w-30 cursor-pointer rounded-lg bg-panel-menu-item-background p-3 text-center text-panel-menu-item-text'
+                  : 'w-30 cursor-pointer rounded-lg p-3 text-center transition-colors hover:bg-panel-menu-item-background-hover',
+              )}
+              onClick={() => setActiveTab(serverTab)}
+            >
+              Server
+            </div>
           </div>
         </div>
         <div className="border-r border-panel-border" />
         <div className="flex grow">
           <div className="scroll-gutter flex grow flex-col gap-y-4 overflow-y-auto">
-            {actions[activeTab].data.map((key: string) => (
-              <Action actionKey={key} key={key} length={actions[activeTab].data.length} />
-            ))}
+            {activeTab === serverTab
+              ? <ServerActionList />
+              : actions[activeTab].data.map((key: string) => (
+                <Action actionKey={key} key={key} length={actions[activeTab].data.length} />
+              ))}
           </div>
         </div>
       </div>
