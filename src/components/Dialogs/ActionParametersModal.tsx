@@ -35,13 +35,13 @@ const ActionParametersModal = ({ action, invokeUrl, onClose, show }: Props) => {
   const [errors, setErrors] = useSyncedState(definitionQuery.data, noErrors);
   // Form-level errors sit at the top, out of sight once the user has scrolled down.
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { isPending, mutate: invoke } = useInvokeActionMutation(invokeUrl);
+  const { isPending, mutate: invoke } = useInvokeActionMutation();
 
   useToggleModalKeybinds(show, 'modal');
   useHotkeys('escape', () => !isPending && onClose(), { scopes: 'modal' });
 
   const handleRun = () => {
-    invoke(parameters, {
+    invoke({ invokeUrl, parameters }, {
       onSuccess: () => {
         toast.success(`Running action "${action.Name}"`);
         onClose();
