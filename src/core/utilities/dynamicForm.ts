@@ -1,0 +1,126 @@
+import { applyPatch } from 'fast-json-patch';
+import { isEqual, isPlainObject } from 'lodash';
+
+import type {
+  ConfigurationActionResultType,
+  UiConditionType,
+  UiElementType,
+  UiElementVisibilityType,
+  UiVisibilityStateType,
+} from '@/core/types/api/configuration';
+import type { Operation } from 'fast-json-patch';
+
+// Paths below use the server's syntax: `Nested.Mode`, `Rows[2].Name`, `ModeByFolder["Anime"]`.
+
+export const appendMemberPath = (base: string, member: string) => (base === '' ? member : `${base}.${member}`);
+
+export const appendIndexPath = (base: string, index: number) => `${base}[${index}]`;
+
+export const appendKeyPath = (base: string, key: string) => `${base}[${JSON.stringify(key)}]`;
+
+/** Reads a dotted path relative to `scope`. It only descends through objects, never through an index. */
+export const getRelativeValue = (scope: unknown, path: string): unknown => {
+  let current = scope;
+  for (const segment of path.split('.')) {
+    if (segment === '' || !isPlainObject(current)) return undefined;
+    current = (current as Record<string, unknown>)[segment];
+  }
+  return current;
+};
+
+const isEmptyValue = (value: unknown) =>
+  value === null
+  || value === undefined
+  || value === ''
+  || (Array.isArray(value) && value.length === 0)
+  || (isPlainObject(value) && Object.keys(value).length === 0);
+
+const containsValue = (actual: unknown, wanted: unknown) => {
+  if (typeof actual === 'string') return typeof wanted === 'string' && actual.includes(wanted);
+  if (Array.isArray(actual)) return actual.some(entry => isEqual(entry, wanted));
+  return false;
+};
+
+const compareNumbers = (actual: unknown, wanted: unknown, test: (left: number, right: number) => boolean) =>
+  typeof actual === 'number' && typeof wanted === 'number' && test(actual, wanted);
+
+/** Evaluates a condition against the draft object its element sits in. An operator we do not know is unmet. */
+export const isConditionMet = (condition: UiConditionType, scope: unknown): boolean => {
+  const actual = getRelativeValue(scope, condition.Path);
+  const values = condition.Values ?? [];
+
+  switch (condition.Operator) {
+    case 'equals':
+      return isEqual(actual, condition.Value);
+    case 'not-equals':
+      return !isEqual(actual, condition.Value);
+    case 'is-empty':
+      return isEmptyValue(actual);
+    case 'is-not-empty':
+      return !isEmptyValue(actual);
+    case 'in':
+      return values.some(entry => isEqual(actual, entry));
+    case 'not-in':
+      return !values.some(entry => isEqual(actual, entry));
+    case 'greater-than':
+      return compareNumbers(actual, condition.Value, (left, right) => left > right);
+    case 'less-than':
+      return compareNumbers(actual, condition.Value, (left, right) => left < right);
+    case 'contains':
+      return containsValue(actual, condition.Value);
+    default:
+      return false;
+  }
+};
+
+/** The state an element shows in: the toggle's state while its condition holds, else the default. */
+export const resolveVisibilityState = (visibility: UiElementVisibilityType, scope: unknown): UiVisibilityStateType => {
+  const { Default, Toggle } = visibility;
+  if (Toggle && isConditionMet(Toggle, scope)) return Toggle.Visibility;
+  return Default;
+};
+
+export const isElementDisabled = (visibility: UiElementVisibilityType, scope: unknown) =>
+  visibility.Disable !== null && isConditionMet(visibility.Disable, scope);
+
+/** Follows `reference` elements into the definition's own table. A missing or cyclic target gives `undefined`. */
+export const resolveReference = (
+  element: UiElementType,
+  definitions: Record<string, UiElementType>,
+): UiElementType | undefined => {
+  let current: UiElementType | undefined = element;
+  const seen = new Set<string>();
+  while (current?.Kind === 'reference') {
+    if (seen.has(current.Reference)) return undefined;
+    seen.add(current.Reference);
+    current = definitions[current.Reference];
+  }
+  return current;
+};
+
+/** The text a list or record row labels itself with, read from the row's own value. */
+export const getRowText = (row: unknown, path: string | null) => {
+  if (!path) return undefined;
+  const value = getRelativeValue(row, path);
+  return typeof value === 'string' && value !== '' ? value : undefined;
+};
+
+/** Applies a live-edit or action patch to the posted draft. A patch that does not apply leaves the draft alone. */
+export const applyResultPatch = <T>(draft: T, operations: Operation[] | null): T => {
+  if (!operations || operations.length === 0) return draft;
+  try {
+    return applyPatch(draft, operations, true, false).newDocument;
+  } catch (error) {
+    console.warn('Could not apply the configuration patch', error);
+    return draft;
+  }
+};
+
+/** What the form shows after a result: its own errors, plus the ones already showing when it asks to keep them. */
+export const mergeValidationErrors = (
+  existing: Record<string, string[]>,
+  result: Pick<ConfigurationActionResultType, 'KeepExistingValidationErrors' | 'ValidationErrors'>,
+): Record<string, string[]> => {
+  const incoming = result.ValidationErrors ?? {};
+  return result.KeepExistingValidationErrors ? { ...existing, ...incoming } : incoming;
+};

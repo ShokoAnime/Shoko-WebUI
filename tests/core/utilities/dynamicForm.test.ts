@@ -1,0 +1,221 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import {
+  appendIndexPath,
+  appendKeyPath,
+  appendMemberPath,
+  applyResultPatch,
+  getRelativeValue,
+  getRowText,
+  isConditionMet,
+  isElementDisabled,
+  mergeValidationErrors,
+  resolveReference,
+  resolveVisibilityState,
+} from '@/core/utilities/dynamicForm';
+
+import type { UiConditionOperatorType, UiConditionType, UiElementType } from '@/core/types/api/configuration';
+
+const condition = (
+  Operator: UiConditionOperatorType,
+  Path: string,
+  extra: Partial<UiConditionType> = {},
+): UiConditionType => ({ Operator, Path, Value: null, Values: null, ...extra });
+
+describe('path building', () => {
+  it('joins members, indexes and keys in the server syntax', () => {
+    expect(appendMemberPath('', 'Nested')).toBe('Nested');
+    expect(appendMemberPath('Nested', 'Mode')).toBe('Nested.Mode');
+    expect(appendIndexPath('Rows', 2)).toBe('Rows[2]');
+    expect(appendMemberPath(appendIndexPath('Rows', 2), 'Name')).toBe('Rows[2].Name');
+    expect(appendKeyPath('ModeByFolder', 'Anime')).toBe('ModeByFolder["Anime"]');
+  });
+
+  it('escapes quotes in a record key', () => {
+    expect(appendKeyPath('Map', 'a"b')).toBe('Map["a\\"b"]');
+  });
+});
+
+describe('getRelativeValue', () => {
+  const scope = { Nested: { Mode: 'Slow' }, Rows: [{ Name: 'x' }], Name: 'top' };
+
+  it('descends through objects', () => {
+    expect(getRelativeValue(scope, 'Name')).toBe('top');
+    expect(getRelativeValue(scope, 'Nested.Mode')).toBe('Slow');
+  });
+
+  it('gives undefined for a missing member or a non-object', () => {
+    expect(getRelativeValue(scope, 'Missing.Deeper')).toBeUndefined();
+    expect(getRelativeValue(scope, 'Name.Length')).toBeUndefined();
+    expect(getRelativeValue(undefined, 'Name')).toBeUndefined();
+  });
+
+  it('never reads through a list index', () => {
+    expect(getRelativeValue(scope, 'Rows.0.Name')).toBeUndefined();
+    expect(getRelativeValue(scope, 'Rows[0].Name')).toBeUndefined();
+  });
+
+  it('rejects an empty segment', () => {
+    expect(getRelativeValue(scope, '')).toBeUndefined();
+    expect(getRelativeValue(scope, 'Nested.')).toBeUndefined();
+  });
+});
+
+describe('isConditionMet', () => {
+  const scope = { Count: 5, Empty: '', Kind: 'a', List: ['x', 'y'], Nested: { On: true }, Text: 'hello', Zero: 0 };
+
+  it('equals and not-equals compare by value', () => {
+    expect(isConditionMet(condition('equals', 'Kind', { Value: 'a' }), scope)).toBe(true);
+    expect(isConditionMet(condition('equals', 'Kind', { Value: 'b' }), scope)).toBe(false);
+    expect(isConditionMet(condition('equals', 'Nested.On', { Value: true }), scope)).toBe(true);
+    expect(isConditionMet(condition('not-equals', 'Kind', { Value: 'b' }), scope)).toBe(true);
+    expect(isConditionMet(condition('not-equals', 'Kind', { Value: 'a' }), scope)).toBe(false);
+  });
+
+  it('treats null, an empty string and an empty collection as empty, but not zero or false', () => {
+    expect(isConditionMet(condition('is-empty', 'Empty'), scope)).toBe(true);
+    expect(isConditionMet(condition('is-empty', 'Missing'), scope)).toBe(true);
+    expect(isConditionMet(condition('is-empty', 'Zero'), scope)).toBe(false);
+    expect(isConditionMet(condition('is-empty', 'List'), { List: [] })).toBe(true);
+    expect(isConditionMet(condition('is-not-empty', 'List'), scope)).toBe(true);
+    expect(isConditionMet(condition('is-not-empty', 'Empty'), scope)).toBe(false);
+    expect(isConditionMet(condition('is-not-empty', 'Zero'), scope)).toBe(true);
+  });
+
+  it('in and not-in use the values list', () => {
+    expect(isConditionMet(condition('in', 'Kind', { Values: ['a', 'b'] }), scope)).toBe(true);
+    expect(isConditionMet(condition('in', 'Kind', { Values: ['c'] }), scope)).toBe(false);
+    expect(isConditionMet(condition('not-in', 'Kind', { Values: ['c'] }), scope)).toBe(true);
+    expect(isConditionMet(condition('not-in', 'Kind', { Values: ['a'] }), scope)).toBe(false);
+  });
+
+  it('greater-than and less-than only compare numbers', () => {
+    expect(isConditionMet(condition('greater-than', 'Count', { Value: 4 }), scope)).toBe(true);
+    expect(isConditionMet(condition('greater-than', 'Count', { Value: 5 }), scope)).toBe(false);
+    expect(isConditionMet(condition('less-than', 'Count', { Value: 6 }), scope)).toBe(true);
+    expect(isConditionMet(condition('greater-than', 'Text', { Value: 1 }), scope)).toBe(false);
+    expect(isConditionMet(condition('less-than', 'Count', { Value: '9' }), scope)).toBe(false);
+  });
+
+  it('contains checks a substring or a list entry', () => {
+    expect(isConditionMet(condition('contains', 'Text', { Value: 'ell' }), scope)).toBe(true);
+    expect(isConditionMet(condition('contains', 'Text', { Value: 'z' }), scope)).toBe(false);
+    expect(isConditionMet(condition('contains', 'List', { Value: 'y' }), scope)).toBe(true);
+    expect(isConditionMet(condition('contains', 'List', { Value: 'z' }), scope)).toBe(false);
+    expect(isConditionMet(condition('contains', 'Count', { Value: 5 }), scope)).toBe(false);
+  });
+
+  it('treats an operator it does not know as unmet', () => {
+    const unknown = condition('matches-regex' as UiConditionOperatorType, 'Kind', { Value: 'a' });
+    expect(isConditionMet(unknown, scope)).toBe(false);
+  });
+});
+
+describe('visibility', () => {
+  const visibility = (overrides: object = {}) => ({
+    Advanced: false,
+    Default: 'hidden' as const,
+    Disable: null,
+    Toggle: null,
+    ...overrides,
+  });
+
+  it('uses the default until the toggle holds, then the toggle state', () => {
+    const toggle = { ...condition('equals', 'Enabled', { Value: true }), Visibility: 'read-only' as const };
+    expect(resolveVisibilityState(visibility({ Toggle: toggle }), { Enabled: false })).toBe('hidden');
+    expect(resolveVisibilityState(visibility({ Toggle: toggle }), { Enabled: true })).toBe('read-only');
+    expect(resolveVisibilityState(visibility(), { Enabled: true })).toBe('hidden');
+  });
+
+  it('disables only while the disable condition holds', () => {
+    const disable = condition('is-empty', 'Name');
+    expect(isElementDisabled(visibility({ Disable: disable }), { Name: '' })).toBe(true);
+    expect(isElementDisabled(visibility({ Disable: disable }), { Name: 'x' })).toBe(false);
+    expect(isElementDisabled(visibility(), { Name: '' })).toBe(false);
+  });
+});
+
+describe('resolveReference', () => {
+  const leaf = { Kind: 'boolean', Label: 'Leaf' } as unknown as UiElementType;
+  const reference = (target: string) => ({ Kind: 'reference', Reference: target }) as unknown as UiElementType;
+
+  it('returns a non-reference element as it is', () => {
+    expect(resolveReference(leaf, {})).toBe(leaf);
+  });
+
+  it('follows a reference into the table, including a chain', () => {
+    expect(resolveReference(reference('A'), { A: leaf })).toBe(leaf);
+    expect(resolveReference(reference('A'), { A: reference('B'), B: leaf })).toBe(leaf);
+  });
+
+  it('gives undefined for a missing target or a cycle', () => {
+    expect(resolveReference(reference('Nope'), {})).toBeUndefined();
+    expect(resolveReference(reference('A'), { A: reference('B'), B: reference('A') })).toBeUndefined();
+  });
+});
+
+describe('getRowText', () => {
+  it('reads the title path from the row value', () => {
+    expect(getRowText({ Title: { Title: 'Row' } }, 'Title.Title')).toBe('Row');
+  });
+
+  it('gives undefined without a path, a text value or a non-empty text', () => {
+    expect(getRowText({ Title: 'x' }, null)).toBeUndefined();
+    expect(getRowText({ Title: 3 }, 'Title')).toBeUndefined();
+    expect(getRowText({ Title: '' }, 'Title')).toBeUndefined();
+  });
+});
+
+describe('applyResultPatch', () => {
+  it('applies operations without mutating the draft', () => {
+    const draft = { LastEvent: '', Mirror: 'hello', Nested: { Echo: '' } };
+    const next = applyResultPatch(draft, [
+      { op: 'replace', path: '/Mirror', value: 'olleh' },
+      { op: 'replace', path: '/Nested/Echo', value: 'x' },
+    ]);
+    expect(next).toEqual({ LastEvent: '', Mirror: 'olleh', Nested: { Echo: 'x' } });
+    expect(draft.Mirror).toBe('hello');
+    expect(draft.Nested.Echo).toBe('');
+  });
+
+  it('expresses a removal', () => {
+    expect(applyResultPatch({ A: 1, B: 2 }, [{ op: 'remove', path: '/B' }])).toEqual({ A: 1 });
+  });
+
+  it('treats null and empty as no patch and returns the same draft', () => {
+    const draft = { A: 1 };
+    expect(applyResultPatch(draft, null)).toBe(draft);
+    expect(applyResultPatch(draft, [])).toBe(draft);
+  });
+
+  it('leaves the draft alone when a patch does not apply', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const draft = { A: 1 };
+    expect(applyResultPatch(draft, [{ op: 'replace', path: '/Missing/Deeper', value: 1 }])).toBe(draft);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+});
+
+describe('mergeValidationErrors', () => {
+  const existing = { Name: ['old'], Other: ['kept?'] };
+
+  it('replaces the errors by default', () => {
+    const result = { KeepExistingValidationErrors: false, ValidationErrors: { Name: ['new'] } };
+    expect(mergeValidationErrors(existing, result)).toEqual({ Name: ['new'] });
+  });
+
+  it('clears the errors when the result has none and does not ask to keep them', () => {
+    expect(mergeValidationErrors(existing, { KeepExistingValidationErrors: false, ValidationErrors: null })).toEqual(
+      {},
+    );
+  });
+
+  it('keeps the existing errors, the result winning by key, when asked', () => {
+    const result = { KeepExistingValidationErrors: true, ValidationErrors: { Name: ['new'], Extra: ['e'] } };
+    expect(mergeValidationErrors(existing, result)).toEqual({ Name: ['new'], Other: ['kept?'], Extra: ['e'] });
+    expect(mergeValidationErrors(existing, { KeepExistingValidationErrors: true, ValidationErrors: null })).toEqual(
+      existing,
+    );
+  });
+});
