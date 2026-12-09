@@ -33,7 +33,7 @@ const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
 
   if (element.Kind === 'boolean') {
     return (
-      <ElementFrame element={element} inlineLabel>
+      <ElementFrame element={element} path={path} inlineLabel>
         <Checkbox
           disabled={disabled}
           id={id}
@@ -48,7 +48,7 @@ const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
 
   if (element.Kind === 'password') {
     return (
-      <ElementFrame element={element} htmlFor={id}>
+      <ElementFrame element={element} path={path} htmlFor={id}>
         <PasswordInput disabled={disabled} id={id} onChange={onChange} value={value} />
       </ElementFrame>
     );
@@ -57,7 +57,7 @@ const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
   if (element.Kind === 'string') {
     const text = typeof value === 'string' ? value : '';
     return (
-      <ElementFrame element={element} htmlFor={id}>
+      <ElementFrame element={element} path={path} htmlFor={id}>
         {element.Size === 'small'
           ? (
             <InputSmall
@@ -90,7 +90,7 @@ const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
   };
 
   return (
-    <ElementFrame element={element} htmlFor={id}>
+    <ElementFrame element={element} path={path} htmlFor={id}>
       <InputSmall
         allowFloat={isFloat}
         disabled={disabled}

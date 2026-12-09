@@ -1,3 +1,4 @@
+import ActionButton from '@/components/DynamicUi/ActionButton';
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
 import FloatingSection from '@/components/DynamicUi/FloatingSection';
 
@@ -28,6 +29,16 @@ const ContainerStructure = ({ skipMember = null, structure, ...scope }: Props) =
           const section = container.FloatingSections[entry.Name];
           if (!section) return null;
           return <FloatingSection key={`section:${entry.Name}`} section={section} {...scope} />;
+        }
+
+        if (entry.Kind === 'action') {
+          const action = container.Actions[entry.Name];
+          if (!action) return null;
+          return (
+            <div key={`action:${entry.Name}`} className="flex">
+              <ActionButton action={action} disabled={disabled} path={path} scope={draft} />
+            </div>
+          );
         }
 
         const element = entry.Kind === 'item' && entry.Name !== skipMember ? container.Items[entry.Name] : undefined;

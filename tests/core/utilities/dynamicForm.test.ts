@@ -6,7 +6,9 @@ import {
   appendMemberPath,
   applyResultPatch,
   findEnumMember,
+  getElementAtPath,
   getEnumChoices,
+  getFormLevelErrors,
   getRelativeValue,
   getRowText,
   hasAdvancedElement,
@@ -14,6 +16,7 @@ import {
   isElementDisabled,
   isElementShown,
   mergeValidationErrors,
+  parseServerPath,
   resolveReference,
   resolveVisibilityState,
 } from '@/core/utilities/dynamicForm';
@@ -291,5 +294,49 @@ describe('enum helpers', () => {
 
   it('keeps a denied member that is the current selection', () => {
     expect(getEnumChoices(members, ['Fast'], 'Fast').map(item => item.Value)).toEqual(['Slow', 'Balanced', 'Fast']);
+  });
+});
+
+describe('parseServerPath', () => {
+  it('splits members, indexes and quoted keys', () => {
+    expect(parseServerPath('Options.Tint')).toEqual(['Options', 'Tint']);
+    expect(parseServerPath('Rows[2].Name')).toEqual(['Rows', 2, 'Name']);
+    expect(parseServerPath('ModeByFolder["Anime"]')).toEqual(['ModeByFolder', 'Anime']);
+    expect(parseServerPath('Map["a.b"].Value')).toEqual(['Map', 'a.b', 'Value']);
+    expect(parseServerPath('Map["a\\"b"]')).toEqual(['Map', 'a"b']);
+  });
+
+  it('gives no segments for an empty path', () => {
+    expect(parseServerPath('')).toEqual([]);
+  });
+});
+
+describe('getElementAtPath and getFormLevelErrors', () => {
+  const leaf = (Kind: string) => ({ Kind, Label: Kind }) as unknown as UiElementType;
+  const root = {
+    Items: {
+      Name: leaf('string'),
+      Nested: { Items: { Mode: leaf('enum') }, Kind: 'section-container' },
+      Rows: { Item: { Items: { Title: leaf('string') }, Kind: 'section-container' }, Kind: 'list' },
+      Weights: { Item: leaf('integer'), Kind: 'record' },
+    },
+    Kind: 'section-container',
+  } as unknown as UiElementType;
+
+  it('finds elements through containers, list rows and record entries', () => {
+    expect(getElementAtPath(root, {}, 'Name')?.Kind).toBe('string');
+    expect(getElementAtPath(root, {}, 'Nested.Mode')?.Kind).toBe('enum');
+    expect(getElementAtPath(root, {}, 'Rows[1].Title')?.Kind).toBe('string');
+    expect(getElementAtPath(root, {}, 'Weights["Slow"]')?.Kind).toBe('integer');
+  });
+
+  it('finds nothing for a path that leads nowhere', () => {
+    expect(getElementAtPath(root, {}, 'Missing')).toBeUndefined();
+    expect(getElementAtPath(root, {}, 'Name.Deeper')).toBeUndefined();
+  });
+
+  it('keeps only the errors no field can show', () => {
+    const errors = { Name: ['a'], Missing: ['b'], Nested: ['c'], 'Rows[0].Title': ['d'], '': ['e'] };
+    expect(getFormLevelErrors(errors, root, {})).toEqual({ Missing: ['b'], Nested: ['c'], '': ['e'] });
   });
 });

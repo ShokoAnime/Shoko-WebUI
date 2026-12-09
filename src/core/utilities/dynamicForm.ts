@@ -153,3 +153,64 @@ const isDeniedMember = (member: UiEnumValueType, deniedValues: unknown[]) =>
 /** The members to offer: denied ones are left out, unless one of them is what is selected now. */
 export const getEnumChoices = (members: UiEnumValueType[], deniedValues: unknown[] | null, selected?: string) =>
   members.filter(member => member.Value === selected || !isDeniedMember(member, deniedValues ?? []));
+
+/** Splits a server path (`Rows[2].Name`, `Map["a.b"].Value`) into member names, indexes and record keys. */
+export const parseServerPath = (path: string): (number | string)[] => {
+  const segments: (number | string)[] = [];
+  let index = 0;
+  while (index < path.length) {
+    const char = path[index];
+    if (char === '.') {
+      index += 1;
+    } else if (char === '[') {
+      const isQuoted = path[index + 1] === '"';
+      let end = index + 1;
+      if (isQuoted) {
+        end += 1;
+        while (end < path.length && !(path[end] === '"' && path[end - 1] !== '\\')) end += 1;
+        end += 1;
+      } else {
+        while (end < path.length && path[end] !== ']') end += 1;
+      }
+      const raw = path.slice(index + 1, end);
+      segments.push(isQuoted ? (JSON.parse(raw) as string) : Number(raw));
+      index = end + 1;
+    } else {
+      let end = index;
+      while (end < path.length && path[end] !== '.' && path[end] !== '[') end += 1;
+      segments.push(path.slice(index, end));
+      index = end;
+    }
+  }
+  return segments;
+};
+
+/** The element a server path points at, found by walking the definition. `undefined` when no element is there. */
+export const getElementAtPath = (
+  root: UiElementType,
+  definitions: Record<string, UiElementType>,
+  path: string,
+): UiElementType | undefined => {
+  let current = resolveReference(root, definitions);
+  for (const segment of parseServerPath(path)) {
+    if (!current) return undefined;
+    if (current.Kind === 'section-container') current = current.Items[String(segment)];
+    else if (current.Kind === 'list' || current.Kind === 'record') current = current.Item;
+    else return undefined;
+    current = current && resolveReference(current, definitions);
+  }
+  return current;
+};
+
+/** The errors no field shows: their path leads to nothing, or to a section that has no place of its own for them. */
+export const getFormLevelErrors = (
+  errors: Record<string, string[]>,
+  root: UiElementType,
+  definitions: Record<string, UiElementType>,
+) =>
+  Object.fromEntries(
+    Object.entries(errors).filter(([path]) => {
+      const element = getElementAtPath(root, definitions, path);
+      return !element || element.Kind === 'section-container';
+    }),
+  );

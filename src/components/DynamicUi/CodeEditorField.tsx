@@ -12,11 +12,12 @@ type Props = {
   disabled: boolean;
   element: UiElementOfKindType<'code-editor'>;
   onChange: (value: unknown) => void;
+  path: string;
   value: unknown;
 };
 
-const CodeEditorField = ({ disabled, element, onChange, value }: Props) => (
-  <ElementFrame element={element}>
+const CodeEditorField = ({ disabled, element, onChange, path, value }: Props) => (
+  <ElementFrame element={element} path={path}>
     {/* The editor fills its parent's height, so it collapses without a set one. */}
     <div className="h-96">
       <Suspense

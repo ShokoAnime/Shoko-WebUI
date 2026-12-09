@@ -78,7 +78,7 @@ const RecordField = ({ disabled, element, onChange, path, scope, value }: Props)
     ? <FlatRecord {...layout} />
     : <PickedRecord {...layout} picker={element.RecordType === 'complex-tab' ? 'tab' : 'dropdown'} />;
 
-  return <ElementFrame element={element}>{body}</ElementFrame>;
+  return <ElementFrame element={element} path={path}>{body}</ElementFrame>;
 };
 
 export default RecordField;

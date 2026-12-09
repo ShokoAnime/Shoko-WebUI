@@ -1,6 +1,7 @@
 import { produce } from 'immer';
 import { isPlainObject } from 'lodash';
 
+import ActionBar from '@/components/DynamicUi/ActionBar';
 import ContainerStructure from '@/components/DynamicUi/ContainerStructure';
 import ContainerTabs from '@/components/DynamicUi/ContainerTabs';
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
@@ -22,17 +23,14 @@ type Props = {
 
 const emptyDraft: Record<string, unknown> = {};
 
-const DynamicContainer = ({ disabled, element, hideHeader = false, onChange, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
+type LayoutProps = {
+  scope: ContainerScopeProps;
+  hideHeader: boolean;
+};
 
-  const draft = isPlainObject(value) ? (value as Record<string, unknown>) : emptyDraft;
-  const setMember = (key: string, next: unknown) =>
-    onChange(
-      produce(draft, (draftNext) => {
-        draftNext[key] = next;
-      }),
-    );
-  const scope: ContainerScopeProps = { container: element, disabled, draft, path, setMember };
+const ContainerLayout = ({ hideHeader, scope }: LayoutProps) => {
+  const { configurationId } = useDynamicUiContext();
+  const { container: element, disabled, draft, path, setMember } = scope;
 
   const showHeader = !hideHeader && element.Label !== '';
   const header = showHeader && <SectionHeader description={element.Description} title={element.Label} />;
@@ -72,11 +70,7 @@ const DynamicContainer = ({ disabled, element, hideHeader = false, onChange, pat
       );
     }
     case 'minimal':
-      return (
-        <div className="flex flex-col gap-y-4">
-          <ContainerStructure structure={element.Structure} {...scope} />
-        </div>
-      );
+      return <ContainerStructure structure={element.Structure} {...scope} />;
     default:
       return (
         <div className="flex flex-col gap-y-4">
@@ -85,6 +79,25 @@ const DynamicContainer = ({ disabled, element, hideHeader = false, onChange, pat
         </div>
       );
   }
+};
+
+const DynamicContainer = ({ disabled, element, hideHeader = false, onChange, path, value }: Props) => {
+  const draft = isPlainObject(value) ? (value as Record<string, unknown>) : emptyDraft;
+  const setMember = (key: string, next: unknown) =>
+    onChange(
+      produce(draft, (draftNext) => {
+        draftNext[key] = next;
+      }),
+    );
+  const scope: ContainerScopeProps = { container: element, disabled, draft, path, setMember };
+
+  return (
+    <div className="flex flex-col gap-y-4">
+      <ActionBar names={element.StartActions} {...scope} />
+      <ContainerLayout hideHeader={hideHeader} scope={scope} />
+      <ActionBar names={element.EndActions} {...scope} />
+    </div>
+  );
 };
 
 export default DynamicContainer;

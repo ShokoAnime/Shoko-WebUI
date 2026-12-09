@@ -17,7 +17,7 @@ const TextAreaField = ({ disabled, element, onChange, path, value }: Props) => {
   const id = `dynamic-ui-${configurationId}-${path}`;
 
   return (
-    <ElementFrame element={element} htmlFor={id}>
+    <ElementFrame element={element} path={path} htmlFor={id}>
       <TextArea
         disabled={disabled}
         id={id}

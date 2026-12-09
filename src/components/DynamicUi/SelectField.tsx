@@ -86,7 +86,7 @@ const SelectField = ({ disabled, element, onChange, path, value }: Props) => {
     );
   }
 
-  return <ElementFrame element={element} htmlFor={id}>{body}</ElementFrame>;
+  return <ElementFrame element={element} path={path} htmlFor={id}>{body}</ElementFrame>;
 };
 
 export default SelectField;

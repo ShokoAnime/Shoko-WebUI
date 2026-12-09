@@ -24,7 +24,7 @@ const EnumField = ({ disabled, element, onChange, path, value }: Props) => {
   const showEmpty = unlisted === null && (element.IsNullable || current === undefined);
 
   return (
-    <ElementFrame element={element} htmlFor={id}>
+    <ElementFrame element={element} path={path} htmlFor={id}>
       <Select
         disabled={disabled}
         id={id}

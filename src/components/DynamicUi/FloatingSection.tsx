@@ -1,3 +1,4 @@
+import ActionBar from '@/components/DynamicUi/ActionBar';
 import ContainerStructure from '@/components/DynamicUi/ContainerStructure';
 import ShokoMarkdown from '@/components/ShokoMarkdown';
 
@@ -21,7 +22,9 @@ const FloatingSection = ({ hideTitle = false, section, ...scope }: Props) => (
         )}
       </div>
     )}
+    <ActionBar names={section.StartActions} {...scope} />
     <ContainerStructure structure={section.Structure} {...scope} />
+    <ActionBar names={section.EndActions} {...scope} />
   </div>
 );
 

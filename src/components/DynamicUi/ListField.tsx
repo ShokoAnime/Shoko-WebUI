@@ -68,7 +68,7 @@ const ListField = ({ disabled, element, onChange, path, scope, value }: Props) =
       body = <FlatList {...layout} />;
   }
 
-  return <ElementFrame element={element}>{body}</ElementFrame>;
+  return <ElementFrame element={element} path={path}>{body}</ElementFrame>;
 };
 
 export default ListField;
