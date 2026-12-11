@@ -4,6 +4,7 @@ import {
   createDefaultValue,
   findDuplicateIndexes,
   getUnusedKeyChoices,
+  isReservedKey,
   moveEntry,
   moveItem,
   setSelectedOption,
@@ -158,5 +159,12 @@ describe('findDuplicateIndexes', () => {
 
   it('is empty when all entries differ', () => {
     expect(findDuplicateIndexes(['a', 'b', 1, '1']).size).toBe(0);
+  });
+});
+
+describe('isReservedKey', () => {
+  it('refuses the keys that would not survive a save', () => {
+    expect(['__proto__', 'constructor', 'prototype'].every(isReservedKey)).toBe(true);
+    expect(isReservedKey('toString')).toBe(false);
   });
 });

@@ -63,6 +63,11 @@ export const moveEntry = <T>(record: Record<string, T>, key: string, offset: num
   return Object.fromEntries(moved.map(entry => [entry, record[entry]]));
 };
 
+// axios leaves these out of request bodies, so an entry under one would be lost on save.
+const reservedKeys = ['__proto__', 'constructor', 'prototype'];
+
+export const isReservedKey = (key: string) => reservedKeys.includes(key);
+
 export const getUnusedKeyChoices = (
   keyElement: UiElementType,
   record: Record<string, unknown>,
