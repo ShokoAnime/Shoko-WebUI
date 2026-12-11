@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Editor } from '@monaco-editor/react';
 
 // To import custom monaco config
@@ -11,22 +12,34 @@ type Props = {
   readOnly?: boolean;
 };
 
-const CodeEditor = ({ autoFormatOnLoad = false, language, onChange, readOnly = false, value }: Props) => (
-  <Editor
-    defaultLanguage={language}
-    onChange={nextValue => onChange(nextValue ?? '')}
-    onMount={(editor) => {
-      // Formatting providers register asynchronously, so a format right at mount can find none.
-      if (autoFormatOnLoad) {
-        setTimeout(() => {
-          editor.getAction('editor.action.formatDocument')?.run().catch(console.error);
+const CodeEditor = ({ autoFormatOnLoad = false, language, onChange, readOnly = false, value }: Props) => {
+  const isFormatting = useRef(false);
+
+  return (
+    <Editor
+      defaultLanguage={language}
+      onChange={(nextValue) => {
+        // Formatting on load is not an edit: the user has not changed anything yet.
+        if (!isFormatting.current) onChange(nextValue ?? '');
+      }}
+      onMount={(editor) => {
+        if (!autoFormatOnLoad) return;
+        // Formatting providers register asynchronously, so a format right at mount can find none.
+        const timer = setTimeout(() => {
+          isFormatting.current = true;
+          editor.getAction('editor.action.formatDocument')?.run()
+            .catch(console.error)
+            .finally(() => {
+              isFormatting.current = false;
+            });
         }, 300);
-      }
-    }}
-    options={{ readOnly }}
-    theme="vs-dark"
-    value={value}
-  />
-);
+        editor.onDidDispose(() => clearTimeout(timer));
+      }}
+      options={{ readOnly }}
+      theme="vs-dark"
+      value={value}
+    />
+  );
+};
 
 export default CodeEditor;

@@ -49,6 +49,16 @@ describe('path building', () => {
   });
 });
 
+describe('parseServerPath with escaped keys', () => {
+  it('reads a key that ends in a backslash', () => {
+    expect(parseServerPath(appendMemberPath(appendKeyPath('Map', 'C:\\Anime\\'), 'Name'))).toEqual([
+      'Map',
+      'C:\\Anime\\',
+      'Name',
+    ]);
+  });
+});
+
 describe('getRelativeValue', () => {
   const scope = { Nested: { Mode: 'Slow' }, Rows: [{ Name: 'x' }], Name: 'top' };
 
@@ -318,16 +328,22 @@ describe('parseServerPath', () => {
 });
 
 describe('getElementAtPath and getFormLevelErrors', () => {
-  const leaf = (Kind: string) => ({ Kind, Label: Kind }) as unknown as UiElementType;
-  const root = {
+  const shown = { Advanced: false, Default: 'visible', Disable: null, Toggle: null };
+  const element = (Kind: string, extra: object = {}) =>
+    ({ Kind, Label: Kind, Visibility: shown, ...extra }) as unknown as UiElementType;
+  const root = element('section-container', {
     Items: {
-      Name: leaf('string'),
-      Nested: { Items: { Mode: leaf('enum') }, Kind: 'section-container' },
-      Rows: { Item: { Items: { Title: leaf('string') }, Kind: 'section-container' }, Kind: 'list' },
-      Weights: { Item: leaf('integer'), Kind: 'record' },
+      Name: element('string'),
+      Nested: element('section-container', { Items: { Mode: element('enum') } }),
+      Rows: element('list', { Item: element('section-container', { Items: { Title: element('string') } }) }),
+      Weights: element('record', { Item: element('integer') }),
+      Secret: element('string', { Visibility: { ...shown, Default: 'hidden' } }),
+      Expert: element('section-container', {
+        Items: { Depth: element('integer') },
+        Visibility: { ...shown, Advanced: true },
+      }),
     },
-    Kind: 'section-container',
-  } as unknown as UiElementType;
+  });
 
   it('finds elements through containers, list rows and record entries', () => {
     expect(getElementAtPath(root, {}, 'Name')?.Kind).toBe('string');
@@ -343,7 +359,13 @@ describe('getElementAtPath and getFormLevelErrors', () => {
 
   it('keeps only the errors no field can show', () => {
     const errors = { Name: ['a'], Missing: ['b'], Nested: ['c'], 'Rows[0].Title': ['d'], '': ['e'] };
-    expect(getFormLevelErrors(errors, root, {})).toEqual({ Missing: ['b'], Nested: ['c'], '': ['e'] });
+    expect(getFormLevelErrors(errors, root, {}, {}, false)).toEqual({ Missing: ['b'], Nested: ['c'], '': ['e'] });
+  });
+
+  it('keeps the errors of fields that are not on screen', () => {
+    const errors = { Secret: ['a'], 'Expert.Depth': ['b'] };
+    expect(getFormLevelErrors(errors, root, {}, {}, false)).toEqual(errors);
+    expect(getFormLevelErrors(errors, root, {}, {}, true)).toEqual({ Secret: ['a'] });
   });
 });
 

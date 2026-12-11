@@ -31,6 +31,8 @@ export const useConfigurationOptionsQuery = (id: string, path: string, draft: un
     queryFn: () => axios.post(`Configuration/${id}/Options`, draft, { params: { path } }),
     queryKey: ['configuration', id, 'options', path, draft],
     enabled,
+    // Every edit makes a new key holding the whole draft, so unused ones are dropped at once.
+    gcTime: 0,
     placeholderData: keepPreviousData,
     retry: false,
   });

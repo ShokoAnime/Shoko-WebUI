@@ -201,7 +201,8 @@ export const parseServerPath = (path: string): (number | string)[] => {
       let end = index + 1;
       if (isQuoted) {
         end += 1;
-        while (end < path.length && !(path[end] === '"' && path[end - 1] !== '\\')) end += 1;
+        // A backslash escapes whatever follows it, another backslash included.
+        while (end < path.length && path[end] !== '"') end += path[end] === '\\' ? 2 : 1;
         end += 1;
       } else {
         while (end < path.length && path[end] !== ']') end += 1;
@@ -219,6 +220,17 @@ export const parseServerPath = (path: string): (number | string)[] => {
   return segments;
 };
 
+const getChildElement = (
+  parent: UiElementType,
+  segment: number | string,
+  definitions: Record<string, UiElementType>,
+) => {
+  let child: UiElementType | undefined;
+  if (parent.Kind === 'section-container') child = parent.Items[String(segment)];
+  else if (parent.Kind === 'list' || parent.Kind === 'record') child = parent.Item;
+  return child && resolveReference(child, definitions);
+};
+
 export const getElementAtPath = (
   root: UiElementType,
   definitions: Record<string, UiElementType>,
@@ -227,23 +239,44 @@ export const getElementAtPath = (
   let current = resolveReference(root, definitions);
   for (const segment of parseServerPath(path)) {
     if (!current) return undefined;
-    if (current.Kind === 'section-container') current = current.Items[String(segment)];
-    else if (current.Kind === 'list' || current.Kind === 'record') current = current.Item;
-    else return undefined;
-    current = current && resolveReference(current, definitions);
+    current = getChildElement(current, segment, definitions);
   }
   return current;
 };
 
+const isPathShown = (
+  root: UiElementType,
+  definitions: Record<string, UiElementType>,
+  path: string,
+  draft: unknown,
+  showAdvanced: boolean,
+) => {
+  let element = resolveReference(root, definitions);
+  let value = draft;
+  // List rows and record entries read their conditions from the object that holds the list or record.
+  let scope = draft;
+  for (const segment of parseServerPath(path)) {
+    if (element?.Kind === 'section-container') scope = value;
+    element = element && getChildElement(element, segment, definitions);
+    if (!element || !isElementShown(element.Visibility, scope, showAdvanced)) return false;
+    value = (value as Record<string, unknown> | undefined)?.[segment];
+  }
+  return true;
+};
+
+/** Errors no field can show: they name none, or one that is hidden or advanced while those are off. */
 export const getFormLevelErrors = (
   errors: Record<string, string[]>,
   root: UiElementType,
   definitions: Record<string, UiElementType>,
+  draft: unknown,
+  showAdvanced: boolean,
 ) =>
   Object.fromEntries(
     Object.entries(errors).filter(([path]) => {
       const element = getElementAtPath(root, definitions, path);
-      return !element || element.Kind === 'section-container';
+      if (!element || element.Kind === 'section-container') return true;
+      return !isPathShown(root, definitions, path, draft, showAdvanced);
     }),
   );
 

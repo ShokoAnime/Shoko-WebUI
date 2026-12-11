@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import DynamicElement from '@/components/DynamicUi/DynamicElement';
+import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import AddRowButton from '@/components/DynamicUi/entry/AddRowButton';
 import EmptyEntries from '@/components/DynamicUi/entry/EmptyEntries';
 import EntryPicker from '@/components/DynamicUi/entry/EntryPicker';
@@ -15,6 +16,7 @@ type Props = ListLayoutProps & {
 
 const PickedList = ({ picker, ...props }: Props) => {
   const { canAdd, canRemove, disabled, element, items, onAdd, onMove, onRemove, onSetItem, path, scope } = props;
+  const { configurationId } = useDynamicUiContext();
   const [selected, setSelected] = useState(0);
   const active = Math.min(selected, items.length - 1);
 
@@ -26,7 +28,7 @@ const PickedList = ({ picker, ...props }: Props) => {
       <EntryPicker
         activeId={String(active)}
         entries={labels.map((label, index) => ({ id: String(index), label }))}
-        id={`dynamic-ui-${path}-picker`}
+        id={`dynamic-ui-${configurationId}-${path}-picker`}
         onSelect={id => setSelected(Number(id))}
         picker={picker}
       />

@@ -16,21 +16,21 @@ type Props =
   };
 
 const NewEntryControl = ({ canAdd, element, keyOptions, listsKeys, onAdd, onAdded, path, record }: Props) => {
-  const { definitions } = useDynamicUiContext();
+  const { configurationId, definitions } = useDynamicUiContext();
   const [typed, setTyped] = useState('');
   const [picked, setPicked] = useState('');
 
   const keyElement = resolveReference(element.KeyItem, definitions);
   const choices = keyOptions
-    ? keyOptions.filter(option => !(getOptionText(option.Value) in record)).map(option => ({
+    ? keyOptions.filter(option => !Object.hasOwn(record, getOptionText(option.Value))).map(option => ({
       Title: option.Label,
       Value: getOptionText(option.Value),
     }))
     : getUnusedKeyChoices(element.KeyItem, record, definitions);
   const isEnum = keyElement?.Kind === 'enum' || listsKeys;
   const key = isEnum ? picked : typed.trim();
-  const isTaken = key in record;
-  const id = `dynamic-ui-${path}-new-key`;
+  const isTaken = Object.hasOwn(record, key);
+  const id = `dynamic-ui-${configurationId}-${path}-new-key`;
 
   const handleAdd = () => {
     onAdd(key);

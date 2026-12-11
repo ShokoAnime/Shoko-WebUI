@@ -92,7 +92,13 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
       if (!isActive.current || ticket < sequence.current.applied) return;
       sequence.current.applied = ticket;
       applyResult(result);
-    }).catch(() => undefined); // Live edits are best effort.
+    }).catch((error: unknown) => {
+      // A refusal names the fields at fault. Anything else is already reported by the mutation's own toast.
+      const refusal = getRefusalErrors(error);
+      if (typeof refusal === 'string' || !isActive.current || ticket < sequence.current.applied) return;
+      sequence.current.applied = ticket;
+      onErrorsChange(refusal);
+    });
   };
 
   const onReact = (path: string, event: UiReactiveEventType) => {
