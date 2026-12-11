@@ -8,6 +8,7 @@ import {
   findEnumMember,
   findOption,
   getElementAtPath,
+  getEnumCheckboxChoices,
   getEnumChoices,
   getFormLevelErrors,
   getOptionsPath,
@@ -19,9 +20,11 @@ import {
   isElementDisabled,
   isElementShown,
   mergeValidationErrors,
+  parseNumberText,
   parseServerPath,
   resolveReference,
   resolveVisibilityState,
+  toggleEnumValue,
 } from '@/core/utilities/dynamicForm';
 
 import type { UiConditionOperatorType, UiConditionType, UiElementType } from '@/core/types/api/configuration';
@@ -369,5 +372,61 @@ describe('server-listed options', () => {
     expect(getRefusalMessages('Nope')).toEqual(['Nope']);
     expect(getRefusalMessages(undefined)).toEqual([]);
     expect(getRefusalMessages('')).toEqual([]);
+  });
+});
+
+describe('enum checkbox list', () => {
+  const members = ['Fast', 'Slow', 'Off'].map(Value => ({
+    Alias: [],
+    AliasValues: Value === 'Slow' ? ['Careful'] : [],
+    Description: null,
+    Title: `${Value} mode`,
+    Value,
+  }));
+  const summary = (choices: ReturnType<typeof getEnumCheckboxChoices>) =>
+    choices.map(choice => [choice.value, choice.isChecked]);
+
+  it('checks a member stored under an alias', () => {
+    expect(summary(getEnumCheckboxChoices(members, null, undefined, ['Careful']))).toEqual([
+      ['Fast', false],
+      ['Slow', true],
+      ['Off', false],
+    ]);
+  });
+
+  it('lists a stored value that is denied or not offered, so it can be cleared', () => {
+    expect(summary(getEnumCheckboxChoices(members, ['Off'], undefined, ['Off', 'Gone']))).toEqual([
+      ['Fast', false],
+      ['Slow', false],
+      ['Off', true],
+      ['Gone', true],
+    ]);
+    const options = [{ Label: 'Custom', Value: 'Custom' }];
+    expect(summary(getEnumCheckboxChoices(members, null, options, ['Fast']))).toEqual([
+      ['Custom', false],
+      ['Fast', true],
+    ]);
+  });
+
+  it('keeps every other stored value when one is toggled', () => {
+    expect(toggleEnumValue(members, ['Gone', 'Fast'], 'Custom', true)).toEqual(['Gone', 'Fast', 'Custom']);
+    expect(toggleEnumValue(members, ['Gone', 'Fast'], 'Fast', false)).toEqual(['Gone']);
+  });
+
+  it('removes a member stored under an alias', () => {
+    expect(toggleEnumValue(members, ['Careful', 'Fast'], 'Slow', false)).toEqual(['Fast']);
+  });
+});
+
+describe('parseNumberText', () => {
+  it('reads negative and decimal numbers', () => {
+    expect(parseNumberText('-9', false)).toBe(-9);
+    expect(parseNumberText('1.5', true)).toBe(1.5);
+    expect(parseNumberText('1.5', false)).toBe(1);
+  });
+
+  it('gives nothing for text that is not a number yet', () => {
+    expect(parseNumberText('', false)).toBeUndefined();
+    expect(parseNumberText('-', false)).toBeUndefined();
   });
 });

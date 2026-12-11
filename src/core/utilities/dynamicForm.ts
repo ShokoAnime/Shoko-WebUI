@@ -146,6 +146,49 @@ const isDeniedMember = (member: UiEnumValueType, deniedValues: unknown[]) =>
 export const getEnumChoices = (members: UiEnumValueType[], deniedValues: unknown[] | null, selected?: string) =>
   members.filter(member => member.Value === selected || !isDeniedMember(member, deniedValues ?? []));
 
+export const getOptionText = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value));
+
+type EnumCheckboxChoice = { title: string, value: unknown };
+
+const isSameEnumValue = (members: UiEnumValueType[], left: unknown, right: unknown) => {
+  if (getOptionText(left) === getOptionText(right)) return true;
+  const member = findEnumMember(members, left);
+  return member !== undefined && member === findEnumMember(members, right);
+};
+
+/** Stored values that are not offered, or are denied, are listed too: otherwise they could never be cleared. */
+export const getEnumCheckboxChoices = (
+  members: UiEnumValueType[],
+  deniedValues: unknown[] | null,
+  options: UiOptionType[] | undefined,
+  items: unknown[],
+) => {
+  const offered: EnumCheckboxChoice[] = options
+    ? options.map(option => ({ title: option.Label, value: option.Value }))
+    : getEnumChoices(members, deniedValues).map(member => ({ title: member.Title, value: member.Value }));
+  const unlisted = items
+    .filter(item => !offered.some(choice => isSameEnumValue(members, choice.value, item)))
+    .map(item => ({ title: findEnumMember(members, item)?.Title ?? getOptionText(item), value: item }));
+
+  return [...offered, ...unlisted].map(choice => ({
+    ...choice,
+    isChecked: items.some(item => isSameEnumValue(members, choice.value, item)),
+  }));
+};
+
+export const toggleEnumValue = (members: UiEnumValueType[], items: unknown[], value: unknown, checked: boolean) => {
+  const others = items.filter(item => !isSameEnumValue(members, value, item));
+  if (!checked) return others;
+  return others.length === items.length ? [...items, value] : items;
+};
+
+/** `undefined` while the text is not a number yet, such as a lone `-`. */
+export const parseNumberText = (text: string, isFloat: boolean) => {
+  const parsed = text.trim() === '' ? Number.NaN : Number(text);
+  if (!Number.isFinite(parsed)) return undefined;
+  return isFloat ? parsed : Math.trunc(parsed);
+};
+
 export const parseServerPath = (path: string): (number | string)[] => {
   const segments: (number | string)[] = [];
   let index = 0;
@@ -206,8 +249,6 @@ export const getFormLevelErrors = (
 
 // The server lists a list's choices under the list itself, not under one of its rows.
 export const getOptionsPath = (path: string) => path.replace(/\[\d+\]$/, '');
-
-export const getOptionText = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value));
 
 export const findOptionIndex = (options: UiOptionType[], value: unknown) =>
   options.findIndex(option => isEqual(option.Value, value) || getOptionText(option.Value) === getOptionText(value));

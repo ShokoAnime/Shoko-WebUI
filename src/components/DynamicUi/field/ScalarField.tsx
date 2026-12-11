@@ -1,8 +1,7 @@
-import cx from 'classnames';
-
 import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
 import FieldLabel from '@/components/DynamicUi/field/FieldLabel';
+import NumberInput from '@/components/DynamicUi/field/NumberInput';
 import OptionsField from '@/components/DynamicUi/field/OptionsField';
 import PasswordInput from '@/components/DynamicUi/field/PasswordInput';
 import useElementOptions from '@/components/DynamicUi/useElementOptions';
@@ -20,13 +19,6 @@ type Props = {
   onChange: (value: unknown) => void;
   path: string;
   value: unknown;
-};
-
-const numberWidth = {
-  full: 'w-full',
-  large: 'w-full',
-  normal: 'w-28',
-  small: 'w-16',
 };
 
 const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
@@ -100,26 +92,9 @@ const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
     );
   }
 
-  const isFloat = element.Kind === 'float';
-  const numeric = typeof value === 'number' ? value : 0;
-  const handleNumber = (nextValue: number) => {
-    if (Number.isNaN(nextValue)) onChange(element.IsNullable ? null : 0);
-    else onChange(nextValue);
-  };
-
   return (
     <ElementFrame element={element} path={path} htmlFor={id}>
-      <InputSmall
-        allowFloat={isFloat}
-        disabled={disabled}
-        id={id}
-        max={element.Maximum ?? undefined}
-        min={element.Minimum ?? undefined}
-        onChange={event => handleNumber(event.target.valueAsNumber)}
-        type="number"
-        value={numeric}
-        className={cx('px-3 py-1', numberWidth[element.Size])}
-      />
+      <NumberInput disabled={disabled} element={element} id={id} onChange={onChange} value={value} />
     </ElementFrame>
   );
 };

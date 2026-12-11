@@ -20,7 +20,7 @@ type Props = {
   savedValue?: Record<string, unknown>;
 };
 
-const DynamicUiForm = ({
+const ConfigurationForm = ({
   configurationId,
   errors,
   hideHeader = false,
@@ -80,5 +80,10 @@ const DynamicUiForm = ({
     </DynamicUiContext>
   );
 };
+
+// Keyed so that nothing, such as a pending live edit, carries over from one configuration to the next.
+const DynamicUiForm = ({ configurationId, ...rest }: Props) => (
+  <ConfigurationForm key={configurationId} configurationId={configurationId} {...rest} />
+);
 
 export default DynamicUiForm;

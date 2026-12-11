@@ -47,16 +47,20 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
     latest.current = { errors, value };
   });
 
+  // `onChange` may feed another configuration's draft once this form is gone, so late answers must not reach it.
+  const isActive = useRef(true);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const sequence = useRef({ applied: 0, sent: 0 });
   useEffect(() => {
+    isActive.current = true;
     const pending = timers.current;
     return () => {
+      isActive.current = false;
       for (const timer of pending.values()) clearTimeout(timer);
     };
   }, []);
 
-  const applyResult = (result: ConfigurationActionResultType) => {
+  const applyToForm = (result: ConfigurationActionResultType) => {
     if (result.PatchOperations && result.PatchOperations.length > 0) {
       const next = applyResultPatch(latest.current.value, result.PatchOperations);
       latest.current = { ...latest.current, value: next };
@@ -67,13 +71,17 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
     latest.current = { ...latest.current, errors: nextErrors };
     onErrorsChange(nextErrors);
 
-    for (const message of result.Messages) showMessage(message);
-    if (result.ShowSaveMessage) toast.success('Saved');
-    if (result.Refresh) invalidateQueries(['configuration', configurationId]);
     if (result.Redirect) {
       if (result.Redirect.OpenInNewTab) window.open(result.Redirect.Location, '_blank', 'noopener,noreferrer');
       else window.location.assign(result.Redirect.Location);
     }
+  };
+
+  const applyResult = (result: ConfigurationActionResultType) => {
+    for (const message of result.Messages) showMessage(message);
+    if (result.ShowSaveMessage) toast.success('Saved');
+    if (result.Refresh) invalidateQueries(['configuration', configurationId]);
+    if (isActive.current) applyToForm(result);
   };
 
   const sendLiveEdit = (path: string, event: UiReactiveEventType) => {
@@ -81,7 +89,7 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
     const ticket = sequence.current.sent;
     liveEdit.mutateAsync({ draft: latest.current.value, event, path }).then((result) => {
       // A newer answer is already in; an older one would put the form back.
-      if (ticket < sequence.current.applied) return;
+      if (!isActive.current || ticket < sequence.current.applied) return;
       sequence.current.applied = ticket;
       applyResult(result);
     }).catch(() => undefined); // Live edits are best effort.
@@ -105,7 +113,7 @@ const useFormInteractions = ({ configurationId, errors, onChange, onErrorsChange
       (error: unknown) => {
         const refusal = getRefusalErrors(error);
         if (typeof refusal === 'string') toast.error(action.Title, refusal);
-        else onErrorsChange(refusal);
+        else if (isActive.current) onErrorsChange(refusal);
       },
     ).finally(() => setPendingAction(null));
   };
