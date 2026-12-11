@@ -340,6 +340,8 @@ describe('getElementAtPath and getFormLevelErrors', () => {
       Rows: element('list', { Item: element('section-container', { Items: { Title: element('string') } }) }),
       Weights: element('record', { Item: element('integer') }),
       Secret: element('string', { Visibility: { ...shown, Default: 'hidden' } }),
+      Locked: element('string', { Visibility: { ...shown, Default: 'read-only' } }),
+      Script: element('code-editor'),
       Expert: element('section-container', {
         Items: { Depth: element('integer') },
         Visibility: { ...shown, Advanced: true },
@@ -361,13 +363,24 @@ describe('getElementAtPath and getFormLevelErrors', () => {
 
   it('keeps only the errors no field can show', () => {
     const errors = { Name: ['a'], Missing: ['b'], Nested: ['c'], 'Rows[0].Title': ['d'], '': ['e'] };
-    expect(getFormLevelErrors(errors, root, {}, {}, false)).toEqual({ Missing: ['b'], Nested: ['c'], '': ['e'] });
+    expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: false })).toEqual({
+      Missing: ['b'],
+      Nested: ['c'],
+      '': ['e'],
+    });
   });
 
   it('keeps the errors of fields that are not on screen', () => {
     const errors = { Secret: ['a'], 'Expert.Depth': ['b'] };
-    expect(getFormLevelErrors(errors, root, {}, {}, false)).toEqual(errors);
-    expect(getFormLevelErrors(errors, root, {}, {}, true)).toEqual({ Secret: ['a'] });
+    expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: false })).toEqual(errors);
+    expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: true })).toEqual({ Secret: ['a'] });
+  });
+
+  it('keeps the errors of fields the host leaves out', () => {
+    const errors = { Locked: ['a'], Script: ['b'] };
+    expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: false })).toEqual({});
+    const view = { hideCodeEditors: true, hideReadOnly: true, showAdvanced: false };
+    expect(getFormLevelErrors(errors, root, {}, {}, view)).toEqual(errors);
   });
 });
 
