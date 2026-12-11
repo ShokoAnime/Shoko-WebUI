@@ -66,7 +66,13 @@ const ConfigurationForm = ({
       }}
     >
       <div className="flex flex-col gap-y-6">
-        <FormErrors errors={getFormLevelErrors(errors, root, definitions, value, showAdvanced)} />
+        <FormErrors
+          errors={getFormLevelErrors(errors, root, definitions, value, {
+            hideCodeEditors,
+            hideReadOnly,
+            showAdvanced,
+          })}
+        />
         {hasAdvancedElement(definitionQuery.data) && (
           <Checkbox
             id={`dynamic-ui-${source.id}-advanced`}

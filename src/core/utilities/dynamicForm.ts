@@ -125,6 +125,18 @@ export const mergeValidationErrors = (
 export const isElementShown = (visibility: UiElementVisibilityType, scope: unknown, showAdvanced: boolean) =>
   resolveVisibilityState(visibility, scope) !== 'hidden' && (showAdvanced || !visibility.Advanced);
 
+export type UiViewOptionsType = {
+  showAdvanced: boolean;
+  hideCodeEditors?: boolean;
+  hideReadOnly?: boolean;
+};
+
+/** Whether a resolved element is drawn at all, given its conditions and what the host leaves out. */
+export const isElementRendered = (element: UiElementType, scope: unknown, view: UiViewOptionsType) =>
+  isElementShown(element.Visibility, scope, view.showAdvanced)
+  && !(view.hideReadOnly && resolveVisibilityState(element.Visibility, scope) === 'read-only')
+  && !(view.hideCodeEditors && element.Kind === 'code-editor');
+
 export const hasAdvancedElement = (node: unknown): boolean => {
   if (Array.isArray(node)) return node.some(hasAdvancedElement);
   if (!isPlainObject(node)) return false;
@@ -249,7 +261,7 @@ const isPathShown = (
   definitions: Record<string, UiElementType>,
   path: string,
   draft: unknown,
-  showAdvanced: boolean,
+  view: UiViewOptionsType,
 ) => {
   let element = resolveReference(root, definitions);
   let value = draft;
@@ -258,25 +270,25 @@ const isPathShown = (
   for (const segment of parseServerPath(path)) {
     if (element?.Kind === 'section-container') scope = value;
     element = element && getChildElement(element, segment, definitions);
-    if (!element || !isElementShown(element.Visibility, scope, showAdvanced)) return false;
+    if (!element || !isElementRendered(element, scope, view)) return false;
     value = (value as Record<string, unknown> | undefined)?.[segment];
   }
   return true;
 };
 
-/** Errors no field can show: they name none, or one that is hidden or advanced while those are off. */
+/** Errors no field can show: they name none, or one that is not drawn. */
 export const getFormLevelErrors = (
   errors: Record<string, string[]>,
   root: UiElementType,
   definitions: Record<string, UiElementType>,
   draft: unknown,
-  showAdvanced: boolean,
+  view: UiViewOptionsType,
 ) =>
   Object.fromEntries(
     Object.entries(errors).filter(([path]) => {
       const element = getElementAtPath(root, definitions, path);
       if (!element || element.Kind === 'section-container') return true;
-      return !isPathShown(root, definitions, path, draft, showAdvanced);
+      return !isPathShown(root, definitions, path, draft, view);
     }),
   );
 
