@@ -28,6 +28,7 @@ pnpm lint           # dprint -> oxlint -> stylelint
 
 - `src/pages` – Route-level components.
 - `src/components` – Reusable UI components.
+  - `src/components/DynamicUi` – Generic renderer for the server's `UiDefinition` documents (settings forms, action parameters); see `docs/DYNAMIC_UI.md`.
 - `src/core` – API client (axios), Redux store, React Query, SignalR, router.
 - `src/hooks` – Custom React hooks.
 - `src/css` – Global styles and Tailwind entry.
@@ -44,6 +45,7 @@ pnpm lint           # dprint -> oxlint -> stylelint
   - `axiosPlex` — Plex endpoints (`/plex`)
   - `axiosExternal` — Unconfigured base for external calls
   - v3/v2/Plex clients auto-attach `apikey` from Redux; all unwrap `response.data`. A 401 on an authenticated request dispatches `AUTH_LOGOUT`.
+- **Dynamic UI:** `DynamicUiForm` renders a configuration's or an action's `UiDefinition`; the host owns the values. Pure logic is in `src/core/utilities/dynamicForm.ts` and `dynamicValues.ts` (tested). Read `docs/DYNAMIC_UI.md` before changing it; the legacy `x-uiDefinition` schema renderer is gone.
 - **Real-time:** SignalR client in `src/core/signalr`, integrated as Redux middleware. Connects on `MAINPAGE_LOADED` to `/signalr/aggregate` (feed list via query param), authenticates with the apikey, and stops on `AUTH_LOGOUT`. Event handlers invalidate React Query caches and dispatch slice actions.
 - **Redux:** Single-file store at `src/core/store.ts`. Root reducer clears all state on `AUTH_LOGOUT`. Full store persisted to `sessionStorage`; only `apiSession` persisted to `localStorage` (when `rememberUser` is true). Store is throttled to persist at most once per second. Re-exports typed `useDispatch`/`useSelector` — import from `@/core/store`, never from `react-redux` directly.
 - **React Query:** Organized by API sub-path under `src/core/react-query/<endpoint>/`, typically with `queries.ts`, `mutations.ts`, `types.ts`, and optional `helpers.ts` (subsets are common; shared files live at `src/core/react-query/` top level, e.g. `queryClient.ts`).

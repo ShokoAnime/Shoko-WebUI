@@ -1,6 +1,6 @@
-import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
 import FieldErrors from '@/components/DynamicUi/field/FieldErrors';
+import useFieldId from '@/components/DynamicUi/useFieldId';
 import Select from '@/components/Input/Select';
 import { findOptionIndex, getOptionText } from '@/core/utilities/dynamicForm';
 
@@ -17,8 +17,7 @@ type Props = {
 };
 
 const OptionsField = ({ disabled, element, error, onChange, options, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
-  const id = `dynamic-ui-${configurationId}-${path}`;
+  const id = useFieldId(path);
 
   const hasValue = value !== null && value !== undefined && value !== '';
   const selectedIndex = options && hasValue ? findOptionIndex(options, value) : -1;

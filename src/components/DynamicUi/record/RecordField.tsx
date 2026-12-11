@@ -54,7 +54,7 @@ const RecordField = ({ disabled, element, onChange, path, scope, value }: Props)
   };
 
   const layout: RecordLayoutProps = {
-    canAdd: !disabled && !element.HideAddAction,
+    canAdd: !disabled,
     canRemove: !disabled && !element.HideRemoveAction,
     disabled,
     element,

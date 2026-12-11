@@ -1,10 +1,10 @@
-import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
 import FieldLabel from '@/components/DynamicUi/field/FieldLabel';
 import NumberInput from '@/components/DynamicUi/field/NumberInput';
 import OptionsField from '@/components/DynamicUi/field/OptionsField';
 import PasswordInput from '@/components/DynamicUi/field/PasswordInput';
 import useElementOptions from '@/components/DynamicUi/useElementOptions';
+import useFieldId from '@/components/DynamicUi/useFieldId';
 import Checkbox from '@/components/Input/Checkbox';
 import Input from '@/components/Input/Input';
 import InputSmall from '@/components/Input/InputSmall';
@@ -22,8 +22,7 @@ type Props = {
 };
 
 const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
-  const id = `dynamic-ui-${configurationId}-${path}`;
+  const id = useFieldId(path);
   const listsOptions = element.HasOptions && element.Kind !== 'boolean' && element.Kind !== 'password';
   const { error, options } = useElementOptions(path, listsOptions);
 
@@ -66,28 +65,17 @@ const ScalarField = ({ disabled, element, onChange, path, value }: Props) => {
 
   if (element.Kind === 'string') {
     const text = typeof value === 'string' ? value : '';
+    const TextControl = element.Size === 'small' ? InputSmall : Input;
     return (
       <ElementFrame element={element} path={path} htmlFor={id}>
-        {element.Size === 'small'
-          ? (
-            <InputSmall
-              disabled={disabled}
-              id={id}
-              onChange={event => onChange(event.target.value)}
-              type="text"
-              value={text}
-              className="w-full px-3 py-1"
-            />
-          )
-          : (
-            <Input
-              disabled={disabled}
-              id={id}
-              onChange={event => onChange(event.target.value)}
-              type="text"
-              value={text}
-            />
-          )}
+        <TextControl
+          disabled={disabled}
+          id={id}
+          onChange={event => onChange(event.target.value)}
+          type="text"
+          value={text}
+          {...(element.Size === 'small' && { className: 'w-full px-3 py-1' })}
+        />
       </ElementFrame>
     );
   }

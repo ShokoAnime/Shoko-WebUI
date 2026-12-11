@@ -12,7 +12,7 @@ type Props = ListLayoutProps & {
 };
 
 const EnumCheckboxList = ({ disabled, element, items, onChange, path }: Props) => {
-  const { configurationId, definitions } = useDynamicUiContext();
+  const { definitions, source } = useDynamicUiContext();
   const item = resolveReference(element.Item, definitions);
   const { error, options } = useElementOptions(path, item?.HasOptions === true);
 
@@ -30,7 +30,7 @@ const EnumCheckboxList = ({ disabled, element, items, onChange, path }: Props) =
       {choices.map(({ isChecked, title, value }) => (
         <Checkbox
           disabled={disabled || (isChecked ? isAtMinimum : isFull)}
-          id={`dynamic-ui-${configurationId}-${path}-${getOptionText(value)}`}
+          id={`dynamic-ui-${source.id}-${path}-${getOptionText(value)}`}
           isChecked={isChecked}
           key={getOptionText(value)}
           label={title}

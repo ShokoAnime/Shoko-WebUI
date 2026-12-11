@@ -10,7 +10,7 @@ import type { UiElementOfKindType } from '@/core/types/api/configuration';
 // The editor fills its parent's height, so it collapses without a set one.
 const CodeEditorFrame = ({ children }: { children: ReactNode }) => <div className="h-96">{children}</div>;
 
-const CodeEditor = lazy(() => import('@/components/Dynamic/CodeEditor'));
+const CodeEditor = lazy(() => import('@/components/Input/CodeEditor'));
 
 type Props = {
   disabled: boolean;

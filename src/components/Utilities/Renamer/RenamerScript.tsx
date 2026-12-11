@@ -3,12 +3,12 @@ import { mdiLoading } from '@mdi/js';
 import { Icon } from '@mdi/react';
 import { findKey } from 'lodash';
 
-import { useConfigurationSchemaQuery } from '@/core/react-query/configuration/queries';
+import { useUiDefinitionQuery } from '@/core/react-query/configuration/queries';
 
 import type { Updater } from 'use-immer';
 
 const CodeEditor = lazy(
-  () => import('@/components/Dynamic/CodeEditor'),
+  () => import('@/components/Input/CodeEditor'),
 );
 
 type Props = {
@@ -18,9 +18,9 @@ type Props = {
 };
 
 const RenamerScript = ({ configurationId, newConfig, setNewConfig }: Props) => {
-  const schemaQuery = useConfigurationSchemaQuery(configurationId);
+  const definitionQuery = useUiDefinitionQuery({ id: configurationId, kind: 'configuration' });
 
-  if (schemaQuery.isPending) {
+  if (definitionQuery.isPending) {
     return (
       <div className="flex grow items-center justify-center text-panel-text-primary">
         <Icon path={mdiLoading} spin size={3} />
@@ -28,20 +28,18 @@ const RenamerScript = ({ configurationId, newConfig, setNewConfig }: Props) => {
     );
   }
 
-  if (!schemaQuery.data) {
+  if (!definitionQuery.data) {
     return (
       <div className="flex grow items-center justify-center text-panel-text-important">
-        Failed to load configuration schema.
+        Failed to load the renamer settings.
       </div>
     );
   }
 
-  const configurationProperties = schemaQuery.data.properties;
-
-  const propertyName = findKey(
-    configurationProperties,
-    property => property['x-uiDefinition']?.elementType === 'code-block',
-  );
+  const { Root: root } = definitionQuery.data;
+  const members = root.Kind === 'section-container' ? root.Items : {};
+  const propertyName = findKey(members, member => member.Kind === 'code-editor');
+  const script = propertyName ? members[propertyName] : undefined;
 
   const updateScript = (value?: string) => {
     setNewConfig((draftState) => {
@@ -67,7 +65,7 @@ const RenamerScript = ({ configurationId, newConfig, setNewConfig }: Props) => {
       }
     >
       <CodeEditor
-        language={configurationProperties[propertyName]['x-uiDefinition']?.codeLanguage?.toLowerCase() ?? 'plaintext'}
+        language={script?.Kind === 'code-editor' && script.Language !== 'plain-text' ? script.Language : 'plaintext'}
         value={newConfig[propertyName] as string}
         onChange={updateScript}
       />

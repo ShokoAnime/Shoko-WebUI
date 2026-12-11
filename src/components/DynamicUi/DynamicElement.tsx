@@ -10,7 +10,7 @@ import RecordField from '@/components/DynamicUi/record/RecordField';
 import UnsupportedElement from '@/components/DynamicUi/UnsupportedElement';
 import {
   isElementDisabled,
-  isElementShown,
+  isElementRendered,
   resolveReference,
   resolveVisibilityState,
 } from '@/core/utilities/dynamicForm';
@@ -85,7 +85,7 @@ const renderElement = ({ disabled, element, hideHeader, onChange, path, scope, v
 };
 
 const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path, scope, value }: Props) => {
-  const { definitions, onReact, showAdvanced } = useDynamicUiContext();
+  const { definitions, hideCodeEditors, hideReadOnly, onReact, showAdvanced } = useDynamicUiContext();
 
   const resolved = resolveReference(element, definitions);
   if (!resolved) {
@@ -93,7 +93,7 @@ const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path,
   }
 
   const { Visibility: visibility } = resolved;
-  if (!isElementShown(visibility, scope, showAdvanced)) return null;
+  if (!isElementRendered(resolved, scope, { hideCodeEditors, hideReadOnly, showAdvanced })) return null;
 
   const isReadOnly = resolveVisibilityState(visibility, scope) === 'read-only';
   const isLocked = resolved.EnvironmentVariable !== null && !resolved.EnvironmentVariable.AllowOverride;

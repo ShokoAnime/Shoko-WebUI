@@ -1,12 +1,14 @@
 import { createContext, use } from 'react';
 
-import type { UiActionType, UiElementType, UiReactiveEventType } from '@/core/types/api/configuration';
+import type { UiActionType, UiElementType, UiReactiveEventType, UiSourceType } from '@/core/types/api/configuration';
 
 type DynamicUiContextType = {
-  configurationId: string;
+  source: UiSourceType;
   definitions: Record<string, UiElementType>;
   draft: Record<string, unknown>;
   errors: Record<string, string[]>;
+  hideCodeEditors: boolean;
+  hideReadOnly: boolean;
   isModified: boolean;
   pendingAction: string | null;
   showAdvanced: boolean;
@@ -15,15 +17,17 @@ type DynamicUiContextType = {
 };
 
 export const DynamicUiContext = createContext<DynamicUiContextType>({
-  configurationId: '',
   definitions: {},
   draft: {},
   errors: {},
+  hideCodeEditors: false,
+  hideReadOnly: false,
   isModified: false,
   onAction: () => undefined,
   onReact: () => undefined,
   pendingAction: null,
   showAdvanced: false,
+  source: { id: '', kind: 'configuration' },
 });
 
 export const useDynamicUiContext = () => use(DynamicUiContext);

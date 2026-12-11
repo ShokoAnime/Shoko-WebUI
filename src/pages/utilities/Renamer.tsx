@@ -22,7 +22,7 @@ import { chunk, find, isEqual } from 'lodash';
 import { useImmer } from 'use-immer';
 import { useDebounceValue, useToggle } from 'usehooks-ts';
 
-import DynamicForm from '@/components/Dynamic/DynamicForm';
+import DynamicUiForm from '@/components/DynamicUi/DynamicUiForm';
 import Button from '@/components/Input/Button';
 import Checkbox from '@/components/Input/Checkbox';
 import Select from '@/components/Input/Select';
@@ -283,6 +283,7 @@ const Renamer = () => {
 
   const [newConfig, setNewConfig] = useImmer<RelocationConfigurationType>({});
 
+  const [configErrors, setConfigErrors] = useState<Record<string, string[]>>({});
   const [selectedPreset, setSelectedPreset] = useState<RelocationPresetType>();
 
   const renamer = useRelocationProviderQuery(selectedPreset?.ProviderID ?? '', !!selectedPreset).data;
@@ -342,6 +343,7 @@ const Renamer = () => {
   };
 
   const changeSelectedPreset = (presetId: string) => {
+    setConfigErrors({});
     if (presetId === '') {
       setSelectedPreset(undefined);
       return;
@@ -587,11 +589,14 @@ const Renamer = () => {
                     {renamer?.Configuration?.ID && configInitialized && (
                       <>
                         <div className="flex grow overflow-y-auto pr-2">
-                          <DynamicForm
-                            configuration={newConfig}
-                            configurationId={renamer.Configuration.ID}
-                            setConfiguration={setNewConfig}
-                            hideCodeBlocks
+                          <DynamicUiForm
+                            source={{ id: renamer.Configuration.ID, kind: 'configuration' }}
+                            errors={configErrors}
+                            onChange={setNewConfig}
+                            onErrorsChange={setConfigErrors}
+                            savedValue={configQuery.data}
+                            value={newConfig}
+                            hideCodeEditors
                             hideHeader
                           />
                         </div>

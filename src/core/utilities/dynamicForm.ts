@@ -125,6 +125,18 @@ export const mergeValidationErrors = (
 export const isElementShown = (visibility: UiElementVisibilityType, scope: unknown, showAdvanced: boolean) =>
   resolveVisibilityState(visibility, scope) !== 'hidden' && (showAdvanced || !visibility.Advanced);
 
+export type UiViewOptionsType = {
+  showAdvanced: boolean;
+  hideCodeEditors?: boolean;
+  hideReadOnly?: boolean;
+};
+
+/** Whether a resolved element is drawn at all, given its conditions and what the host leaves out. */
+export const isElementRendered = (element: UiElementType, scope: unknown, view: UiViewOptionsType) =>
+  isElementShown(element.Visibility, scope, view.showAdvanced)
+  && !(view.hideReadOnly && resolveVisibilityState(element.Visibility, scope) === 'read-only')
+  && !(view.hideCodeEditors && element.Kind === 'code-editor');
+
 export const hasAdvancedElement = (node: unknown): boolean => {
   if (Array.isArray(node)) return node.some(hasAdvancedElement);
   if (!isPlainObject(node)) return false;
@@ -249,7 +261,7 @@ const isPathShown = (
   definitions: Record<string, UiElementType>,
   path: string,
   draft: unknown,
-  showAdvanced: boolean,
+  view: UiViewOptionsType,
 ) => {
   let element = resolveReference(root, definitions);
   let value = draft;
@@ -258,35 +270,42 @@ const isPathShown = (
   for (const segment of parseServerPath(path)) {
     if (element?.Kind === 'section-container') scope = value;
     element = element && getChildElement(element, segment, definitions);
-    if (!element || !isElementShown(element.Visibility, scope, showAdvanced)) return false;
+    if (!element || !isElementRendered(element, scope, view)) return false;
     value = (value as Record<string, unknown> | undefined)?.[segment];
   }
   return true;
 };
 
-/** Errors no field can show: they name none, or one that is hidden or advanced while those are off. */
+/** Errors no field can show: they name none, or one that is not drawn. */
 export const getFormLevelErrors = (
   errors: Record<string, string[]>,
   root: UiElementType,
   definitions: Record<string, UiElementType>,
   draft: unknown,
-  showAdvanced: boolean,
+  view: UiViewOptionsType,
 ) =>
   Object.fromEntries(
     Object.entries(errors).filter(([path]) => {
       const element = getElementAtPath(root, definitions, path);
       if (!element || element.Kind === 'section-container') return true;
-      return !isPathShown(root, definitions, path, draft, showAdvanced);
+      return !isPathShown(root, definitions, path, draft, view);
     }),
   );
 
 // The server lists a list's choices under the list itself, not under one of its rows.
 export const getOptionsPath = (path: string) => path.replace(/\[\d+\]$/, '');
 
-export const findOptionIndex = (options: UiOptionType[], value: unknown) =>
-  options.findIndex(option => isEqual(option.Value, value) || getOptionText(option.Value) === getOptionText(value));
+export const findOptionIndex = (options: UiOptionType[], value: unknown) => {
+  const text = getOptionText(value);
+  return options.findIndex(option => option.Value === value || getOptionText(option.Value) === text);
+};
 
 export const findOption = (options: UiOptionType[], value: unknown) => options[findOptionIndex(options, value)];
+
+export const getRefusalFieldErrors = (data: unknown) => {
+  const errors = (data as { errors?: unknown } | null | undefined)?.errors;
+  return isPlainObject(errors) ? (errors as Record<string, string[]>) : null;
+};
 
 export const getRefusalMessages = (data: unknown): string[] => {
   if (typeof data === 'string') return data === '' ? [] : [data];
@@ -294,3 +313,60 @@ export const getRefusalMessages = (data: unknown): string[] => {
   if (!isPlainObject(errors)) return [];
   return Object.values(errors!).flatMap(messages => (Array.isArray(messages) ? messages.map(String) : []));
 };
+
+const pluralize = (count: number, singular: string, plural = `${singular}s`) => (count === 1 ? singular : plural);
+
+// The server relays the schema validator's own keywords, so the wording comes from the element's constraints.
+export const describeValidationMessage = (message: string, element: UiElementType | undefined) => {
+  const limits = element as
+    | Partial<Record<'MaxItems' | 'MaxLength' | 'Maximum' | 'MinItems' | 'MinLength' | 'Minimum', number | null>>
+    | undefined;
+  switch (message) {
+    case 'Property Required':
+      return 'This field is required.';
+    case 'String Too Short':
+      return limits?.MinLength
+        ? `Must be at least ${limits.MinLength} ${pluralize(limits.MinLength, 'character')}.`
+        : 'Too short.';
+    case 'String Too Long':
+      return limits?.MaxLength
+        ? `Must be at most ${limits.MaxLength} ${pluralize(limits.MaxLength, 'character')}.`
+        : 'Too long.';
+    case 'Number Too Small':
+      return limits?.Minimum === null || limits?.Minimum === undefined
+        ? 'Too small.'
+        : `Must be at least ${limits.Minimum}.`;
+    case 'Number Too Big':
+      return limits?.Maximum === null || limits?.Maximum === undefined
+        ? 'Too big.'
+        : `Must be at most ${limits.Maximum}.`;
+    case 'Too Few Items':
+      return limits?.MinItems
+        ? `Needs at least ${limits.MinItems} ${pluralize(limits.MinItems, 'entry', 'entries')}.`
+        : 'Needs more entries.';
+    case 'Too Many Items':
+      return limits?.MaxItems
+        ? `Allows at most ${limits.MaxItems} ${pluralize(limits.MaxItems, 'entry', 'entries')}.`
+        : 'Has too many entries.';
+    case 'Array Item Not Unique':
+      return 'Entries must be unique.';
+    case 'Not In Enumeration':
+      return 'Choose one of the listed values.';
+    case 'Pattern Mismatch':
+      return 'Does not match the expected format.';
+    default:
+      return message;
+  }
+};
+
+export const describeValidationErrors = (
+  errors: Record<string, string[]>,
+  root: UiElementType,
+  definitions: Record<string, UiElementType>,
+) =>
+  Object.fromEntries(
+    Object.entries(errors).map(([path, messages]) => {
+      const element = getElementAtPath(root, definitions, path);
+      return [path, messages.map(message => describeValidationMessage(message, element))];
+    }),
+  );
