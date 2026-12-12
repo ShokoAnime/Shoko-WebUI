@@ -61,7 +61,7 @@ const TopNav = () => {
   const { data: versionData } = useVersionQuery();
   const settingsQuery = useSettingsQuery();
   const webuiSettings = settingsQuery.data.WebUI_Settings;
-  const isCompactHeader = webuiSettings.headerStyle === 'compact';
+  const isCompactHeader = webuiSettings.useCompactHeader;
 
   const serverUpdateCheckQuery = useServerUpdateCheckQuery(
     { channel: webuiSettings.serverUpdateChannel, force: false },
