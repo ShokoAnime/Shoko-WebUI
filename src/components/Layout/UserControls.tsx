@@ -5,8 +5,9 @@ import cx from 'classnames';
 
 import Button from '@/components/Input/Button';
 import RestartNotice from '@/components/RestartNotice';
+import Events from '@/core/events';
 import { useCurrentUserQuery } from '@/core/react-query/user/queries';
-import { useSelector } from '@/core/store';
+import { useDispatch, useSelector } from '@/core/store';
 
 const QueueCount = () => {
   const queue = useSelector(state => state.mainpage.queueStatus);
@@ -26,13 +27,13 @@ const QueueCount = () => {
 };
 
 type UserControlsProps = {
-  layoutEditMode: boolean;
-  onLogout: () => void;
   onSettingsClick: () => void;
 };
 
-const UserControls = ({ layoutEditMode, onLogout, onSettingsClick }: UserControlsProps) => {
+const UserControls = ({ onSettingsClick }: UserControlsProps) => {
+  const dispatch = useDispatch();
   const currentUserQuery = useCurrentUserQuery();
+  const layoutEditMode = useSelector(state => state.mainpage.layoutEditMode);
 
   return (
     <div className="flex items-center gap-x-6">
@@ -62,7 +63,7 @@ const UserControls = ({ layoutEditMode, onLogout, onSettingsClick }: UserControl
         />
       </NavLink>
       <Button
-        onClick={onLogout}
+        onClick={() => dispatch({ type: Events.AUTH_LOGOUT })}
         tooltip="Log out"
         tooltipPlace="bottom"
       >

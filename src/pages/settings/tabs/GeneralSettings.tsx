@@ -288,7 +288,7 @@ const GeneralSettings = () => {
           </div>
           <Checkbox
             justify
-            label="Use Compact Header Style"
+            label="Compact Header"
             id="use-compact-header"
             isChecked={WebUI_Settings.useCompactHeader}
             onChange={event => updateSetting('WebUI_Settings', 'useCompactHeader', event.target.checked)}

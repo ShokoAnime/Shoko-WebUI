@@ -38,20 +38,17 @@ import LinkMenuItem from '@/components/Layout/LinkMenuItem';
 import MenuItem from '@/components/Layout/MenuItem';
 import UserControls from '@/components/Layout/UserControls';
 import ShokoIcon from '@/components/ShokoIcon';
-import Events from '@/core/events';
 import { useVersionQuery } from '@/core/react-query/init/queries';
 import { useCheckNetworkConnectivityMutation } from '@/core/react-query/settings/mutations';
 import { useSettingsQuery } from '@/core/react-query/settings/queries';
 import { useServerUpdateCheckQuery, useWebuiUpdateCheckQuery } from '@/core/react-query/webui/queries';
-import { useDispatch, useSelector } from '@/core/store';
+import { useSelector } from '@/core/store';
 import { getUiVersion, isDebug } from '@/core/util';
 import useDocsUrl from '@/hooks/useDocsUrl';
 
 import AniDBBanDetectionItem from './AniDBBanDetectionItem';
 
 const TopNav = () => {
-  const dispatch = useDispatch();
-
   const { pathname } = useLocation();
 
   const networkStatus = useSelector(state => state.mainpage.networkStatus);
@@ -97,10 +94,6 @@ const TopNav = () => {
     if (id !== 'utilities') setShowUtilitiesMenu(false);
   };
 
-  const handleLogout = () => {
-    dispatch({ type: Events.AUTH_LOGOUT });
-  };
-
   return (
     <>
       <div
@@ -115,15 +108,16 @@ const TopNav = () => {
               <ShokoIcon className="size-20" />
               <span className="mt-1 text-2xl font-semibold text-header-text">Shoko</span>
             </Link>
-            <UserControls
-              layoutEditMode={layoutEditMode}
-              onLogout={handleLogout}
-              onSettingsClick={closeModalsAndSubmenus}
-            />
+            <UserControls onSettingsClick={closeModalsAndSubmenus} />
           </div>
         )}
         <div className="bg-topnav-background text-topnav-text">
-          <div className="mx-auto flex w-full max-w-480 items-center justify-between px-6 py-4">
+          <div
+            className={cx(
+              'mx-auto flex w-full max-w-480 justify-between px-6 py-4',
+              isCompactHeader && 'items-center',
+            )}
+          >
             <div className="flex gap-x-6">
               <LinkMenuItem
                 icon={mdiViewDashboardOutline}
@@ -171,7 +165,12 @@ const TopNav = () => {
                 isHighlighted={showActionsModal}
               />
             </div>
-            <div className="flex items-center justify-end gap-6">
+            <div
+              className={cx(
+                'flex justify-end gap-6',
+                isCompactHeader && 'items-center',
+              )}
+            >
               {pathname === '/webui/dashboard' && (
                 <MenuItem
                   id="dashboard-settings"
@@ -183,7 +182,6 @@ const TopNav = () => {
                   }}
                   isHighlighted={layoutEditMode || showDashboardSettingsModal}
                   hideText={isCompactHeader}
-                  tooltip={isCompactHeader ? 'Dashboard Settings' : undefined}
                 />
               )}
               {updateCheckIsFetching && (
@@ -243,13 +241,7 @@ const TopNav = () => {
               <AniDBBanDetectionItem type="HTTP" banStatus={banStatus.http} />
               <AniDBBanDetectionItem type="UDP" banStatus={banStatus.udp} />
               {isCompactHeader
-                ? (
-                  <UserControls
-                    layoutEditMode={layoutEditMode}
-                    onLogout={handleLogout}
-                    onSettingsClick={closeModalsAndSubmenus}
-                  />
-                )
+                ? <UserControls onSettingsClick={closeModalsAndSubmenus} />
                 : (
                   <div className="flex items-center gap-x-5">
                     <ExternalLinkMenuItem url="https://discord.gg/vpeHDsg" icon={siDiscord.path} name="Discord" />
