@@ -1,4 +1,4 @@
-import type { ChangeEvent, ChangeEventHandler, KeyboardEventHandler, ReactNode } from 'react';
+import type { ChangeEvent, ChangeEventHandler, FocusEventHandler, KeyboardEventHandler, ReactNode } from 'react';
 
 import toast from '@/core/toast';
 
@@ -18,6 +18,9 @@ type Props = {
   max?: number;
   // Number inputs are integer-only by default; set this to allow decimal values.
   allowFloat?: boolean;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
+  // Leaves the typed text alone, for callers that apply `min`, `max` and rounding themselves.
+  keepTypedValue?: boolean;
 };
 
 const InputSmall = (props: Props) => {
@@ -28,8 +31,10 @@ const InputSmall = (props: Props) => {
     className,
     disabled,
     id,
+    keepTypedValue,
     max,
     min,
+    onBlur,
     onChange,
     onKeyUp,
     placeholder,
@@ -47,7 +52,7 @@ const InputSmall = (props: Props) => {
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (type !== 'number') {
+    if (type !== 'number' || keepTypedValue) {
       onChange(event);
       return;
     }
@@ -90,6 +95,7 @@ const InputSmall = (props: Props) => {
         placeholder={placeholder ?? ''}
         value={value}
         onChange={handleChange}
+        onBlur={onBlur}
         onKeyUp={onKeyUp}
         autoFocus={autoFocus}
         disabled={disabled}

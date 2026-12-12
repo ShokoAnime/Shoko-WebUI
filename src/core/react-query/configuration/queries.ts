@@ -1,9 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { axios } from '@/core/axios';
 import { resolveSchemaRefs } from '@/core/react-query/configuration/helpers';
 
-import type { FormSchemaType } from '@/core/types/api/configuration';
+import type { FormSchemaType, UiDefinitionDocumentType, UiOptionType } from '@/core/types/api/configuration';
 
 export const useConfigurationSchemaQuery = (id: string) =>
   useQuery<FormSchemaType>({
@@ -17,4 +17,22 @@ export const useConfigurationQuery = (id: string, enabled = true) =>
     queryFn: () => axios.get(`Configuration/${id}`),
     queryKey: ['configuration', id],
     enabled,
+  });
+
+export const useConfigurationUiDefinitionQuery = (id: string, enabled = true) =>
+  useQuery<UiDefinitionDocumentType>({
+    queryFn: () => axios.get(`Configuration/${id}/UiDefinition`),
+    queryKey: ['configuration', id, 'ui-definition'],
+    enabled,
+  });
+
+export const useConfigurationOptionsQuery = (id: string, path: string, draft: unknown, enabled: boolean) =>
+  useQuery<UiOptionType[]>({
+    queryFn: () => axios.post(`Configuration/${id}/Options`, draft, { params: { path } }),
+    queryKey: ['configuration', id, 'options', path, draft],
+    enabled,
+    // Every edit makes a new key holding the whole draft, so unused ones are dropped at once.
+    gcTime: 0,
+    placeholderData: keepPreviousData,
+    retry: false,
   });
