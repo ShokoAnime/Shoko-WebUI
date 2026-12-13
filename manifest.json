@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.9",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.9/Shoko-WebUI-v2.6.2-dev.9.zip",
+      "checksum": "sha256:9c6f217a23405675b626d5eb0a0c156d438abfac03be5f4f364cac67b8ce111f",
+      "commit": "2359638b52b9727f5b661e047d5d87eda698fd0e",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* chore(agents): expand PR review skill with cleanliness checks by @harshithmohan in https://github.com/ShokoAnime/Shoko-WebUI/pull/1549\n* feat(header): add compact header style option by @natyusha in https://github.com/ShokoAnime/Shoko-WebUI/pull/1546\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.8...v2.6.2-dev.9\n"
+    },
+    {
       "version": "2.6.2-dev.8",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.8/Shoko-WebUI-v2.6.2-dev.8.zip",
