@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { mdiArrowVerticalLock, mdiDownload, mdiFilterRemoveOutline, mdiMagnify } from '@mdi/js';
+import { mdiArrowVerticalLock, mdiFilterRemoveOutline, mdiMagnify } from '@mdi/js';
 import cx from 'classnames';
 import { useImmer } from 'use-immer';
 import { useDebounceValue } from 'usehooks-ts';
@@ -12,13 +12,14 @@ import { useLogsDownloadMutation } from '@/core/react-query/logging/mutations';
 import { useLogFilesQuery, useLogsQuery } from '@/core/react-query/logging/queries';
 import toast from '@/core/toast';
 import { formatThousand } from '@/core/util';
+import LogDownloadButton from '@/pages/logs/LogDownloadButton';
 import LogFileSelect from '@/pages/logs/LogFileSelect';
 import LogLegacyFileView from '@/pages/logs/LogLegacyFileView';
 import LogLevelChip from '@/pages/logs/LogLevelChip';
 import LogLiveView from '@/pages/logs/LogLiveView';
 import LogSearchView from '@/pages/logs/LogSearchView';
 
-import type { LogLevelType } from '@/core/react-query/logging/types';
+import type { LogDownloadFormatType, LogLevelType } from '@/core/react-query/logging/types';
 
 // `None` is MEL enum completeness only — the server never emits it, so it's not
 // offered as a filter here.
@@ -64,9 +65,10 @@ const LogsPage = () => {
     setActiveLevels(new Set());
   };
 
-  const handleDownload = () => {
+  const handleDownload = (format?: LogDownloadFormatType) => {
     downloadLogs({
       file: selectedFile,
+      format,
       levels: isLegacyFile ? new Set() : activeLevels,
       search: isLegacyFile ? '' : toServerSearch(debouncedSearch),
     }, {
@@ -121,13 +123,10 @@ const LogsPage = () => {
               onClick={clearFilters}
               tooltip="Clear filters"
             />
-            <IconButton
-              icon={mdiDownload}
-              buttonType="secondary"
-              buttonSize="normal"
-              loading={isDownloading}
-              onClick={handleDownload}
-              tooltip="Download logs"
+            <LogDownloadButton
+              formatDisabled={isLegacyFile}
+              isDownloading={isDownloading}
+              onDownload={handleDownload}
             />
             <IconButton
               icon={mdiArrowVerticalLock}
@@ -149,7 +148,7 @@ const LogsPage = () => {
               setScrollToBottom={setScrollToBottom}
             />
           )}
-          {isLegacyFile && <LogLegacyFileView isDownloading={isDownloading} onDownload={handleDownload} />}
+          {isLegacyFile && <LogLegacyFileView isDownloading={isDownloading} onDownload={() => handleDownload()} />}
           {!isLive && !isLegacyFile && (
             <LogSearchView
               key={selectedFile?.ID ?? 'history'}
