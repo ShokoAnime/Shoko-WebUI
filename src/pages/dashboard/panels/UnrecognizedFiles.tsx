@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { NavLink } from 'react-router';
-import { mdiBeta, mdiChevronRight, mdiCreation, mdiDatabaseSearchOutline } from '@mdi/js';
+import { mdiChevronRight, mdiCreation, mdiDatabaseSearchOutline } from '@mdi/js';
 import Icon from '@mdi/react';
 
 import Button from '@/components/Input/Button';
@@ -52,19 +52,13 @@ const FileItem = ({ file }: { file: FileType }) => {
         />
       </Button>
       <Button
-        tooltip="Link With Providers (beta)"
-        className="relative ml-3"
+        tooltip="Link With Providers"
         onClick={() => navigate('/webui/utilities/link-with-providers', { state: { selectedRows: [file] } })}
       >
         <Icon
           path={mdiCreation}
           className="text-panel-icon-action"
           size={1}
-        />
-        <Icon
-          path={mdiBeta}
-          size={0.5}
-          className="absolute -right-1.5 -bottom-1 stroke-[8px] text-panel-icon-action ease-in-out [paint-order:stroke] group-odd:stroke-panel-background group-even:stroke-panel-background-alt"
         />
       </Button>
       <AVDumpFileIcon truck file={file} />

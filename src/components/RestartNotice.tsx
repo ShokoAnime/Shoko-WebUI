@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { mdiAlertCircleOutline } from '@mdi/js';
+import { mdiAlertCircleOutline, mdiRestartAlert } from '@mdi/js';
 import { Icon } from '@mdi/react';
 import { isAxiosError } from 'axios';
 
@@ -72,10 +72,13 @@ const RestartNotice = () => {
 
   return (
     <>
-      <div className="flex cursor-pointer items-center gap-x-2 font-semibold" onClick={() => setShowModal(true)}>
-        <Icon path={mdiAlertCircleOutline} size={1} className="text-panel-text-danger" />
-        <div>Restart required</div>
-      </div>
+      <Button
+        onClick={() => setShowModal(true)}
+        tooltip="Restart required"
+        tooltipPlace="bottom"
+      >
+        <Icon path={mdiRestartAlert} size={1} className="text-panel-text-danger" />
+      </Button>
       <ModalPanel
         onRequestClose={closeModal}
         show={showModal}

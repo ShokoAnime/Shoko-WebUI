@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { mdiInformationOutline, mdiOpenInNew } from '@mdi/js';
+import { mdiAlertOctagonOutline, mdiOpenInNew } from '@mdi/js';
 import Icon from '@mdi/react';
 
+import Button from '@/components/Input/Button';
 import ModalPanel from '@/components/Panels/ModalPanel';
 import { dayjs } from '@/core/util';
 import useDocsUrl from '@/hooks/useDocsUrl';
@@ -27,12 +28,17 @@ const AniDBBanDetectionItem = ({ banStatus, type }: Props) => {
 
   return (
     <>
-      <div className="flex cursor-pointer items-center gap-x-2.5 font-semibold" onClick={() => setModalOpen(true)}>
-        <Icon path={mdiInformationOutline} size={1} className="text-topnav-icon-warning" />
-        AniDB&nbsp;
-        {type}
-        &nbsp;Ban Detected!
-      </div>
+      <Button
+        className="relative"
+        onClick={() => setModalOpen(true)}
+        tooltip={`AniDB ${type} Ban Detected!`}
+        tooltipPlace="bottom"
+      >
+        <Icon path={mdiAlertOctagonOutline} size={1} className="text-topnav-icon-warning" />
+        <span className="absolute -right-0.5 -bottom-1 bg-topnav-background px-0.5 text-[8px] leading-none font-bold text-topnav-icon-warning">
+          {type}
+        </span>
+      </Button>
       <ModalPanel
         show={showModal}
         onRequestClose={() => setModalOpen(false)}

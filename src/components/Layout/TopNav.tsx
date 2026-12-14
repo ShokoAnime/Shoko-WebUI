@@ -14,13 +14,14 @@ import {
   mdiFormatListBulletedSquare,
   mdiGithub,
   mdiHelpCircleOutline,
-  mdiInformationOutline,
   mdiLayersTripleOutline,
   mdiLoading,
   mdiTextBoxOutline,
   mdiTools,
   mdiViewDashboardEditOutline,
   mdiViewDashboardOutline,
+  mdiWebOff,
+  mdiWebSync,
 } from '@mdi/js';
 import { Icon } from '@mdi/react';
 import cx from 'classnames';
@@ -185,44 +186,53 @@ const TopNav = () => {
                 />
               )}
               {updateCheckIsFetching && (
-                <div className="flex cursor-pointer items-center gap-x-2.5 font-semibold">
+                <div
+                  className="flex items-center"
+                  data-tooltip-id="tooltip"
+                  data-tooltip-content="Checking for updates"
+                  data-tooltip-place="bottom"
+                >
                   <Icon path={mdiLoading} size={1} spin className="text-topnav-text-primary" />
-                  Checking for updates
                 </div>
               )}
               {!updateCheckIsFetching && serverUpdateCheckQuery.isSuccess
                 && semver.gt(serverUpdateCheckQuery.data.Version, versionData?.Server.Version ?? '999.999.999') && (
-                <div
-                  className="flex cursor-pointer items-center gap-x-2 font-semibold"
+                <Button
+                  className="relative"
                   onClick={() => setShowServerUpdateModal(true)}
+                  tooltip="Server Update Available"
+                  tooltipPlace="bottom"
                 >
                   <Icon path={mdiDownloadCircleOutline} size={1} className="text-header-text-important" />
-                  <div>
-                    Server Update Available
-                  </div>
-                </div>
+                  <span className="absolute -right-0.5 -bottom-1 bg-topnav-background px-0.5 text-[8px] leading-none font-bold text-header-text-important">
+                    SRV
+                  </span>
+                </Button>
               )}
               {!updateCheckIsFetching && webuiUpdateCheckQuery.isSuccess
                 && semver.gt(webuiUpdateCheckQuery.data.Version, getUiVersion()) && (
-                <div
-                  className="flex cursor-pointer items-center gap-x-2 font-semibold"
+                <Button
+                  className="relative"
                   onClick={() => setShowWebuiUpdateModal(true)}
+                  tooltip="WebUI Update Available"
+                  tooltipPlace="bottom"
                 >
                   <Icon path={mdiDownloadCircleOutline} size={1} className="text-header-text-important" />
-                  <div>
-                    WebUI Update Available
-                  </div>
-                </div>
+                  <span className="absolute -right-0.5 -bottom-1 bg-topnav-background px-0.5 text-[8px] leading-none font-bold text-header-text-important">
+                    WEB
+                  </span>
+                </Button>
               )}
               {isOffline && (
                 <Button
-                  className="flex items-center gap-x-2 font-semibold"
                   onClick={() => checkNetworkConnectivity()}
+                  tooltip={isNetworkCheckPending ? 'Checking internet connection' : 'No Internet Connection'}
+                  tooltipPlace="bottom"
                 >
                   {isNetworkCheckPending
                     ? (
                       <Icon
-                        path={mdiLoading}
+                        path={mdiWebSync}
                         size={1}
                         className="text-panel-text-primary"
                         spin
@@ -230,12 +240,11 @@ const TopNav = () => {
                     )
                     : (
                       <Icon
-                        path={mdiInformationOutline}
+                        path={mdiWebOff}
                         size={1}
                         className="text-topnav-icon-warning"
                       />
                     )}
-                  No Internet Connection
                 </Button>
               )}
               <AniDBBanDetectionItem type="HTTP" banStatus={banStatus.http} />
