@@ -311,11 +311,13 @@ const StatusPage = () => {
             {variant === 'failed'
               ? (
                 <div className="flex flex-col gap-y-4">
-                  <div className="text-lg">
-                    {canRestart
-                      ? detail.body
-                      : 'This server cannot restart itself. Restart Shoko Server by hand once the problem is fixed.'}
-                  </div>
+                  {!requiresSetupToken && (
+                    <div className="text-lg">
+                      {canRestart
+                        ? detail.body
+                        : 'This server cannot restart itself. Restart Shoko Server by hand once the problem is fixed.'}
+                    </div>
+                  )}
                   {canManagePlugins && (
                     <div>
                       If a plugin is the cause, you can disable, update or uninstall it under Manage Plugins.
