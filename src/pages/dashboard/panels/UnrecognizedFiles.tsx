@@ -52,6 +52,7 @@ const FileItem = ({ file }: { file: FileType }) => {
         />
       </Button>
       <Button
+        className="relative ml-3"
         tooltip="Link With Providers"
         onClick={() => navigate('/webui/utilities/link-with-providers', { state: { selectedRows: [file] } })}
       >
