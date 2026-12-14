@@ -276,6 +276,7 @@ const StatusPage = () => {
   };
 
   const showButton = !!detail.button && (variant !== 'failed' || canRestart);
+  const canManagePlugins = variant === 'failed' && !requiresSetupToken;
   const buttonPending = variant === 'failed' ? isRestartPending : isManualRetryPending;
 
   const handleButtonClick = () => {
@@ -360,9 +361,9 @@ const StatusPage = () => {
               </div>
             )}
 
-            {(showButton || variant === 'failed') && (
+            {(showButton || canManagePlugins) && (
               <div className="flex gap-x-3">
-                {variant === 'failed' && (
+                {canManagePlugins && (
                   <Button
                     buttonType="secondary"
                     buttonSize="normal"
