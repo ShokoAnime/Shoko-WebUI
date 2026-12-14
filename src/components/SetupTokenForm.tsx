@@ -42,7 +42,9 @@ const SetupTokenForm = () => {
         <div>
           Enter the setup token set on the server (
           <span className="font-semibold text-panel-text-important">SHOKO_SETUP_TOKEN</span>
-          ).
+          &nbsp;or&nbsp;
+          <span className="font-semibold text-panel-text-important">Web.SetupToken</span>
+          &nbsp;in the server settings).
         </div>
       </div>
       <div className="flex flex-col gap-y-2">
