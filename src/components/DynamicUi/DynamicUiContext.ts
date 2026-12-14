@@ -7,6 +7,7 @@ type DynamicUiContextType = {
   definitions: Record<string, UiElementType>;
   draft: Record<string, unknown>;
   errors: Record<string, string[]>;
+  hiddenMembers?: string[];
   hideCodeEditors: boolean;
   hideReadOnly: boolean;
   isModified: boolean;

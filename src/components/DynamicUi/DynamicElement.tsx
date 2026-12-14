@@ -85,7 +85,7 @@ const renderElement = ({ disabled, element, hideHeader, onChange, path, scope, v
 };
 
 const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path, scope, value }: Props) => {
-  const { definitions, hideCodeEditors, hideReadOnly, onReact, showAdvanced } = useDynamicUiContext();
+  const { definitions, hiddenMembers, hideCodeEditors, hideReadOnly, onReact, showAdvanced } = useDynamicUiContext();
 
   const resolved = resolveReference(element, definitions);
   if (!resolved) {
@@ -93,6 +93,7 @@ const DynamicElement = ({ disabled = false, element, hideHeader, onChange, path,
   }
 
   const { Visibility: visibility } = resolved;
+  if (hiddenMembers?.includes(path)) return null;
   if (!isElementRendered(resolved, scope, { hideCodeEditors, hideReadOnly, showAdvanced })) return null;
 
   const isReadOnly = resolveVisibilityState(visibility, scope) === 'read-only';

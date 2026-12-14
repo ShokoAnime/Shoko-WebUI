@@ -19,6 +19,8 @@ const loadError = <div className="m-auto font-semibold text-panel-text-danger">F
 
 const loading = <PaneSpinner />;
 
+const hiddenOptions = ['PreferredChannels', 'PreferredTracks'];
+
 const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: string }) => {
   const { airingScheduleDraft: draft, setAiringScheduleDraft: setDraft } = useSettingsContext();
   const providersQuery = useAiringProvidersQuery();
@@ -68,6 +70,7 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
           onErrorsChange={setErrors}
           savedValue={serverOptions}
           value={options}
+          hiddenMembers={hiddenOptions}
           hideHeader
           hideReadOnly
         />

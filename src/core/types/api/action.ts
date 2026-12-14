@@ -1,4 +1,4 @@
-export type ActionScopeType = 'Global' | 'Series' | 'Episode' | 'File' | 'Group';
+export type ActionScopeType = 'Global' | 'Series' | 'Episode' | 'Video' | 'Group';
 
 export type ActionInfoType = {
   ID: string;

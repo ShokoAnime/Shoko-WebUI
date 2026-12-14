@@ -127,6 +127,8 @@ export const isElementShown = (visibility: UiElementVisibilityType, scope: unkno
 
 export type UiViewOptionsType = {
   showAdvanced: boolean;
+  /** Members of the root that the host leaves out. */
+  hiddenMembers?: string[];
   hideCodeEditors?: boolean;
   hideReadOnly?: boolean;
 };
@@ -267,7 +269,9 @@ const isPathShown = (
   let value = draft;
   // List rows and record entries read their conditions from the object that holds the list or record.
   let scope = draft;
-  for (const segment of parseServerPath(path)) {
+  const segments = parseServerPath(path);
+  if (view.hiddenMembers?.includes(String(segments[0]))) return false;
+  for (const segment of segments) {
     if (element?.Kind === 'section-container') scope = value;
     element = element && getChildElement(element, segment, definitions);
     if (!element || !isElementRendered(element, scope, view)) return false;
@@ -297,7 +301,7 @@ export const getOptionsPath = (path: string) => path.replace(/\[\d+\]$/, '');
 
 export const findOptionIndex = (options: UiOptionType[], value: unknown) => {
   const text = getOptionText(value);
-  return options.findIndex(option => option.Value === value || getOptionText(option.Value) === text);
+  return options.findIndex(option => isEqual(option.Value, value) || getOptionText(option.Value) === text);
 };
 
 export const findOption = (options: UiOptionType[], value: unknown) => options[findOptionIndex(options, value)];
@@ -325,11 +329,11 @@ export const describeValidationMessage = (message: string, element: UiElementTyp
     case 'Property Required':
       return 'This field is required.';
     case 'String Too Short':
-      return limits?.MinLength
+      return typeof limits?.MinLength === 'number'
         ? `Must be at least ${limits.MinLength} ${pluralize(limits.MinLength, 'character')}.`
         : 'Too short.';
     case 'String Too Long':
-      return limits?.MaxLength
+      return typeof limits?.MaxLength === 'number'
         ? `Must be at most ${limits.MaxLength} ${pluralize(limits.MaxLength, 'character')}.`
         : 'Too long.';
     case 'Number Too Small':
@@ -341,11 +345,11 @@ export const describeValidationMessage = (message: string, element: UiElementTyp
         ? 'Too big.'
         : `Must be at most ${limits.Maximum}.`;
     case 'Too Few Items':
-      return limits?.MinItems
+      return typeof limits?.MinItems === 'number'
         ? `Needs at least ${limits.MinItems} ${pluralize(limits.MinItems, 'entry', 'entries')}.`
         : 'Needs more entries.';
     case 'Too Many Items':
-      return limits?.MaxItems
+      return typeof limits?.MaxItems === 'number'
         ? `Allows at most ${limits.MaxItems} ${pluralize(limits.MaxItems, 'entry', 'entries')}.`
         : 'Has too many entries.';
     case 'Array Item Not Unique':

@@ -9,7 +9,7 @@ import ModalPanel from '@/components/Panels/ModalPanel';
 import { useInvokeActionMutation } from '@/core/react-query/action/mutations';
 import { useUiDefinitionQuery } from '@/core/react-query/configuration/queries';
 import toast from '@/core/toast';
-import { describeValidationErrors, getRefusalFieldErrors, getRefusalMessages } from '@/core/utilities/dynamicForm';
+import { getRefusalFieldErrors, getRefusalMessages } from '@/core/utilities/dynamicForm';
 import { createDefaultValue } from '@/core/utilities/dynamicValues';
 import useSyncedState from '@/hooks/useSyncedState';
 import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
@@ -25,7 +25,7 @@ type Props = {
 
 const noErrors = () => ({}) as Record<string, string[]>;
 
-const ActionParametersModal = ({ action, invokeUrl, onClose, show }: Props) => {
+const ParametersForm = ({ action, invokeUrl, onClose, show }: Props) => {
   const source = { id: action.ID, invokeUrl, kind: 'action' } as const;
   const definitionQuery = useUiDefinitionQuery(source, show);
   const [parameters, setParameters] = useSyncedState(definitionQuery.data, (document) => {
@@ -50,9 +50,8 @@ const ActionParametersModal = ({ action, invokeUrl, onClose, show }: Props) => {
         scrollRef.current?.scrollTo({ top: 0 });
         const data = isAxiosError(error) ? (error.response?.data as unknown) : undefined;
         const fieldErrors = getRefusalFieldErrors(data);
-        if (fieldErrors && definitionQuery.data) {
-          const { Definitions: definitions, Root: root } = definitionQuery.data;
-          setErrors(describeValidationErrors(fieldErrors, root, definitions));
+        if (fieldErrors) {
+          setErrors(fieldErrors);
           return;
         }
         const [reason] = getRefusalMessages(data);
@@ -82,7 +81,7 @@ const ActionParametersModal = ({ action, invokeUrl, onClose, show }: Props) => {
               hideHeader
             />
           )
-          : <FormStatus isError={definitionQuery.isError} />}
+          : <FormStatus errorText="Failed to load the action parameters." isError={definitionQuery.isError} />}
       </div>
       <div className="flex justify-end gap-x-3 font-semibold">
         <Button onClick={onClose} buttonType="secondary" className="px-5 py-2" disabled={isPending}>
@@ -95,11 +94,16 @@ const ActionParametersModal = ({ action, invokeUrl, onClose, show }: Props) => {
           disabled={!definitionQuery.isSuccess}
           loading={isPending}
         >
-          Run
+          {action.RequiresConfirmation ? 'Confirm & Run' : 'Run'}
         </Button>
       </div>
     </ModalPanel>
   );
 };
+
+// Keyed so that one target's parameters never carry over to another.
+const ActionParametersModal = ({ invokeUrl, ...rest }: Props) => (
+  <ParametersForm key={invokeUrl} invokeUrl={invokeUrl} {...rest} />
+);
 
 export default ActionParametersModal;

@@ -8,7 +8,7 @@ import FormStatus from '@/components/DynamicUi/FormStatus';
 import useFormInteractions from '@/components/DynamicUi/useFormInteractions';
 import Checkbox from '@/components/Input/Checkbox';
 import { useUiDefinitionQuery } from '@/core/react-query/configuration/queries';
-import { getFormLevelErrors, hasAdvancedElement } from '@/core/utilities/dynamicForm';
+import { describeValidationErrors, getFormLevelErrors, hasAdvancedElement } from '@/core/utilities/dynamicForm';
 
 import type { UiSourceType } from '@/core/types/api/configuration';
 
@@ -19,6 +19,7 @@ type Props = {
   onErrorsChange: (errors: Record<string, string[]>) => void;
   value: Record<string, unknown>;
   hideCodeEditors?: boolean;
+  hiddenMembers?: string[];
   hideHeader?: boolean;
   hideReadOnly?: boolean;
   savedValue?: Record<string, unknown>;
@@ -26,6 +27,7 @@ type Props = {
 
 const ConfigurationForm = ({
   errors,
+  hiddenMembers,
   hideCodeEditors = false,
   hideHeader = false,
   hideReadOnly = false,
@@ -49,12 +51,15 @@ const ConfigurationForm = ({
 
   const { Definitions: definitions, Root: root } = definitionQuery.data;
 
+  const shownErrors = describeValidationErrors(errors, root, definitions);
+
   return (
     <DynamicUiContext
       value={{
         definitions,
         draft: value,
-        errors,
+        errors: shownErrors,
+        hiddenMembers,
         hideCodeEditors,
         hideReadOnly,
         isModified: savedValue === undefined || !isEqual(savedValue, value),
@@ -67,7 +72,8 @@ const ConfigurationForm = ({
     >
       <div className="flex flex-col gap-y-6">
         <FormErrors
-          errors={getFormLevelErrors(errors, root, definitions, value, {
+          errors={getFormLevelErrors(shownErrors, root, definitions, value, {
+            hiddenMembers,
             hideCodeEditors,
             hideReadOnly,
             showAdvanced,

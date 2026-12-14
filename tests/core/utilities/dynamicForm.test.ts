@@ -14,6 +14,7 @@ import {
   getEnumChoices,
   getFormLevelErrors,
   getOptionsPath,
+  getRefusalFieldErrors,
   getRefusalMessages,
   getRelativeValue,
   getRowText,
@@ -376,6 +377,12 @@ describe('getElementAtPath and getFormLevelErrors', () => {
     expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: true })).toEqual({ Secret: ['a'] });
   });
 
+  it('keeps the errors of members the host names, and of what is inside them', () => {
+    const errors = { Name: ['a'], 'Rows[0].Title': ['b'] };
+    const view = { hiddenMembers: ['Rows'], showAdvanced: false };
+    expect(getFormLevelErrors(errors, root, {}, {}, view)).toEqual({ 'Rows[0].Title': ['b'] });
+  });
+
   it('keeps the errors of fields the host leaves out', () => {
     const errors = { Locked: ['a'], Script: ['b'] };
     expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: false })).toEqual({});
@@ -398,6 +405,17 @@ describe('server-listed options', () => {
     expect(findOption(options, '8000')?.Label).toBe('Web');
     expect(findOption(options, 'Shoko.Server')?.Label).toBe('Shoko Core');
     expect(findOption(options, 'Uninstalled.Plugin')).toBeUndefined();
+  });
+
+  it('matches a structured value whatever the order of its keys', () => {
+    const options = [{ Label: 'Pair', Value: { Left: 1, Right: 2 } }];
+    expect(findOption(options, { Right: 2, Left: 1 })?.Label).toBe('Pair');
+  });
+
+  it('reads the field errors out of a validation problem only', () => {
+    expect(getRefusalFieldErrors({ errors: { Name: ['Too short.'] } })).toEqual({ Name: ['Too short.'] });
+    expect(getRefusalFieldErrors('Nope')).toBeNull();
+    expect(getRefusalFieldErrors({ errors: 'Nope' })).toBeNull();
   });
 
   it('reads the reason out of a refused request', () => {

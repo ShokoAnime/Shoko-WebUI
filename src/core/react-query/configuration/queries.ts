@@ -42,6 +42,6 @@ export const useUiOptionsQuery = (source: UiSourceType, path: string, draft: unk
 // Every configuration reported `IsHidden` on a real server, so without `hidden` the list comes back empty.
 export const useConfigurationListQuery = () =>
   useQuery<ConfigurationInfoType[]>({
-    queryFn: () => axios.get('Configuration', { params: { hidden: true } }),
+    queryFn: () => axios.get('Configuration', { params: { hidden: 'true' } }),
     queryKey: ['configuration', 'list'],
   });

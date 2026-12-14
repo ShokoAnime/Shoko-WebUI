@@ -14,7 +14,7 @@ const PluginConfigurationSettings = () => {
 
   const configurations = useConfigurationListQuery().data;
   const configuration = configurations?.find(item => item.ID === configurationId);
-  const siblings = configurations?.filter(item => item.Plugin.ID === configuration?.Plugin.ID && !item.IsBase) ?? [];
+  const siblings = configurations?.filter(item => item.Plugin.ID === configuration?.Plugin.ID) ?? [];
   const title = configuration
     ? `${siblings.length > 1 ? configuration.Name : configuration.Plugin.Name} Settings`
     : 'Plugin Settings';

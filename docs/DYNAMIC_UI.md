@@ -142,22 +142,25 @@ and never parses or displays the placeholder. Do not add parsing for it.
 
 | Consumer | Files | Notes |
 |---|---|---|
-| Plugin settings page | `pages/settings/tabs/PluginConfigurationSettings.tsx` | Lists the plugin's configurations (`GET Configuration?hidden=True`, because every configuration reports `IsHidden`) as tabs; uses `ConfigurationEditor`. |
+| Plugin settings page | `pages/settings/tabs/PluginConfigurationSettings.tsx` | Lists the plugin's configurations (`GET Configuration?hidden=true`, because every configuration reports `IsHidden`) as tabs; uses `ConfigurationEditor`. |
 | Metadata provider settings | `components/Settings/MetadataSitesSettings/MetadataProviderConfiguration.tsx` | Lazy: the editor is enabled when the section opens. |
 | Renamer | `pages/utilities/Renamer.tsx`, `Utilities/Renamer/RenamerScript.tsx` | `hideCodeEditors`; the script is edited in its own panel, found as the first `code-editor` member of the definition. |
-| Airing schedule options | `pages/settings/tabs/AiringScheduleSettings.tsx` | `hideReadOnly`; changes go into the page's draft per changed key. |
+| Airing schedule options | `pages/settings/tabs/AiringScheduleSettings.tsx` | `hideReadOnly`, and `hiddenMembers` for the preferred channels and tracks; changes go into the page's draft per changed key. |
 | Action parameters | `components/Dialogs/ActionParametersModal.tsx`, `ServerActionList.tsx` | See below. |
 
 `ConfigurationEditor` is the shared "load, edit, Discard/Save" host: it owns the draft and the
 errors (both reset when the saved configuration changes) and shows save errors inline.
+
+The server sends terse validation keywords such as `Property Required`, for saves as well as
+actions. `DynamicUiForm` words them with `describeValidationErrors`, so hosts pass errors on as
+they came.
 
 ### Action parameters
 
 The Actions modal has a Server tab listing the global actions from `GET Action`. An action
 with `HasParameters` opens `ActionParametersModal`, otherwise a confirmation (when
 `RequiresConfirmation`) or an immediate run. The modal starts from `createDefaultValue` and
-posts the parameters to `invokeUrl`. A `400` validation problem is worded by
-`describeValidationErrors` (the server sends terse keywords such as `Property Required`); a
+posts the parameters to `invokeUrl`. A `400` validation problem is shown on the fields; a
 plain-text `400`/`404` becomes a form-level message. A valid call answers `200` with no body.
 
 ## 9. Known limits
@@ -165,7 +168,7 @@ plain-text `400`/`404` becomes a form-level message. A valid call answers `200` 
 - No AND/OR across conditions.
 - `view-changed` and `new-value` live-edit events are not sent; action `Icon` is ignored.
 - No tag-style control for `select`; no bulk invocation of actions.
-- Actions of series, episode, file or group scope have no entry point in the WebUI yet
+- Actions of series, episode, video or group scope have no entry point in the WebUI yet
   (`ActionParametersModal` already accepts a scoped `invokeUrl`).
 - The Server tab cannot tell plugin actions from built-in ones, so built-ins that overlap the
   quick actions also appear.
