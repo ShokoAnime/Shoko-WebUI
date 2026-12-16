@@ -36,7 +36,7 @@ const ListField = ({ disabled, element, onChange, path, scope, value }: Props) =
   const items = Array.isArray(value) ? (value as unknown[]) : [];
 
   const layout: ListLayoutProps = {
-    canAdd: !disabled && !element.HideAddAction && (element.MaxItems === null || items.length < element.MaxItems),
+    canAdd: !disabled && (element.MaxItems === null || items.length < element.MaxItems),
     canRemove: !disabled && !element.HideRemoveAction && (element.MinItems === null || items.length > element.MinItems),
     disabled,
     element,

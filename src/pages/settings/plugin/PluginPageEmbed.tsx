@@ -4,6 +4,7 @@ import { Icon } from '@mdi/react';
 
 import { usePluginPagesForPluginQuery } from '@/core/react-query/plugin/queries';
 
+// Legacy: a plugin describes its settings with a UiDefinition now. Kept for plugins that still ship an iframe page.
 const PluginPageEmbed = () => {
   const { pageId = '', pluginId = '' } = useParams();
 

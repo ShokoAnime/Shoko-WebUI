@@ -1,6 +1,5 @@
 import type { PluginInfoType } from '@/core/types/api/plugin';
 import type { Operation } from 'fast-json-patch';
-import type { JSONSchema4 } from 'json-schema';
 
 export type ConfigurationInfoType = {
   ID: string;
@@ -19,86 +18,6 @@ export type ConfigurationInfoType = {
   Plugin: PluginInfoType;
 };
 
-// ---- Dynamic UI schema types (JSON Schema + x-uiDefinition) ----
-
-export type UiVisibilityType = {
-  default: 'hidden' | 'read-only' | 'visible';
-  advanced: boolean;
-  disableToggle?: { inverseCondition: boolean, path: string, value: unknown };
-  toggle?: {
-    path: string;
-    value: unknown;
-    visibility: 'hidden' | 'read-only' | 'visible';
-  };
-};
-
-export type UiDefinitionType = {
-  badge?: { name: string, theme: string };
-  codeAutoFormatOnLoad?: boolean;
-  codeLanguage?:
-    | 'CSharp'
-    | 'Ini'
-    | 'Java'
-    | 'JavaScript'
-    | 'Json'
-    | 'Lua'
-    | 'PlainText'
-    | 'Python'
-    | 'TypeScript'
-    | 'Xml'
-    | 'Yaml';
-  deniedValues?: unknown[];
-  elementSize: 'full' | 'large' | 'normal' | 'small';
-  elementType:
-    | 'auto'
-    | 'code-block'
-    | 'enum'
-    | 'list'
-    | 'password'
-    | 'record'
-    | 'section-container'
-    | 'select'
-    | 'text-area';
-  enumDefinitions?: { alias: string, aliasValues: string, description: string, title: string, value: string }[];
-  enumIsFlag?: boolean;
-  envVar?: string;
-  envVarOverridable?: boolean;
-  group?: string;
-  listElementType?: string;
-  listHideAddAction?: boolean;
-  listHideRemoveAction?: boolean;
-  listSortable?: boolean;
-  listType?: string;
-  listUniqueItems?: boolean;
-  primaryKey?: boolean;
-  recordElementType?: string;
-  recordHideAddAction?: boolean;
-  recordHideRemoveAction?: boolean;
-  recordSortable?: boolean;
-  recordType?: string;
-  requiresRestart: boolean;
-  sectionAppendFloatingAtEnd?: boolean;
-  sectionName?: string;
-  sectionType?: 'checkbox' | 'field-set' | 'minimal' | 'tab';
-  selectElementType?: string;
-  selectMultipleItems?: boolean;
-  selectType?: string;
-  showSaveAction?: boolean;
-  structure?: Record<string, string>;
-  visibility?: UiVisibilityType;
-};
-
-export type PropertySchemaType = JSONSchema4 & {
-  'x-uiDefinition'?: UiDefinitionType;
-};
-
-export type FormSchemaType = JSONSchema4 & {
-  'x-uiDefinition': UiDefinitionType;
-  definitions?: Record<string, PropertySchemaType>;
-  properties: Record<string, PropertySchemaType>;
-  type: 'object';
-};
-
 /** What a save, a live edit or an action on a configuration did. Every field is always present. */
 export type ConfigurationActionResultType = {
   ShowSaveMessage: boolean;
@@ -115,7 +34,7 @@ export type ConfigurationActionResultType = {
 // ---- UiDefinition document (`GET Configuration/{id}/UiDefinition`) ----
 
 export type UiThemeType = 'danger' | 'default' | 'important' | 'primary' | 'secondary' | 'warning';
-export type UiSizeType = 'full' | 'large' | 'normal' | 'small';
+type UiSizeType = 'full' | 'large' | 'normal' | 'small';
 export type UiVisibilityStateType = 'hidden' | 'read-only' | 'visible';
 export type UiReactiveEventType = 'all' | 'clicked' | 'edited' | 'focused' | 'new-value' | 'unfocused' | 'view-changed';
 
@@ -138,7 +57,7 @@ export type UiConditionType = {
   Values: unknown[] | null;
 };
 
-export type UiVisibilityConditionType = UiConditionType & { Visibility: UiVisibilityStateType };
+type UiVisibilityConditionType = UiConditionType & { Visibility: UiVisibilityStateType };
 
 export type UiElementVisibilityType = {
   Default: UiVisibilityStateType;
@@ -147,7 +66,7 @@ export type UiElementVisibilityType = {
   Disable: UiConditionType | null;
 };
 
-export type UiCodeLanguageType =
+type UiCodeLanguageType =
   | 'csharp'
   | 'ini'
   | 'java'
@@ -177,7 +96,7 @@ export type UiBaseElementType = {
   DeniedValues: unknown[] | null;
 };
 
-export type UiTextFieldsType = {
+type UiTextFieldsType = {
   MinLength: number | null;
   MaxLength: number | null;
   Pattern: string | null;
@@ -234,7 +153,7 @@ export type UiSectionContainerElementType = UiBaseElementType & {
   Structure: UiStructureEntryType[];
 };
 
-export type UiListElementType = UiBaseElementType & {
+type UiListElementType = UiBaseElementType & {
   Kind: 'list';
   ListType: 'complex-dropdown' | 'complex-inline' | 'complex-tab' | 'enum-checkbox' | 'flat';
   Item: UiElementType;
@@ -248,7 +167,7 @@ export type UiListElementType = UiBaseElementType & {
   ItemCategoryPath: string | null;
 };
 
-export type UiRecordElementType = UiBaseElementType & {
+type UiRecordElementType = UiBaseElementType & {
   Kind: 'record';
   RecordType: 'complex-dropdown' | 'complex-tab' | 'flat';
   KeyItem: UiElementType;
@@ -292,6 +211,11 @@ export type UiDefinitionDocumentType = {
   /** Hoisted elements, only to break reference cycles. */
   Definitions: Record<string, UiElementType>;
 };
+
+// An action's parameters are described and answered at the route the action is invoked on.
+export type UiSourceType =
+  | { kind: 'configuration', id: string }
+  | { kind: 'action', id: string, invokeUrl: string };
 
 export type UiOptionType = {
   Value: unknown;

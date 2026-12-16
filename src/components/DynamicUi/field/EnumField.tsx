@@ -1,7 +1,7 @@
-import { useDynamicUiContext } from '@/components/DynamicUi/DynamicUiContext';
 import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
 import OptionsField from '@/components/DynamicUi/field/OptionsField';
 import useElementOptions from '@/components/DynamicUi/useElementOptions';
+import useFieldId from '@/components/DynamicUi/useFieldId';
 import Select from '@/components/Input/Select';
 import { findEnumMember, getEnumChoices } from '@/core/utilities/dynamicForm';
 
@@ -16,8 +16,7 @@ type Props = {
 };
 
 const EnumField = ({ disabled, element, onChange, path, value }: Props) => {
-  const { configurationId } = useDynamicUiContext();
-  const id = `dynamic-ui-${configurationId}-${path}`;
+  const id = useFieldId(path);
 
   const { error, options } = useElementOptions(path, element.HasOptions);
   const current = findEnumMember(element.Values, value);

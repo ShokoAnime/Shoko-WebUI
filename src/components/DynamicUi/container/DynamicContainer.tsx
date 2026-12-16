@@ -29,7 +29,7 @@ type LayoutProps = {
 };
 
 const ContainerLayout = ({ hideHeader, scope }: LayoutProps) => {
-  const { configurationId } = useDynamicUiContext();
+  const { source } = useDynamicUiContext();
   const { container: element, disabled, draft, path, setMember } = scope;
 
   const showHeader = !hideHeader && element.Label !== '';
@@ -52,7 +52,7 @@ const ContainerLayout = ({ hideHeader, scope }: LayoutProps) => {
           {toggleMember && toggle && (
             <Checkbox
               disabled={disabled}
-              id={`dynamic-ui-${configurationId}-${path}-${toggleMember}`}
+              id={`dynamic-ui-${source.id}-${path}-${toggleMember}`}
               isChecked={isOn}
               label={element.Label === '' ? <FieldLabel element={toggle} /> : element.Label}
               onChange={event => setMember(toggleMember, event.target.checked)}

@@ -16,7 +16,7 @@ type Props = ListLayoutProps & {
 
 const PickedList = ({ picker, ...props }: Props) => {
   const { canAdd, canRemove, disabled, element, items, onAdd, onMove, onRemove, onSetItem, path, scope } = props;
-  const { configurationId } = useDynamicUiContext();
+  const { source } = useDynamicUiContext();
   const [selected, setSelected] = useState(0);
   const active = Math.min(selected, items.length - 1);
 
@@ -28,7 +28,7 @@ const PickedList = ({ picker, ...props }: Props) => {
       <EntryPicker
         activeId={String(active)}
         entries={labels.map((label, index) => ({ id: String(index), label }))}
-        id={`dynamic-ui-${configurationId}-${path}-picker`}
+        id={`dynamic-ui-${source.id}-${path}-picker`}
         onSelect={id => setSelected(Number(id))}
         picker={picker}
       />
