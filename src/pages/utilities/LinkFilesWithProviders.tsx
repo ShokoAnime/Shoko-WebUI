@@ -4,7 +4,6 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import { useLocation } from 'react-router';
 import { mdiLoading } from '@mdi/js';
 import { Icon } from '@mdi/react';
-import { useVirtualizer } from '@tanstack/react-virtual';
 import { filter, find, findIndex, forEach } from 'lodash';
 import { useImmer } from 'use-immer';
 import { useToggle } from 'usehooks-ts';
@@ -15,8 +14,10 @@ import ShokoPanel from '@/components/Panels/ShokoPanel';
 import TransitionDiv from '@/components/TransitionDiv';
 import AutoSearchReleaseModal from '@/components/Utilities/LinkFilesWithProvider/AutoSearchReleaseModal';
 import EditReleaseInfoModal from '@/components/Utilities/LinkFilesWithProvider/EditReleaseInfoModal';
-import LinkCard from '@/components/Utilities/LinkFilesWithProvider/LinkCard';
+import LinkList from '@/components/Utilities/LinkFilesWithProvider/LinkList';
 import Menu from '@/components/Utilities/LinkFilesWithProvider/Menu';
+import TextToggle from '@/components/Utilities/LinkFilesWithProvider/TextToggle';
+import Title from '@/components/Utilities/LinkFilesWithProvider/Title';
 import TitleOptions from '@/components/Utilities/LinkFilesWithProvider/TitleOptions';
 import { useSettingsQuery } from '@/core/react-query/settings/queries';
 import toast from '@/core/toast';
@@ -31,6 +32,8 @@ import createLinksFromFiles, {
 import useNavigateVoid from '@/hooks/useNavigateVoid';
 import useRowSelection from '@/hooks/useRowSelection';
 import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
+import useLinkRows from '@/hooks/utilities/useLinkRows';
+import useLinkViewSettings from '@/hooks/utilities/useLinkViewSettings';
 import useLinkWorkflow from '@/hooks/utilities/useLinkWorkflow';
 
 import type { FileType, ReleaseInfoType } from '@/core/types/api/file';
@@ -39,6 +42,8 @@ import type {
   ManualLinkProviderType,
   ManualLinkType,
 } from '@/core/types/utilities/link-files-with-providers';
+
+const orders = [{ label: 'By Series', value: 'series' }, { label: 'By Filename', value: 'filename' }] as const;
 
 const BUSY_STATES = new Set(['searching', 'submitting', 'fetching']);
 
@@ -72,27 +77,32 @@ const LinkFilesWithProviders = () => {
     initializeLinks();
   }, [isSettingsLoaded]);
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-  // oxlint-disable-next-line react/incompatible-library -- @tanstack/react-virtual attaches refs during render, which is incompatible with the React Compiler
-  const virtualizer = useVirtualizer({
-    count: links.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => 209,
-    overscan: 5,
-    gap: 16,
-  });
-  const virtualItems = virtualizer.getVirtualItems();
+  const { order, updateViewSettings, view } = useLinkViewSettings();
+  const { episodes, isLoading, items: rows, orderedLinks, series } = useLinkRows(linksDict, { order, view });
 
   const {
     handleRowSelect,
     rowSelection,
-    selectedRows,
     setRowSelection,
   } = useRowSelection(links);
+  // In on-screen order, which range fill and auto-match follow
+  const selectedRows = orderedLinks.filter(link => rowSelection[link.id]);
 
-  const lastRowIndex = useRef<number>(undefined);
+  // The anchor of a shift-selection is a link, not a position, as rows can be reordered
+  const lastSelectedId = useRef<number>(undefined);
   const handleSelect = (event: KeyboardEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>, index: number) => {
-    handleShiftSelect({ event, handleRowSelect, index, lastRowIndex, rowSelection, rows: links, setRowSelection });
+    const anchor = orderedLinks.findIndex(link => link.id === lastSelectedId.current);
+    const lastRowIndex = { current: anchor === -1 ? undefined : anchor };
+    handleShiftSelect({
+      event,
+      handleRowSelect,
+      index,
+      lastRowIndex,
+      rowSelection,
+      rows: orderedLinks,
+      setRowSelection,
+    });
+    if (lastRowIndex.current !== undefined) lastSelectedId.current = orderedLinks[lastRowIndex.current]?.id;
   };
 
   const canSubmit = initialized
@@ -308,8 +318,19 @@ const LinkFilesWithProviders = () => {
     <>
       <TransitionDiv className="flex size-full grow flex-col">
         <ShokoPanel
-          title="Link With Providers"
-          options={<TitleOptions links={links} selectedCount={selectedRows.length} />}
+          title={<Title view={view} onChange={nextView => updateViewSettings({ view: nextView })} />}
+          options={
+            <div className="flex items-center gap-x-4">
+              {view === 'compact' && (
+                <TextToggle
+                  options={orders}
+                  active={order}
+                  onChange={nextOrder => updateViewSettings({ order: nextOrder })}
+                />
+              )}
+              <TitleOptions links={links} selectedCount={selectedRows.length} />
+            </div>
+          }
         >
           <div className="flex items-center gap-x-3">
             <Menu
@@ -352,36 +373,16 @@ const LinkFilesWithProviders = () => {
             </div>
           )}
           {links.length > 0 && (
-            <div
-              className="grow overflow-y-auto pr-4"
-              ref={scrollRef}
-            >
-              <div className="relative grow">
-                <div className="absolute top-0 w-full" style={{ height: virtualizer.getTotalSize() }}>
-                  <div className="relative w-full">
-                    {virtualItems.map((virtualItem) => {
-                      const link = links[virtualItem.index];
-
-                      return (
-                        <div
-                          key={virtualItem.key}
-                          className="absolute top-0 left-0 w-full"
-                          data-index={virtualItem.index}
-                          style={{ transform: `translateY(${virtualItem.start ?? 0}px)` }}
-                          ref={virtualizer.measureElement}
-                        >
-                          <LinkCard
-                            link={link}
-                            toggleSelect={event => handleSelect(event, virtualItem.index)}
-                            selected={rowSelection[link.id]}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <LinkList
+              items={rows}
+              view={view}
+              order={order}
+              series={series}
+              episodes={episodes}
+              isLoading={isLoading}
+              rowSelection={rowSelection}
+              onSelect={handleSelect}
+            />
           )}
         </div>
       </TransitionDiv>
