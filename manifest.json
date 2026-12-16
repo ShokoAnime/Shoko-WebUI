@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.11",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.11/Shoko-WebUI-v2.6.2-dev.11.zip",
+      "checksum": "sha256:e7b6bbfc4acba26c7db36998916fb2afd2f3a86a7b6537996f291136406823c1",
+      "commit": "631176a2b31cf2a09e5164b203193255a759abd8",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(dynamic-ui): move settings to the new renderer and add action parameters by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1548\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.10...v2.6.2-dev.11\n"
+    },
+    {
       "version": "2.6.2-dev.10",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.10/Shoko-WebUI-v2.6.2-dev.10.zip",
