@@ -261,6 +261,7 @@ export const initialSettings: SettingsType = {
     notifications: true,
     settingsRevision: 0,
     theme: 'theme-shoko-gray',
+    useCompactHeader: false,
     toastPosition: 'bottom-right',
     updateChannel: 'Auto',
     serverUpdateChannel: 'Auto',

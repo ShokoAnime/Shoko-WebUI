@@ -274,6 +274,7 @@ export type WebUISettingsType = {
   notifications: boolean;
   settingsRevision: number;
   theme: string;
+  useCompactHeader: boolean;
   toastPosition: 'top-right' | 'bottom-right';
   updateChannel: ReleaseChannelValues;
   serverUpdateChannel: ReleaseChannelValues;
