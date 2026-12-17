@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { useLocation } from 'react-router';
@@ -52,30 +52,19 @@ const LinkFilesWithProviders = () => {
   const selectedFiles = (useLocation().state as { selectedRows?: FileType[] })?.selectedRows ?? [];
 
   const settings = useSettingsQuery().data;
-  // settingsRevision is 0 on initialData; it only becomes > 0 after the real fetch resolves
-  const isSettingsLoaded = settings.WebUI_Settings.settingsRevision > 0;
-  const [linksDict, setLinks] = useImmer<Record<number, ManualLinkType>>({});
+  // MainPage renders no page before the settings have loaded
+  const [linksDict, setLinks] = useImmer(
+    () => createLinksFromFiles(selectedFiles, settings.WebUI_Settings.releaseInfoProviders ?? []),
+  );
   const links = Object.values(linksDict);
-  const [initialized, setInitialized] = useState(false);
   const [showAutoSearchModal, setShowAutoSearchModal] = useState(false);
   const [autoSearchProviders, setAutoSearchProviders] = useState<ManualLinkProviderType[]>([]);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [showEditModal, toggleEditModal] = useToggle(false);
 
-  const initializeLinks = useEffectEvent(() => {
-    if (!isSettingsLoaded) return;
-    setLinks(createLinksFromFiles(selectedFiles, settings.WebUI_Settings.releaseInfoProviders ?? []));
-    setInitialized(true);
-  });
-
   useEffect(() => {
-    if (!links.length && initialized) navigate('/webui/utilities/unrecognized/files', { replace: true });
-  }, [initialized, links, navigate]);
-
-  useEffect(() => {
-    if (!isSettingsLoaded) return;
-    initializeLinks();
-  }, [isSettingsLoaded]);
+    if (!links.length) navigate('/webui/utilities/unrecognized/files', { replace: true });
+  }, [links, navigate]);
 
   const { order, updateViewSettings, view } = useLinkViewSettings();
   const { episodes, isLoading, items: rows, orderedLinks, series } = useLinkRows(linksDict, { order, view });
@@ -105,18 +94,16 @@ const LinkFilesWithProviders = () => {
     if (lastRowIndex.current !== undefined) lastSelectedId.current = orderedLinks[lastRowIndex.current]?.id;
   };
 
-  const canSubmit = initialized
-    && links.some(link => link.state === 'ready');
+  const canSubmit = links.some(link => link.state === 'ready');
 
-  const allSubmitted = initialized
-    && links.every(link => link.state === 'submitted');
+  const allSubmitted = links.every(link => link.state === 'submitted');
 
   const navigateBack = () => {
     setRowSelection({});
     navigate(-1);
   };
 
-  const { cancelActiveWork } = useLinkWorkflow(links, setLinks, initialized);
+  const { cancelActiveWork } = useLinkWorkflow(links, setLinks);
 
   const handleCancel = () => {
     if (links.some(link => BUSY_STATES.has(link.state))) {
@@ -348,7 +335,6 @@ const LinkFilesWithProviders = () => {
                 onClick={handleCancel}
                 buttonType="secondary"
                 className="px-4 py-3"
-                disabled={!initialized}
                 keybinding="Esc"
               >
                 Cancel
