@@ -10,7 +10,7 @@ const LinkStatusIcon = ({ state }: { state: LinkStateType }) => {
 
   return (
     <div className={className} data-tooltip-id="tooltip" data-tooltip-content={text}>
-      <Icon path={icon} size={0.75} spin={icon === mdiLoading} title={text} />
+      <Icon path={icon} size={0.75} spin={icon === mdiLoading} />
     </div>
   );
 };
