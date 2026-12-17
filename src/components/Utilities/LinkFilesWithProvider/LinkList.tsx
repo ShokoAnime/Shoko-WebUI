@@ -34,10 +34,11 @@ const LinkList = ({ episodes, isLoading, items, onSelect, order, rowSelection, s
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scrollRef.current,
-    // The view is part of the key, or heights measured in one would be reused in the other
+    // The view is part of the key, or heights measured in one would be reused in the other.
+    // So is the kind, as a link ID can equal a series ID.
     getItemKey: (index) => {
       const item = items[index];
-      return `${view}-${item.kind === 'row' ? item.link.id : item.key}`;
+      return `${view}-${item.kind}-${item.kind === 'row' ? item.link.id : item.key}`;
     },
     estimateSize: () => (isCompact ? 33 : 209),
     overscan: isCompact ? 15 : 5,
