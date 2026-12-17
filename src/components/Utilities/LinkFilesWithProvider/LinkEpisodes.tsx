@@ -43,8 +43,8 @@ const LinkEpisodes = ({ episodes, isLoading, series, xrefs }: Props) => {
   return (
     <div className="truncate" data-tooltip-id="tooltip" data-tooltip-content={tooltip}>
       {xrefs.map((xref, index) => (
-        <span key={`${xref.AnidbEpisodeID}-${xref.PercentageStart}`}>
-          {index > 0 && ' / '}
+        <span key={`${xref.AnidbEpisodeID}-${xref.AnidbAnimeID}-${xref.PercentageStart}-${xref.PercentageEnd}`}>
+          {index > 0 && <span>{' / '}</span>}
           <a
             className="font-semibold text-panel-text-important"
             href={getAnidbEpisodeLink(xref.AnidbEpisodeID)}
