@@ -266,7 +266,8 @@ export const initialSettings: SettingsType = {
     updateChannel: 'Auto',
     serverUpdateChannel: 'Auto',
     layout: initialLayout,
-    releaseInfoProviders: [],
+    // The Offline Importer.
+    releaseInfoProviders: [{ id: 'cd1a838e-1b48-5b7d-beb4-c52187fe4acf', enabled: true }],
     collection: {
       view: 'poster',
       poster: {
