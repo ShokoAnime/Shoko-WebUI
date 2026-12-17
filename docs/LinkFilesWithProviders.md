@@ -132,7 +132,7 @@ flowchart TD
 
 ### Process Handlers
 
-All handlers are `useEffectEvent` callbacks inside `useLinkWorkflow`. Each gates on a guard Set (`inFlight.current.*`) to prevent duplicate in-flight API calls, adds the link ID before calling, and removes it in `finally`.
+All handlers are `useEffectEvent` callbacks inside `useLinkWorkflow`. Each gates on a guard Set (`inFlight.current.*`) to prevent duplicate in-flight API calls, adds the link ID before calling, and removes it in `finally`. A handler also skips a link object it has already sent: the drive loop can run between `finally` and the render of the new state, and would otherwise send the request again.
 
 ### `processSearch`
 
