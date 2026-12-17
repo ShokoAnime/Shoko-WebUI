@@ -20,7 +20,7 @@ const LinkFileName = ({ file }: { file: FileType }) => {
       data-tooltip-content={`${formatFolderPath(folderName, relativePath)}/${fileName}`}
       data-tooltip-delay-show={500}
     >
-      {splitAt > 0 && <span className="truncate">{fileName.slice(0, splitAt)}</span>}
+      {splitAt > 0 && <span className="overflow-hidden text-ellipsis">{fileName.slice(0, splitAt)}</span>}
       <span className="shrink-0">{fileName.slice(splitAt)}</span>
     </div>
   );
