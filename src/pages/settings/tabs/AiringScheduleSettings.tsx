@@ -4,6 +4,7 @@ import { isEqual } from 'lodash';
 import { PaneSpinner } from '@/components/Calendar/PaneState';
 import DynamicUiForm from '@/components/DynamicUi/DynamicUiForm';
 import AiringProviderList from '@/components/Settings/AiringScheduleSettings/AiringProviderList';
+import StartSeasonOverrides from '@/components/Settings/AiringScheduleSettings/StartSeasonOverrides';
 import SettingsDivider from '@/components/Settings/SettingsDivider';
 import SettingsHeader from '@/components/Settings/SettingsHeader';
 import SettingsSection from '@/components/Settings/SettingsSection';
@@ -13,6 +14,7 @@ import {
   useAiringScheduleConfigurationQuery,
 } from '@/core/react-query/airing-schedule/queries';
 import { useConfigurationQuery } from '@/core/react-query/configuration/queries';
+import { useCurrentUserQuery } from '@/core/react-query/user/queries';
 import useSettingsContext from '@/hooks/useSettingsContext';
 
 const loadError = <div className="m-auto font-semibold text-panel-text-danger">Failed to load the settings.</div>;
@@ -26,6 +28,8 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
   const providersQuery = useAiringProvidersQuery();
   const configQuery = useConfigurationQuery(configurationId);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
+  // The start season overrides are saved at once, and only for admins.
+  const isAdmin = useCurrentUserQuery().data?.IsAdmin ?? false;
 
   if (providersQuery.isError || configQuery.isError) return loadError;
   if (providersQuery.isPending || configQuery.isPending) return loading;
@@ -40,7 +44,7 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
       <SettingsHeader title="Airing Schedule">
         Choose the providers Shoko gets broadcast and streaming times from. A provider is active while any of its kinds
         is on. Everything here waits for Save at the bottom of the page, except a provider&apos;s own settings, which
-        are saved with their own button.
+        are saved with their own button, and the start season overrides, which are saved at once.
       </SettingsHeader>
 
       <SettingsDivider />
@@ -75,6 +79,14 @@ const AiringScheduleSettingsContent = ({ configurationId }: { configurationId: s
           hideReadOnly
         />
       </SettingsSection>
+
+      {isAdmin && (
+        <>
+          <SettingsDivider />
+
+          <StartSeasonOverrides />
+        </>
+      )}
     </>
   );
 };
