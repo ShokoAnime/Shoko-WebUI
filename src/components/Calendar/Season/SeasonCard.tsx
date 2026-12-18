@@ -1,3 +1,5 @@
+import { mdiCalendarArrowRight, mdiCalendarLockOutline } from '@mdi/js';
+import { Icon } from '@mdi/react';
 import { startCase } from 'lodash';
 
 import BackgroundImagePlaceholderDiv from '@/components/BackgroundImagePlaceholderDiv';
@@ -5,6 +7,7 @@ import { Badge } from '@/components/Badge';
 import SeasonCardAiring from '@/components/Calendar/Season/SeasonCardAiring';
 import SeriesLink from '@/components/Calendar/SeriesLink';
 import CleanDescription from '@/components/Collection/CleanDescription';
+import Button from '@/components/Input/Button';
 import { convertTimeSpanToMs } from '@/core/util';
 
 import type { SeasonAnimeType } from '@/core/types/api/airing-season';
@@ -13,6 +16,8 @@ import type { Dayjs } from '@/core/util';
 type Props = {
   anime: SeasonAnimeType;
   now: Dayjs;
+  /** Opens the start season picker; left out for users who may not move anime. */
+  onMoveSeason?: (anime: SeasonAnimeType) => void;
   showCollectionBadge: boolean;
 };
 
@@ -25,7 +30,7 @@ const CollectionBadge = ({ anime, showCollectionBadge }: Pick<Props, 'anime' | '
   return <Badge className="shrink-0 self-start bg-panel-text-important text-button-primary-text">In Collection</Badge>;
 };
 
-const SeasonCard = ({ anime, now, showCollectionBadge }: Props) => {
+const SeasonCard = ({ anime, now, onMoveSeason, showCollectionBadge }: Props) => {
   const studios = anime.Studios.map(studio => studio.Name).join(', ');
   const source = anime.SourceMaterial && anime.SourceMaterial !== 'Unknown' ? startCase(anime.SourceMaterial) : null;
   // The next episode's own length, else the anime's usual one.
@@ -60,7 +65,23 @@ const SeasonCard = ({ anime, now, showCollectionBadge }: Props) => {
       <div className="flex min-w-0 grow flex-col gap-y-2 p-3 @sm:p-4">
         <div className="flex flex-col-reverse gap-1 @sm:flex-row @sm:items-start @sm:justify-between">
           <SeasonCardAiring anime={anime} now={now} />
-          <CollectionBadge anime={anime} showCollectionBadge={showCollectionBadge} />
+          <div className="flex shrink-0 items-center gap-x-2">
+            <CollectionBadge anime={anime} showCollectionBadge={showCollectionBadge} />
+            {anime.IsStartSeasonOverridden && (
+              <span
+                className="flex text-panel-text-important"
+                data-tooltip-id="tooltip"
+                data-tooltip-content="Moved to this season by hand"
+              >
+                <Icon path={mdiCalendarLockOutline} size={0.8333} />
+              </span>
+            )}
+            {onMoveSeason && (
+              <Button onClick={() => onMoveSeason(anime)} tooltip="Move to season…">
+                <Icon className="text-panel-icon-action" path={mdiCalendarArrowRight} size={0.8333} />
+              </Button>
+            )}
+          </div>
         </div>
         {details && <span className="text-sm opacity-65">{details}</span>}
         <CleanDescription
