@@ -282,6 +282,10 @@ export type WebUISettingsType = {
     dashboard: Partial<Record<string, Layout>>;
   };
   releaseInfoProviders: ManualLinkProviderType[];
+  linkWithProviders: {
+    view: 'cards' | 'compact';
+    order: 'series' | 'filename';
+  };
   collection: {
     view: 'poster' | 'list';
     poster: {

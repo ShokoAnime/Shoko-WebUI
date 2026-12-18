@@ -22,10 +22,14 @@ src/pages/utilities/
 
 src/hooks/utilities/
   useLinkWorkflow.ts             State machine: dispatch, guard sets, drive loop
+  useLinkRows.ts                 What is listed and in which order; holds rows still while work is in progress
+  useLinkSeriesData.ts           Series and episode details for compact mode, requested per series
+  useLinkViewSettings.ts         Saved view mode and order
   useReleaseInfoForm.ts          Form state + touched-field tracking for the Edit Release Info modal
 
 src/core/utilities/
-  releaseInfoHelpers.ts          Pure helpers: createLinksFromFiles, mergeReleaseInfo, isUserEdited; shared constants EDITABLE_STATES, AUTO_MATCH_EPISODE_ID, RANGE_FILL_EPISODE_ID
+  releaseInfoHelpers.ts          Pure helpers: createLinksFromFiles, mergeReleaseInfo, isUserEdited; shared constants EDITABLE_STATES, AUTO_MATCH_EPISODE_ID, RANGE_FILL_EPISODE_ID; formatReleaseSource, getProviderDisplayName
+  groupLinksBySeries.ts          Pure grouping and sorting for compact mode, and re-applying an earlier arrangement
   auto-match-logic.ts            detectShow, findMostCommonShowName
 
 src/core/types/utilities/
@@ -36,8 +40,19 @@ src/components/Utilities/
   RangeFillModal.tsx             Range fill options modal (episode type + starting number)
 
   LinkFilesWithProvider/
+    LinkList.tsx                 Virtualized list of cards, or of table rows and series headers
     LinkCard.tsx                 Per-link card (state-driven styling, selection)
-    ProviderName.tsx             Status text per state
+    ProviderName.tsx             Status text per state (cards)
+    LinkRow.tsx                  Per-link table row (compact mode)
+    LinkTableHeader.tsx          Column headers (compact mode)
+    LinkGroupHeader.tsx          Series header: title, year, file count
+    LinkStatusIcon.tsx           State as an icon with a tooltip (compact mode)
+    LinkFileName.tsx             File name truncated in the middle, folder path in the tooltip
+    LinkEpisodes.tsx             A file's episodes on one line
+    linkStateAttributes.ts       Text, color and icon per state, shared by both layouts
+    linkTableColumns.ts          Grid columns shared by the header and rows
+    Title.tsx                    Panel title with the Cards | Compact toggle
+    TextToggle.tsx               Plain text toggle, also used for the order
     Menu.tsx                     Action bar (Search, Edit, Submit, etc.)
     TitleOptions.tsx             Header counts (submitted/pending/total/selected)
     AutoSearchReleaseModal.tsx   Provider picker modal
@@ -90,6 +105,35 @@ Two constants replace repeated arrays across the workflow. `EDITABLE_STATES` liv
 |---|---|---|
 | `BUSY_STATES` | `searching, submitting, fetching` | Blocks removal and select-all; Escape cancels active work |
 | `EDITABLE_STATES` | `ready, init` | Enables search, provider update, and release info editing |
+
+## View Modes
+
+The panel title has a `Cards | Compact` toggle. Cards is the default. Compact shows one table row per file and adds a `By Series | By Filename` toggle next to the header counts. Both choices are saved in `WebUI_Settings.linkWithProviders` (`view`, `order`). Both layouts run on the same link state and workflow.
+
+### Compact table
+
+- Columns: status, filename, group, series and year (filename order only), episode, version, source, provider, chaptered, creditless, release date, censored, comment. Provider, chaptered and creditless only show from the `2xl` breakpoint.
+- Creditless (an opening or ending without credit text) and censored (the picture is censored) are different things.
+- Corrupted rows are red and deprecated rows amber, each with a label in the comment column. Corrupted wins when both apply.
+- A selected row gets the selected-row background and a bar on the left. A highlighted row keeps its color and gets a border instead.
+
+### Series order
+
+`groupLinksBySeries` builds the list:
+
+1. `Not linked yet`: files without a cross-reference.
+2. `Unknown series`: files whose cross-references have no `AnidbAnimeID`.
+3. One group per series, by title. Within it: normal episodes by number, then specials, credits, trailers, parodies and other. A file spanning several series is listed once, under the first.
+
+Rows are not regrouped while any file is `searching` or `fetching`, or while series data is loading, so they don't move under the pointer. Until the first arrangement exists they are listed in filename order.
+
+### Display order
+
+Selection, shift-selection and the bulk actions use the order on screen, so Range Fill and Auto Match follow it too. The shift-selection anchor is remembered by link ID, because rows can be reordered.
+
+### Series and episode data
+
+Cards look up each cross-reference on its own. Compact mode instead makes one details request and one full episode-list request (including hidden, missing and unaired episodes) per series. Only a cross-reference without a series ID is requested by episode. Nothing is requested for this while cards are shown.
 
 ## State Machine
 
@@ -190,6 +234,9 @@ Returns whether `User` is one of the providers in the `+`-joined `ProviderName` 
 | `ReleaseInfo/File/{id}/AutoPreview?providerIDs=...` | POST | `processSearch` | Search enabled providers |
 | `ReleaseInfo/File/{id}` | GET | `processLinked` | Fetch existing release info |
 | `ReleaseInfo/File/{id}` | POST | `processSubmit` | Submit release info |
+| `Series/AniDB/{id}` | GET | `useLinkSeriesData`, `CrossReference` | Series title and air date |
+| `Series/AniDB/{id}/Episode` | GET | `useLinkSeriesData` | All episodes of a series (compact mode) |
+| `Episode/AniDB/{id}` | GET | `CrossReference`, `useLinkSeriesData` | One episode |
 
 ## Edit Release Info Modal
 
@@ -200,9 +247,9 @@ Opened from the Menu's "Edit Release Info" action (`E`) for the selected links. 
 
 The header shows the selected file count alongside an info button (`mdiInformationOutline`). For a single file the button's tooltip is the filename; for multiple files it opens a nested `SelectedFilesModal` (tooltip "Show files"). The modal lists each file's managed-folder name, parent directory (or `Root Level`), and filename, with the full `RelativePath` in a hover tooltip.
 
-Editable fields: `Version`, `Source`, `IsChaptered`, `IsCreditless`, `Comment`, and `Release Group`. The release group is a searchable `SelectReleaseGroup` combobox that filters known groups by name/shortname and only shows options while typing; typing an unknown name offers a `Create "…"` option that sets the group's `Name`, `ShortName`, and `ID` to the typed value with `Source: User`. Episode selection supports multiple rows. The first row is the primary selector and includes an "Auto-match (from filename)" option (`AUTO_MATCH_EPISODE_ID = -1`) and, directly below it, a "Range Fill" option (`RANGE_FILL_EPISODE_ID = -2`), whose label reads "Range Fill (from S3)" once a range is configured (episode prefix via `getEpisodePrefix` + starting number) and "Range Fill (not set)" otherwise. Selecting "Range Fill" (from the dropdown or via the `r` hotkey) automatically opens the `RangeFillModal` (episode type + starting number); a pencil edit button, shown only while "Range Fill" is selected, reopens it. On save, consecutive episodes of the chosen type are assigned to the selected files in sorted order. Additional concrete episode rows are added with a plus button (enabled only once the first row has a concrete episode selected) and removed with the minus button on each added row; each row's options come from `buildConcreteEpisodeOptions(rowIdx)`, which disables episodes already selected in another row, and selecting auto-match or range fill in the first row clears all added rows. When selected files have differing episode links, the first row shows a disabled "Multiple episodes selected" entry and those per-file links are preserved unless an episode (or auto-match/range-fill) is explicitly chosen; in bulk mode, when every selected link shares the same series and an identical cross-reference set (compared via a joined `xrefSetKey`), the rows are pre-filled from the first link's existing cross-references. The release group field shows "Multiple groups selected" for mixed groups. Save is gated by a `saveDisabled` flag (`!show`, no touched fields, "Range Fill" selected without a configured range, or any added row missing a concrete episode) that disables the Save button (which itself only renders while `hasSeriesSelection`) and is also checked at the top of `handleSave` so `Enter` triggers save safely.
+Editable fields: `Version`, `Source`, `IsChaptered`, `IsCreditless`, `Comment`, and `Release Group`. The release group is a searchable `SelectReleaseGroup` combobox that filters known groups by name/shortname and only shows options while typing; typing an unknown name offers a `Create "…"` option that sets the group's `Name`, `ShortName`, and `ID` to the typed value with `Source: User`. Episode selection supports multiple rows. The first row is the primary selector and includes an "Auto-match (from filename)" option (`AUTO_MATCH_EPISODE_ID = -1`) and, directly below it, a "Range Fill" option (`RANGE_FILL_EPISODE_ID = -2`), whose label reads "Range Fill (from S3)" once a range is configured (episode prefix via `getEpisodePrefix` + starting number) and "Range Fill (not set)" otherwise. Selecting "Range Fill" (from the dropdown or via the `r` hotkey) automatically opens the `RangeFillModal` (episode type + starting number); a pencil edit button, shown only while "Range Fill" is selected, reopens it. On save, consecutive episodes of the chosen type are assigned to the selected files in on-screen order. Additional concrete episode rows are added with a plus button (enabled only once the first row has a concrete episode selected) and removed with the minus button on each added row; each row's options come from `buildConcreteEpisodeOptions(rowIdx)`, which disables episodes already selected in another row, and selecting auto-match or range fill in the first row clears all added rows. When selected files have differing episode links, the first row shows a disabled "Multiple episodes selected" entry and those per-file links are preserved unless an episode (or auto-match/range-fill) is explicitly chosen; in bulk mode, when every selected link shares the same series and an identical cross-reference set (compared via a joined `xrefSetKey`), the rows are pre-filled from the first link's existing cross-references. The release group field shows "Multiple groups selected" for mixed groups. Save is gated by a `saveDisabled` flag (`!show`, no touched fields, "Range Fill" selected without a configured range, or any added row missing a concrete episode) that disables the Save button (which itself only renders while `hasSeriesSelection`) and is also checked at the top of `handleSave` so `Enter` triggers save safely.
 
-State is managed by the `useReleaseInfoForm` hook (form state, touched-field tracking, mixed-selection flags). Clearing the release group or comment and leaving the field removes the stored value on save — `setIfTouched` uses a `writeUndefined` option so an empty value is omitted from the payload and cleared server-side. On save, `handleSaveReleaseInfo` in the page merges the patch into each selected link's `release`, resolves the episode cross-references (auto-match resolves via `detectShow` → matching episode; concrete rows are used as-is), and appends the `+User` marker to `ProviderName` (unless `isUserEdited`). The per-link mutation (apply the `releaseInfo` patch, write `CrossReferences`, append `+User`, transition to `ready`) lives in a local `applyRelease(link, episodeIds)` helper shared by the auto-match/single-episode and range-fill branches; for multi-episode selections it writes one cross-reference per concrete episode ID, each spanning the full 0–100% range (a file linked to multiple episodes is assumed to cover each of them in full). A link's state is set to `ready` only when at least one concrete episode is written; when no `crossReference` was provided (a release-only save), or auto-match fails to find an episode, the link keeps its previous state (no `ready` transition) while the release patch is still merged and `+User` appended. Failed auto-matches — where a `crossReference` was present but resolution failed — are reported in an error toast with the file count. For range fill, the selected links are iterated in sorted (`RelativePath`) order and each gets the next consecutive episode of the chosen type starting from the configured number; if the episode queue runs out before all selected files are processed, a warning toast reports how many files could not be filled.
+State is managed by the `useReleaseInfoForm` hook (form state, touched-field tracking, mixed-selection flags). Clearing the release group or comment and leaving the field removes the stored value on save — `setIfTouched` uses a `writeUndefined` option so an empty value is omitted from the payload and cleared server-side. On save, `handleSaveReleaseInfo` in the page merges the patch into each selected link's `release`, resolves the episode cross-references (auto-match resolves via `detectShow` → matching episode; concrete rows are used as-is), and appends the `+User` marker to `ProviderName` (unless `isUserEdited`). The per-link mutation (apply the `releaseInfo` patch, write `CrossReferences`, append `+User`, transition to `ready`) lives in a local `applyRelease(link, episodeIds)` helper shared by the auto-match/single-episode and range-fill branches; for multi-episode selections it writes one cross-reference per concrete episode ID, each spanning the full 0–100% range (a file linked to multiple episodes is assumed to cover each of them in full). A link's state is set to `ready` only when at least one concrete episode is written; when no `crossReference` was provided (a release-only save), or auto-match fails to find an episode, the link keeps its previous state (no `ready` transition) while the release patch is still merged and `+User` appended. Failed auto-matches — where a `crossReference` was present but resolution failed — are reported in an error toast with the file count. For range fill, the selected links are iterated in on-screen order (filename order with cards) and each gets the next consecutive episode of the chosen type starting from the configured number; if the episode queue runs out before all selected files are processed, a warning toast reports how many files could not be filled.
 
 ### Modal Hotkeys
 

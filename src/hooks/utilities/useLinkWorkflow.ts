@@ -14,7 +14,6 @@ import type { Updater } from 'use-immer';
 const useLinkWorkflow = (
   links: ManualLinkType[],
   setLinks: Updater<Record<number, ManualLinkType>>,
-  initialized: boolean,
 ) => {
   const { mutateAsync: searchReleaseInfo } = useAutoPreviewReleaseInfoForFileByIdMutation();
   const { mutateAsync: submitReleaseInfo } = useSubmitReleaseInfoForFileByIdMutation();
@@ -109,7 +108,7 @@ const useLinkWorkflow = (
   });
 
   useEffect(() => {
-    if (!initialized || !links.length) return;
+    if (!links.length) return;
 
     links.forEach((link) => {
       if (link.state === 'searching') {
@@ -120,13 +119,7 @@ const useLinkWorkflow = (
         processLinked(link);
       }
     });
-  }, [initialized, links]);
-
-  useEffect(() => () => {
-    inFlight.current.searching.clear();
-    inFlight.current.submitting.clear();
-    inFlight.current.fetching.clear();
-  }, []);
+  }, [links]);
 
   const cancelActiveWork = () => {
     setLinks((draft) => {

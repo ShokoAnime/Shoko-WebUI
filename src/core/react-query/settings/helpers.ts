@@ -268,6 +268,10 @@ export const initialSettings: SettingsType = {
     serverUpdateChannel: 'Auto',
     layout: initialLayout,
     releaseInfoProviders: [{ id: OFFLINE_IMPORTER_RELEASE_PROVIDER_ID, enabled: true }],
+    linkWithProviders: {
+      view: 'cards',
+      order: 'series',
+    },
     collection: {
       view: 'poster',
       poster: {

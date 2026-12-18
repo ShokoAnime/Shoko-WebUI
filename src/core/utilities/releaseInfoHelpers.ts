@@ -2,7 +2,7 @@ import { produce } from 'immer';
 
 import { dayjs } from '@/core/util';
 
-import type { FileType, ReleaseInfoType } from '@/core/types/api/file';
+import type { FileType, ReleaseInfoType, ReleaseSourceValues } from '@/core/types/api/file';
 import type {
   LinkStateType,
   ManualLinkProviderType,
@@ -23,6 +23,12 @@ const generateLinkId = () => {
   lastLinkId += 1;
   return lastLinkId;
 };
+
+export const formatReleaseSource = (source: ReleaseSourceValues) => (source === 'BluRay' ? 'Blu-Ray' : source);
+
+/** The providers behind a release without the "User" marker, empty for a purely manual one. */
+export const getProviderDisplayName = (providerName: string) =>
+  providerName.split('+').filter(name => name !== 'User').join(' & ');
 
 export const mergeReleaseInfo = (incoming: ReleaseInfoType, original: ReleaseInfoType): ReleaseInfoType =>
   produce(incoming, (draft) => {
