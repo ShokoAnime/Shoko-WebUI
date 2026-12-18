@@ -1,10 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { mdiInformationVariantCircleOutline, mdiLoading } from '@mdi/js';
+import { mdiCog, mdiInformationVariantCircleOutline, mdiLoading } from '@mdi/js';
 import { Icon } from '@mdi/react';
 import { useImmer } from 'use-immer';
 
+import ProviderConfigurationModal from '@/components/Dialogs/ProviderConfigurationModal';
 import ProviderInfoModal from '@/components/Dialogs/ProviderInfoModal';
 import DnDList from '@/components/DnDList/DnDList';
 import Button from '@/components/Input/Button';
@@ -36,6 +37,7 @@ const AutoSearchReleaseModal = (props: Props) => {
     return Object.fromEntries(providersQuery.data.map(provider => [provider.ID, provider]));
   }, [providersQuery.data]);
 
+  const [configProviderId, setConfigProviderId] = useState<string>();
   const [providers, setProviders] = useImmer<ManualLinkProviderType[]>([]);
 
   useEffect(() => {
@@ -100,7 +102,7 @@ const AutoSearchReleaseModal = (props: Props) => {
     dispatch(showProviderInfo(providerMap[providerId]));
   };
 
-  useToggleModalKeybinds(show && !showProviderInfoModal, 'modal');
+  useToggleModalKeybinds(show && !showProviderInfoModal && !configProviderId, 'modal');
   useToggleModalKeybinds(!show, 'primary');
   useHotkeys(
     'escape',
@@ -157,15 +159,15 @@ const AutoSearchReleaseModal = (props: Props) => {
                             </span>
                           </span>
                           <span className="flex gap-x-1">
-                            {/* Temporarily disabled until configuration modal is added */}
-                            {/* {providerMap[provider.id].Configuration && ( */}
-                            {/*   <Button */}
-                            {/*     id={`${provider.id}-config`} */}
-                            {/*     className="text-button-primary opacity-65 cursor-default" */}
-                            {/*   > */}
-                            {/*     <Icon path={mdiCog} size={1} /> */}
-                            {/*   </Button> */}
-                            {/* )} */}
+                            {providerMap[provider.id].Configuration && (
+                              <Button
+                                id={`${provider.id}-config`}
+                                onClick={() => setConfigProviderId(provider.id)}
+                                className="text-button-primary"
+                              >
+                                <Icon path={mdiCog} size={1} />
+                              </Button>
+                            )}
                             <Button
                               id={`${provider.id}-info`}
                               onClick={() => handleShowInfoModal(provider.id)}
@@ -208,6 +210,10 @@ const AutoSearchReleaseModal = (props: Props) => {
       </div>
 
       {show && <ProviderInfoModal />}
+      <ProviderConfigurationModal
+        onClose={() => setConfigProviderId(undefined)}
+        provider={configProviderId ? providerMap[configProviderId] : undefined}
+      />
     </ModalPanel>
   );
 };
