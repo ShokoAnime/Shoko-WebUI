@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.13",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.13/Shoko-WebUI-v2.6.2-dev.13.zip",
+      "checksum": "sha256:274d7aedba4d83faf7d20776382773654b04204bd62ab3e6d33c3dcac2dec256",
+      "commit": "7d0d7a0e960a66d78aa3292124abfab6931f6887",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(settings): default the manual linking providers to the offline importer by @revam in https://github.com/ShokoAnime/Shoko-WebUI/pull/1555\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.12...v2.6.2-dev.13\n"
+    },
+    {
       "version": "2.6.2-dev.12",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.12/Shoko-WebUI-v2.6.2-dev.12.zip",
