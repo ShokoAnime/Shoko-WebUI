@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { RefObject } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { useOutletContext } from 'react-router';
@@ -7,10 +7,12 @@ import PaneState, { PaneMessage } from '@/components/Calendar/PaneState';
 import SeasonBrowser from '@/components/Calendar/Season/SeasonBrowser';
 import SeasonGrid from '@/components/Calendar/Season/SeasonGrid';
 import SeasonSlider from '@/components/Calendar/Season/SeasonSlider';
+import StartSeasonModal from '@/components/Dialogs/StartSeasonModal';
 import TransitionDiv from '@/components/TransitionDiv';
+import { useCurrentUserQuery } from '@/core/react-query/user/queries';
 
 import type { SeasonSummaryType, SeasonYearType } from '@/core/react-query/airing-schedule/types';
-import type { SeasonKey, SeasonSectionType } from '@/core/types/api/airing-season';
+import type { SeasonAnimeType, SeasonKey, SeasonSectionType } from '@/core/types/api/airing-season';
 import type { Dayjs } from '@/core/util';
 
 type Props = {
@@ -31,10 +33,12 @@ type Props = {
 };
 
 const SeasonPane = (
-  { isError, isPending, now, onRetry, sections, showCollectionBadge }: Pick<
-    Props,
-    'isError' | 'isPending' | 'now' | 'onRetry' | 'sections' | 'showCollectionBadge'
-  >,
+  { isError, isPending, now, onMoveSeason, onRetry, sections, showCollectionBadge }:
+    & Pick<
+      Props,
+      'isError' | 'isPending' | 'now' | 'onRetry' | 'sections' | 'showCollectionBadge'
+    >
+    & { onMoveSeason?: (anime: SeasonAnimeType) => void },
 ) => {
   if (isPending || isError) {
     return <PaneState errorText="Failed to load the anime of the season." isError={isError} onRetry={onRetry} />;
@@ -48,7 +52,9 @@ const SeasonPane = (
     );
   }
 
-  return <SeasonGrid sections={sections} now={now} showCollectionBadge={showCollectionBadge} />;
+  return (
+    <SeasonGrid sections={sections} now={now} onMoveSeason={onMoveSeason} showCollectionBadge={showCollectionBadge} />
+  );
 };
 
 /** Scrolls the page to the top as it mounts, which a pane keyed by what it shows does as that changes. */
@@ -75,6 +81,9 @@ const SeasonView = (
   { browser, isBrowsing, onBrowseToggle, onSeasonChange, onSeasonPick, season, seasons, ...pane }: Props,
 ) => {
   useHotkeys('escape', onBrowseToggle, { scopes: 'primary', enabled: isBrowsing });
+  // Admins may move an anime to another season, through one picker for the whole view.
+  const isAdmin = useCurrentUserQuery().data?.IsAdmin ?? false;
+  const [movingAnime, setMovingAnime] = useState<SeasonAnimeType | null>(null);
 
   return (
     <div className="flex grow flex-col gap-y-6">
@@ -94,8 +103,9 @@ const SeasonView = (
         <ScrollToTop />
         {isBrowsing && season
           ? <BrowserPane browser={browser} onRetry={pane.onRetry} onSeasonPick={onSeasonPick} season={season} />
-          : <SeasonPane {...pane} />}
+          : <SeasonPane {...pane} onMoveSeason={isAdmin ? setMovingAnime : undefined} />}
       </TransitionDiv>
+      {season && <StartSeasonModal anime={movingAnime} season={season} onClose={() => setMovingAnime(null)} />}
     </div>
   );
 };

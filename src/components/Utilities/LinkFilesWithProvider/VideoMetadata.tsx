@@ -1,18 +1,9 @@
 import { formatFolderPath } from '@/components/Utilities/constants';
 import { extractFileNameFromPath } from '@/core/util';
+import { formatReleaseSource } from '@/core/utilities/releaseInfoHelpers';
 import useManagedFolderName from '@/hooks/useManagedFolderName';
 
-import type { ReleaseSourceValues } from '@/core/types/api/file';
 import type { ManualLinkType } from '@/core/types/utilities/link-files-with-providers';
-
-const parseReleaseSource = (releaseSource: ReleaseSourceValues) => {
-  switch (releaseSource) {
-    case 'BluRay':
-      return 'Blu-Ray';
-    default:
-      return releaseSource;
-  }
-};
 
 const VideoMetadata = ({ link }: { link: ManualLinkType }) => {
   const { file } = link;
@@ -82,7 +73,7 @@ const VideoMetadata = ({ link }: { link: ManualLinkType }) => {
 
         <div>
           Source:&nbsp;
-          {parseReleaseSource(link.release.Source)}
+          {formatReleaseSource(link.release.Source)}
         </div>
 
         <div>

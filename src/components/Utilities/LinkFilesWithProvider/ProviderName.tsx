@@ -1,4 +1,6 @@
-import { isUserEdited } from '@/core/utilities/releaseInfoHelpers';
+import { getProviderDisplayName, isUserEdited } from '@/core/utilities/releaseInfoHelpers';
+
+import linkStateAttributes from './linkStateAttributes';
 
 import type { ManualLinkType } from '@/core/types/utilities/link-files-with-providers';
 
@@ -6,42 +8,10 @@ type Props = {
   link: ManualLinkType;
 };
 
-const linkStateAttributes = {
-  init: {
-    className: 'text-panel-text-warning',
-    text: 'Waiting for user action',
-  },
-  searching: {
-    className: 'text-panel-text-primary',
-    text: 'Searching for a match...',
-  },
-  ready: {
-    className: 'text-panel-text-important',
-    text: 'Ready for submission',
-  },
-  submitting: {
-    className: 'text-panel-text-primary',
-    text: 'Submitting match...',
-  },
-  submitted: {
-    className: 'text-panel-text-important',
-    text: 'Completed',
-  },
-  fetching: {
-    className: 'text-panel-text-primary',
-    text: 'Retrieving existing release info...',
-  },
-} as const;
-
 const ProviderName = ({ link }: Props) => {
   const name = link.release.ProviderName;
   const editedByUser = isUserEdited(name);
-  const providerName = name !== 'User' && link.state !== 'searching'
-    ? name
-      .replace(/^User\+/, '')
-      .replace(/\+User$/, '')
-      .replaceAll('+', ' & ')
-    : '';
+  const providerName = link.state !== 'searching' ? getProviderDisplayName(name) : '';
 
   return (
     <div className="line-clamp-1">

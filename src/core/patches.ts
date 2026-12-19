@@ -5,7 +5,10 @@
 // so nearly every line in this file works on an `any` value. The suppressions are file-level because
 // per-line disables would repeat on almost every line. Feel free to remove them if you can fix this
 // file without deleting it.
+import { ANIDB_RELEASE_PROVIDER_ID, OFFLINE_IMPORTER_RELEASE_PROVIDER_ID } from './releaseProviders';
+
 import type { WebUISettingsType } from './types/api/settings';
+import type { ManualLinkProviderType } from './types/utilities/link-files-with-providers';
 
 export const webuiSettingsPatches = {
   5: (oldWebuiSettings) => {
@@ -66,6 +69,22 @@ export const webuiSettingsPatches = {
     };
     delete webuiSettings.collection.tmdb;
     return { ...webuiSettings, settingsRevision: 12 };
+  },
+  13: (oldWebuiSettings) => {
+    const webuiSettings = oldWebuiSettings;
+    const providers: ManualLinkProviderType[] = webuiSettings.releaseInfoProviders ?? [];
+    // Only replace a list that was never saved, or that is still the old default of AniDB alone.
+    const isAnidbOnly = providers.some(provider => provider.id === ANIDB_RELEASE_PROVIDER_ID && provider.enabled)
+      && providers.every(provider => provider.id === ANIDB_RELEASE_PROVIDER_ID || !provider.enabled);
+    if (providers.length === 0 || isAnidbOnly) {
+      webuiSettings.releaseInfoProviders = [
+        { id: OFFLINE_IMPORTER_RELEASE_PROVIDER_ID, enabled: true },
+        ...providers
+          .filter(provider => provider.id !== OFFLINE_IMPORTER_RELEASE_PROVIDER_ID)
+          .map(provider => ({ id: provider.id, enabled: false })),
+      ];
+    }
+    return { ...webuiSettings, settingsRevision: 13 };
   },
   // oxlint-disable-next-line typescript/no-explicit-any -- legacy persisted settings have an unknown shape
 } as Record<number, (oldWebuiSettings: any) => WebUISettingsType>;
