@@ -3,6 +3,7 @@ import cx from 'classnames';
 import { map } from 'lodash';
 
 import DeleteActionsTab from '@/components/Collection/Series/EditSeriesTabs/DeleteActionsTab';
+import DescriptionTab from '@/components/Collection/Series/EditSeriesTabs/DescriptionTab';
 import FileActionsTab from '@/components/Collection/Series/EditSeriesTabs/FileActionsTab';
 import GroupTab from '@/components/Collection/Series/EditSeriesTabs/GroupTab';
 import NameTab from '@/components/Collection/Series/EditSeriesTabs/NameTab';
@@ -16,6 +17,7 @@ import { useDispatch, useSelector } from '@/core/store';
 
 const tabs = {
   name: 'Name',
+  description: 'Description',
   group: 'Group',
   update_actions: 'Update Actions',
   file_actions: 'File Actions',
@@ -28,6 +30,8 @@ const renderTab = (activeTab: string, seriesId = -1) => {
   switch (activeTab) {
     case 'name':
       return <NameTab seriesId={seriesId} />;
+    case 'description':
+      return <DescriptionTab seriesId={seriesId} />;
     case 'file_actions':
       return <FileActionsTab seriesId={seriesId} />;
     case 'delete_actions':
