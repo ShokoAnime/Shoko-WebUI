@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import cx from 'classnames';
 import { map } from 'lodash';
 
+import DescriptionTab from '@/components/Collection/Group/EditGroupTabs/DescriptionTab';
 import FileActionsTab from '@/components/Collection/Group/EditGroupTabs/FileActionsTab';
 import ImagesTab from '@/components/Collection/Group/EditGroupTabs/ImagesTab';
 import NameTab from '@/components/Collection/Group/EditGroupTabs/NameTab';
@@ -12,6 +13,7 @@ import { useDispatch, useSelector } from '@/core/store';
 
 const tabs = {
   name: 'Name',
+  description: 'Description',
   series: 'Series',
   images: 'Images',
   file_actions: 'File Actions',
@@ -23,6 +25,8 @@ const renderTab = (activeTab: string, groupId: number) => {
   }
 
   switch (activeTab) {
+    case 'description':
+      return <DescriptionTab groupId={groupId} />;
     case 'series':
       return <SeriesTab groupId={groupId} />;
     case 'images':
