@@ -34,9 +34,12 @@ jobs:
           if [ "$PRERELEASE" = "true" ]; then
             pattern='^[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$'
             example='2.0.0-dev.0'
-          else
+          elif [ "$PRERELEASE" = "false" ]; then
             pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
             example='2.0.0'
+          else
+            echo "::error::Invalid prerelease value: '$PRERELEASE' (expected 'true' or 'false')"
+            exit 1
           fi
           if ! [[ "$VERSION" =~ $pattern ]]; then
             echo "::error::Incorrect version format: '$VERSION' (expected example: $example)"

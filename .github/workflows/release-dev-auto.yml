@@ -80,6 +80,7 @@ jobs:
           VERSION: ${{ steps.semver.outputs.version_tag }}
           MIN_SERVER_VERSION: ${{ steps.changelog.outputs.minimum_server_version }}
           REPO: ${{ github.repository }}
+        shell: bash
         run: |
           jq -n \
             --arg version "$VERSION" \
@@ -95,7 +96,7 @@ jobs:
                   url: "https://github.com/\($repo)",
                   icon_url: "https://raw.githubusercontent.com/\($repo)/master/.github/images/webui.png"
                 },
-                description: "**Version**: `\($version)`\n\n**Minimum Server Version**: `\($minServer)`\n\nUpdate from the Web UI or click [here](https://github.com/\($repo)/releases/tag/v\($version)) to download!\n\n**Changes since last build**:\n\($changes[0:3800])"
+                description: ("**Version**: `\($version)`\n\n**Minimum Server Version**: `\($minServer)`\n\nUpdate from the Web UI or click [here](https://github.com/\($repo)/releases/tag/v\($version)) to download!\n\n**Changes since last build**:\n\($changes[0:3800])") | .[0:4096]
               }]
             }' | curl --fail-with-body -sS -H 'Content-Type: application/json' -d @- "$WEBHOOK_URL"
 
