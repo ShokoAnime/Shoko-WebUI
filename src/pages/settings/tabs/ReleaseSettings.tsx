@@ -178,7 +178,7 @@ const ReleaseSettings = () => {
                     label={
                       <>
                         <div className="flex items-center">
-                          {provider.Name}
+                          <span>{provider.Name}</span>
                           &nbsp;
                           <span className="text-xs opacity-65">{provider.Plugin.Name}</span>
                           <ReleaseProviderAvailability availability={provider.Availability} />
@@ -232,7 +232,7 @@ const ReleaseSettings = () => {
                     label={
                       <>
                         <div className="flex items-center">
-                          {provider.Name}
+                          <span>{provider.Name}</span>
                           &nbsp;
                           <span className="text-xs opacity-65">{provider.Plugin.Name}</span>
                           <ReleaseProviderAvailability availability={provider.Availability} manual />
