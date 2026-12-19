@@ -4,7 +4,7 @@ React 19 + Vite frontend for the Shoko Anime Management Server.
 
 ## Build & Development
 
-> **Node >=22, pnpm only.** CI uses Node 24 and pnpm 11. pnpm version is not pinned locally (no `packageManager`/`.npmrc`); `mise.toml` pins Node 24 for local dev.
+> **Node >=22, pnpm only.** CI uses Node 26 and pnpm 12; `mise.toml` pins both (Node 26, pnpm 12) for local dev — there is no `packageManager` field or `.npmrc`.
 
 ```bash
 pnpm install          # Also sets up Husky via the `prepare` script
