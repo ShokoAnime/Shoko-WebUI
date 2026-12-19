@@ -13,10 +13,10 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install pnpm and Node.js
-        uses: pnpm/setup@v1
+        uses: pnpm/setup@v3
         with:
-          version: 11
-          runtime: node@24
+          version: 12
+          runtime: node@26
           cache: true
 
       - name: Format Check

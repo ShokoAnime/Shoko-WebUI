@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import ShokoMascot from '@/../images/shoko_mascot.png';
 import Button from '@/components/Input/Button';
+import SetupTokenForm from '@/components/SetupTokenForm';
 import { useServerRestartMutation } from '@/core/react-query/init/mutations';
 import { useServerStatusQuery } from '@/core/react-query/init/queries';
 import { clearAction, setAction } from '@/core/slices/serverLifecycle';
@@ -150,13 +151,18 @@ const StatusPage = () => {
 
   const lastSeenStartedAtRef = useRef(serverStatusQuery.dataUpdatedAt);
   const sawDisruptionRef = useRef(false);
+  const sawOutageRef = useRef(false);
+  // The server process the restart was asked of, to tell it from the one that comes back.
+  const bootstrappedAtBeforeRestartRef = useRef(serverStatusQuery.data?.BootstrappedAt);
 
   const serverState = serverStatusQuery.data?.State;
   const startupMessage = serverStatusQuery.data?.StartupMessage;
   const isDatabaseBlocked = serverStatusQuery.data?.DatabaseBlocked?.Blocked ?? false;
   const blockedReason = serverStatusQuery.data?.DatabaseBlocked?.Reason;
+  const bootstrappedAt = serverStatusQuery.data?.BootstrappedAt;
   const { dataUpdatedAt } = serverStatusQuery;
   const canRestart = serverStatusQuery.data?.CanRestart ?? false;
+  const requiresSetupToken = serverStatusQuery.data?.RequiresSetupToken ?? false;
   const hasFailedMessage = !!startupMessage || isDatabaseBlocked;
 
   const variant = deriveVariant(
@@ -178,6 +184,7 @@ const StatusPage = () => {
   useEffect(() => {
     if (serverStatusQuery.fetchStatus !== 'idle') return;
     if (serverStatusQuery.isError) {
+      sawOutageRef.current = true;
       // oxlint-disable-next-line react/set-state-in-effect -- counts consecutive failed polls; a successful poll resets it (drives the shutdown Phase A -> B transition)
       setConsecutiveErrors(prev => prev + 1);
     } else {
@@ -227,11 +234,30 @@ const StatusPage = () => {
     serverStatusQuery.isError,
   ]);
 
+  // A restart that ends in a failed start or in first-run setup never reaches Started, and neither may a server
+  // started by hand after a shutdown: stop waiting for it once the answer comes from a new server process.
+  useEffect(() => {
+    if (lifecycle.action === 'idle') {
+      sawOutageRef.current = false;
+      if (bootstrappedAt) bootstrappedAtBeforeRestartRef.current = bootstrappedAt;
+      return;
+    }
+    if (serverStatusQuery.isError) return;
+    const previous = bootstrappedAtBeforeRestartRef.current;
+    const isNewProcess = !!previous && !!bootstrappedAt && previous !== bootstrappedAt;
+    const isRestartOver = (serverState === 'Failed' || serverState === 'Waiting')
+      && (sawOutageRef.current || isNewProcess);
+    // After a shutdown, an outage alone doesn't show that someone started the server again.
+    if (lifecycle.action === 'restarting' ? isRestartOver : isNewProcess) dispatch(clearAction());
+  }, [bootstrappedAt, dispatch, lifecycle.action, serverState, serverStatusQuery.isError]);
+
   useEffect(() => {
     if (serverState === 'Waiting' && lifecycle.action === 'idle') {
-      navigate('/webui/login', { replace: true });
+      // Only the setup wizard is a valid place to return to while the server waits for its first-run setup.
+      const redirectTo = searchParams.get('redirectTo');
+      navigate(redirectTo?.startsWith('/webui/firstrun') ? redirectTo : '/webui/login', { replace: true });
     }
-  }, [lifecycle.action, navigate, serverState]);
+  }, [lifecycle.action, navigate, searchParams, serverState]);
 
   const handleRestartServer = () => {
     dispatch(setAction('restarting'));
@@ -250,6 +276,7 @@ const StatusPage = () => {
   };
 
   const showButton = !!detail.button && (variant !== 'failed' || canRestart);
+  const canManagePlugins = variant === 'failed' && !requiresSetupToken;
   const buttonPending = variant === 'failed' ? isRestartPending : isManualRetryPending;
 
   const handleButtonClick = () => {
@@ -284,7 +311,18 @@ const StatusPage = () => {
             {variant === 'failed'
               ? (
                 <div className="flex flex-col gap-y-4">
-                  {canRestart && <div className="text-lg">{detail.body}</div>}
+                  {!requiresSetupToken && (
+                    <div className="text-lg">
+                      {canRestart
+                        ? detail.body
+                        : 'This server cannot restart itself. Restart Shoko Server by hand once the problem is fixed.'}
+                    </div>
+                  )}
+                  {canManagePlugins && (
+                    <div>
+                      If a plugin is the cause, you can disable, update or uninstall it under Manage Plugins.
+                    </div>
+                  )}
                   <div>
                     Still stuck? Hop on our&nbsp;
                     <a
@@ -321,15 +359,34 @@ const StatusPage = () => {
               </pre>
             )}
 
-            {showButton && (
-              <Button
-                buttonType="primary"
-                buttonSize="normal"
-                loading={buttonPending}
-                onClick={handleButtonClick}
-              >
-                {detail.button}
-              </Button>
+            {variant === 'failed' && requiresSetupToken && (
+              <div className="w-full max-w-120 rounded-lg border border-panel-border bg-panel-background-transparent p-6 text-left">
+                <SetupTokenForm />
+              </div>
+            )}
+
+            {(showButton || canManagePlugins) && (
+              <div className="flex gap-x-3">
+                {canManagePlugins && (
+                  <Button
+                    buttonType="secondary"
+                    buttonSize="normal"
+                    onClick={() => navigate('/webui/plugin-management')}
+                  >
+                    Manage Plugins
+                  </Button>
+                )}
+                {showButton && (
+                  <Button
+                    buttonType="primary"
+                    buttonSize="normal"
+                    loading={buttonPending}
+                    onClick={handleButtonClick}
+                  >
+                    {detail.button}
+                  </Button>
+                )}
+              </div>
             )}
 
             {detail.whisper && <div className="text-sm opacity-65">{detail.whisper}</div>}

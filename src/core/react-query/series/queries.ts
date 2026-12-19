@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 
 import { axios } from '@/core/axios';
 import { transformListResultSimplified } from '@/core/react-query/helpers';
@@ -81,6 +81,26 @@ export const useSeriesAniDBEpisodesQuery = (anidbId: number, params: SeriesAniDB
     queryFn: () => axios.get(`Series/AniDB/${anidbId}/Episode`, { params }),
     select: transformListResultSimplified,
     enabled,
+  });
+
+export const useSeriesAniDBQueries = (anidbIds: number[]) =>
+  useQueries({
+    queries: anidbIds.map(anidbId => ({
+      queryKey: ['series', 'anidb', anidbId, true],
+      queryFn: () => axios.get<unknown, AniDBSeriesType>(`Series/AniDB/${anidbId}`),
+      staleTime: Infinity,
+    })),
+  });
+
+export const useSeriesAniDBEpisodesQueries = (anidbIds: number[], params: SeriesAniDBEpisodesRequestType) =>
+  useQueries({
+    queries: anidbIds.map(anidbId => ({
+      queryKey: ['series', 'anidb', anidbId, 'episodes', params],
+      queryFn: () =>
+        axios.get<unknown, ListResultType<AniDBEpisodeType>>(`Series/AniDB/${anidbId}/Episode`, { params }),
+      select: (response: ListResultType<AniDBEpisodeType>) => transformListResultSimplified(response),
+      staleTime: Infinity,
+    })),
   });
 
 export const useSeriesAniDBSearchQuery = (query: string, enabled = true) =>

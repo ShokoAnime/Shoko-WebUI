@@ -8,8 +8,10 @@ import ReleaseManagementSeriesDetail from '@/components/Utilities/ReleaseManagem
 import { getStoredTheme } from '@/core/localStorage';
 import { useServerStatusQuery } from '@/core/react-query/init/queries';
 import { useSettingsQuery } from '@/core/react-query/settings/queries';
-import { useSelector } from '@/core/store';
+import { clearSetupToken } from '@/core/slices/setupToken';
+import { useDispatch, useSelector } from '@/core/store';
 import { BodyVisibleContext } from '@/hooks/useBodyVisibleContext';
+import AiringSchedule from '@/pages/airing-schedule/AiringSchedule';
 import Collection from '@/pages/collection/Collection';
 import Series from '@/pages/collection/Series';
 import MetadataLinking from '@/pages/collection/series/MetadataLinking';
@@ -27,22 +29,28 @@ import FirstRunPage from '@/pages/firstrun/FirstRunPage';
 import LocalAccount from '@/pages/firstrun/LocalAccount';
 import ManagedFolders from '@/pages/firstrun/ManagedFolders';
 import MetadataSources from '@/pages/firstrun/MetadataSources';
+import Plugins from '@/pages/firstrun/Plugins';
 import StartServer from '@/pages/firstrun/StartServer';
 import LoginPage from '@/pages/login/LoginPage';
 import LogsPage from '@/pages/logs/LogsPage';
 import MainPage from '@/pages/main/MainPage';
+import PluginManagementPage from '@/pages/PluginManagementPage';
 import SentryErrorBoundaryWrapper from '@/pages/SentryErrorBoundaryWrapper';
 import PluginPageEmbed from '@/pages/settings/plugin/PluginPageEmbed';
 import SettingsPage from '@/pages/settings/SettingsPage';
+import AiringScheduleSettings from '@/pages/settings/tabs/AiringScheduleSettings';
 import AniDBSettings from '@/pages/settings/tabs/AniDBSettings';
 import ApiKeys from '@/pages/settings/tabs/ApiKeys';
 import CollectionSettings from '@/pages/settings/tabs/CollectionSettings';
 import GeneralSettings from '@/pages/settings/tabs/GeneralSettings';
-import HashingAndReleaseSettings from '@/pages/settings/tabs/HashingAndReleaseSettings';
+import HashingSettings from '@/pages/settings/tabs/HashingSettings';
 import ImportSettings from '@/pages/settings/tabs/ImportSettings';
 import IntegrationsSettings from '@/pages/settings/tabs/IntegrationsSettings';
 import MetadataSettings from '@/pages/settings/tabs/MetadataSettings';
+import PluginConfigurationSettings from '@/pages/settings/tabs/PluginConfigurationSettings';
 import PluginManagementSettings from '@/pages/settings/tabs/PluginManagementSettings';
+import ReleaseManagementSettings from '@/pages/settings/tabs/ReleaseManagementSettings';
+import ReleaseSettings from '@/pages/settings/tabs/ReleaseSettings';
 import ScheduledActionsSettings from '@/pages/settings/tabs/ScheduledActionsSettings';
 import UserManagementSettings from '@/pages/settings/tabs/UserManagementSettings';
 import StatusPage from '@/pages/StatusPage';
@@ -72,12 +80,14 @@ const router = sentryCreateBrowserRouter(
         <Route path="index.html" element={<Navigate to="/webui" replace />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="status" element={<StatusPage />} />
+        <Route path="plugin-management" element={<PluginManagementPage />} />
         <Route path="firstrun" element={<FirstRunPage />}>
           <Route index element={<Navigate to="acknowledgement" replace />} />
           <Route path="acknowledgement" element={<Acknowledgement />} />
           <Route path="local-account" element={<LocalAccount />} />
           <Route path="anidb-account" element={<AniDBAccount />} />
           <Route path="metadata-sources" element={<MetadataSources />} />
+          <Route path="plugins" element={<Plugins />} />
           <Route path="start-server" element={<StartServer />} />
           <Route path="managed-folders" element={<ManagedFolders />} />
           <Route path="data-collection" element={<DataCollection />} />
@@ -92,6 +102,7 @@ const router = sentryCreateBrowserRouter(
         >
           <Route index element={<Navigate to="dashboard" />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="airing-schedule" element={<AiringSchedule />} />
           <Route path="utilities">
             <Route index element={<Navigate to="unrecognized" replace />} />
             <Route path="unrecognized" element={<Navigate to="files" replace />} />
@@ -132,19 +143,23 @@ const router = sentryCreateBrowserRouter(
             <Route index element={<Navigate to="general" replace />} />
             <Route path="general" element={<GeneralSettings />} />
             <Route path="import" element={<ImportSettings />} />
-            <Route path="hashing-release" element={<HashingAndReleaseSettings />} />
+            <Route path="hashing" element={<HashingSettings />} />
+            <Route path="releases" element={<ReleaseSettings />} />
             <Route path="anidb" element={<AniDBSettings />} />
             <Route path="metadata" element={<MetadataSettings />} />
+            <Route path="airing-schedule" element={<AiringScheduleSettings />} />
             <Route path="collection" element={<CollectionSettings />} />
             <Route path="integrations" element={<IntegrationsSettings />} />
             <Route path="scheduled-actions" element={<ScheduledActionsSettings />} />
+            <Route path="release-management" element={<ReleaseManagementSettings />} />
             <Route path="plugin-management">
               <Route index element={<Navigate to="installed" replace />} />
               <Route path=":section" element={<PluginManagementSettings />} />
             </Route>
             <Route path="user-management" element={<UserManagementSettings />} />
             <Route path="api-keys" element={<ApiKeys />} />
-            <Route path="plugin/config/:pluginId/:pageId" element={<PluginPageEmbed />} />
+            <Route path="plugin/page/:pluginId/:pageId" element={<PluginPageEmbed />} />
+            <Route path="plugin/config/:configId" element={<PluginConfigurationSettings />} />
           </Route>
         </Route>
       </Route>
@@ -153,15 +168,22 @@ const router = sentryCreateBrowserRouter(
 );
 
 const Router = () => {
+  const dispatch = useDispatch();
   const apikey = useSelector(state => state.apiSession.apikey);
   const webuiPreviewTheme = useSelector(state => state.misc.webuiPreviewTheme);
 
   // Settings rejects every apikey until the server has started, so it is not requested before then.
   const isServerStarted = useServerStatusQuery().data?.State === 'Started';
+  const setupToken = useSelector(state => state.setupToken.token);
   const settingsQuery = useSettingsQuery(!!apikey && isServerStarted);
   const { theme } = settingsQuery.data.WebUI_Settings;
   const bodyRef = useRef<HTMLDivElement>(null);
   const [bodyVisible, setBodyVisible] = useState(false);
+
+  // The setup token only counts in setup and failure mode; once the server has started, the user signs in.
+  useEffect(() => {
+    if (isServerStarted && setupToken) dispatch(clearSetupToken());
+  }, [dispatch, isServerStarted, setupToken]);
 
   useEffect(() => {
     document.body.className = `${apikey === '' ? getStoredTheme() : (webuiPreviewTheme || theme)} theme-shoko-gray`;

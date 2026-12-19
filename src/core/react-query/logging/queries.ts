@@ -3,12 +3,18 @@ import { HttpTransportType, HubConnectionBuilder, JsonHubProtocol, LogLevel } fr
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { axios } from '@/core/axios';
-import queryClient from '@/core/react-query/queryClient';
+import queryClient, { invalidateQueries } from '@/core/react-query/queryClient';
 import { useSelector } from '@/core/store';
 
-import type { LogEventType, LogReadResultType, LogsSearchParamsType } from '@/core/react-query/logging/types';
+import type {
+  LogEventType,
+  LogFileType,
+  LogReadResultType,
+  LogsSearchParamsType,
+} from '@/core/react-query/logging/types';
 
 const logsQueryKey = ['logs'];
+const logFilesQueryKey = ['logs', 'files'];
 
 const useLogsSubscription = () => {
   const apikey = useSelector(state => state.apiSession.apikey);
@@ -17,7 +23,7 @@ const useLogsSubscription = () => {
     const connectionLogHub = '/signalr/logging';
     const protocol = new JsonHubProtocol();
     // oxlint-disable-next-line no-bitwise -- allow the transport to fall back to LongPolling if it needs to
-    const transport = HttpTransportType.WebSockets | HttpTransportType.LongPolling;
+    const transport: HttpTransportType = HttpTransportType.WebSockets | HttpTransportType.LongPolling;
     const options = {
       transport,
       logMessageContent: true,
@@ -74,23 +80,37 @@ export const useLogsQuery = () => {
   });
 };
 
-export const useLogsSearchQuery = ({ levels, search }: LogsSearchParamsType) => {
+export const useLogFilesQuery = () =>
+  useQuery<LogFileType[]>({
+    queryKey: logFilesQueryKey,
+    queryFn: () => axios.get('Logging/File'),
+  });
+
+export const useLogsSearchQuery = ({ file, levels, search }: LogsSearchParamsType) => {
+  const fileId = file?.ID;
   // Sets serialize to {} in the query key hash, so derive a stable, content-sensitive string instead.
   // Sorted so any chip-toggle order produces the same key.
   const levelKey = [...levels].sort().join(',');
   return useInfiniteQuery<LogReadResultType>({
-    queryKey: ['logs', 'search', { search, levels: levelKey }],
-    queryFn: ({ pageParam }) =>
-      axios.get('Logging/Range/Read', {
-        params: {
-          offset: pageParam,
-          limit: 100,
-          descending: false,
-          // Server expects a comma-separated list of LogLevel names; omitted params are inactive filters.
-          level: levelKey || undefined,
-          message: search || undefined,
-        },
-      }),
+    queryKey: ['logs', 'search', { fileId, search, levels: levelKey }],
+    queryFn: async ({ pageParam }) => {
+      try {
+        return await axios.get(fileId ? `Logging/File/${fileId}/Read` : 'Logging/Range/Read', {
+          params: {
+            offset: pageParam,
+            limit: 100,
+            descending: false,
+            // Server expects a comma-separated list of LogLevel names; omitted params are inactive filters.
+            level: levelKey || undefined,
+            message: search || undefined,
+          },
+        });
+      } catch (error) {
+        // A file's ID changes when the server compresses it, so the list may be out of date.
+        if (fileId) invalidateQueries(logFilesQueryKey);
+        throw error;
+      }
+    },
     getNextPageParam: lastPage => lastPage.NextOffset ?? undefined,
     initialPageParam: 0,
   });

@@ -188,11 +188,25 @@ describe('getWidgetKind', () => {
     expect(getWidgetKind(PAIR)).toBe('multiPair');
   });
 
-  it('classifies multi-capable expressions as multi (via PossibleParameters or a Number Parameter)', () => {
+  it('classifies multi-capable expressions as multi (via PossibleParameters or any Parameter)', () => {
     expect(getWidgetKind(MULTI)).toBe('multi');
     expect(getWidgetKind(MULTI_NUMBER)).toBe('multi');
-    // Parameter: 'Number' alone (no PossibleParameters) also selects the multi widget.
+    // A Parameter without PossibleParameters (free text) also selects the multi widget.
     expect(getWidgetKind(makeEntry('InYear', { Parameter: 'Number' }))).toBe('multi');
+    expect(getWidgetKind(makeEntry('HasCharacter', { Parameter: 'String' }))).toBe('multi');
+  });
+
+  it('classifies two-parameter expressions without pairs as multiPair', () => {
+    expect(
+      getWidgetKind(
+        makeEntry('HasCharacterWithAppearance', {
+          Parameter: 'String',
+          PossibleSecondParameters: ['MainCharacter', 'Cameo'],
+          SecondParameter: 'String',
+        }),
+      ),
+    )
+      .toBe('multiPair');
   });
 
   it('classifies plain expressions as boolean', () => {
@@ -803,11 +817,19 @@ describe('parseFilterTree', () => {
       });
     });
 
-    it('folds tag siblings regardless of operator, so Or-joined tags rebuild as And (documented lossiness)', () => {
-      const condition = orCond(expr('HasTag', 'Space'), expr('HasTag', '4-koma manga'));
-      const tree = parseFilterTree(condition, CATALOG);
-      expect(tree!.children.length).toBe(1);
-      expect(buildFilterTree(tree)).toEqual(andCond(expr('HasTag', 'Space'), expr('HasTag', '4-koma manga')));
+    it('keeps Or-joined tags as separate leaves, since a tag leaf always means And', () => {
+      const tree = parseFilterTree(orCond(expr('HasTag', 'Space'), expr('HasTag', '4-koma manga')), CATALOG);
+      const group = tree!.children[0] as GroupNode;
+      expect(group.operator).toBe('Or');
+      expect(group.children.map(child => child.kind)).toEqual(['leaf', 'leaf']);
+    });
+
+    it('wraps a negated tag chain in a negated group so the Not stays visible', () => {
+      const tree = parseFilterTree(notCond(andCond(expr('HasTag', 'Space'), expr('HasTag', '4-koma manga'))), CATALOG);
+      const group = tree!.children[0] as GroupNode;
+      expect(group.negate).toBe(true);
+      expect(group.children).toHaveLength(1);
+      expect((group.children[0] as LeafNode).negate).toBe(false);
     });
   });
 });
@@ -935,6 +957,25 @@ describe('buildFilterTree', () => {
       [
         'folded tags under And with negated group',
         notCond(andCond(expr('HasTag', 'Space'), expr('HasTag', '4-koma manga'))),
+      ],
+      [
+        'Or-joined tags next to an Or-joined multiPair',
+        orCond(
+          orCond(exprPair('InSeason', '2010', 'Winter'), exprPair('InSeason', '2023', 'Fall')),
+          orCond(expr('HasTag', 'Space'), orCond(expr('HasTag', '4-koma manga'), expr('HasTag', '18 restricted'))),
+        ),
+      ],
+      [
+        'Or-joined excluded tags',
+        orCond(notCond(expr('HasTag', 'Space')), notCond(expr('HasTag', '18 restricted'))),
+      ],
+      [
+        'multi Or chain inside an And chain of the same expression',
+        andCond(orCond(expr('InYear', '1968'), expr('InYear', '1984')), expr('InYear', '1986')),
+      ],
+      [
+        'multi And chain inside an Or chain of the same expression',
+        orCond(andCond(expr('HasAnimeType', 'TV'), expr('HasAnimeType', 'OVA')), expr('HasAnimeType', 'Movie')),
       ],
       ['multi with one negated sibling', andCond(expr('HasAnimeType', 'TV'), notCond(expr('HasAnimeType', 'Movie')))],
       [

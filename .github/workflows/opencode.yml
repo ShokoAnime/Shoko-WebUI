@@ -31,10 +31,10 @@ jobs:
           persist-credentials: false
 
       - name: Install pnpm and Node.js
-        uses: pnpm/setup@v1
+        uses: pnpm/setup@v3
         with:
-          version: 11
-          runtime: node@24
+          version: 12
+          runtime: node@26
           cache: true
 
       - name: Run OpenCode
@@ -42,4 +42,4 @@ jobs:
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
         with:
-          model: opencode-go/deepseek-v4-pro
+          model: opencode-go/deepseek-v4.1-flash

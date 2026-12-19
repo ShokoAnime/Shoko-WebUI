@@ -1,6 +1,7 @@
 import { isEmpty, merge, toNumber } from 'lodash';
 
 import { webuiSettingsPatches } from '@/core/patches';
+import { OFFLINE_IMPORTER_RELEASE_PROVIDER_ID } from '@/core/releaseProviders';
 
 import type { SupportedLanguagesResponseType } from '@/core/react-query/settings/types';
 import type { SettingsServerType, SettingsType, WebUISettingsType } from '@/core/types/api/settings';
@@ -261,11 +262,16 @@ export const initialSettings: SettingsType = {
     notifications: true,
     settingsRevision: 0,
     theme: 'theme-shoko-gray',
+    useCompactHeader: false,
     toastPosition: 'bottom-right',
     updateChannel: 'Auto',
     serverUpdateChannel: 'Auto',
     layout: initialLayout,
-    releaseInfoProviders: [],
+    releaseInfoProviders: [{ id: OFFLINE_IMPORTER_RELEASE_PROVIDER_ID, enabled: true }],
+    linkWithProviders: {
+      view: 'cards',
+      order: 'series',
+    },
     collection: {
       view: 'poster',
       poster: {
@@ -311,6 +317,15 @@ export const initialSettings: SettingsType = {
       recentlyImportedSeriesCount: 20,
       recentlyImportedView: 'episodes',
       upcomingAnimeView: 'collection',
+    },
+    airingSchedule: {
+      oldestSeasonYear: null,
+      recentlyAired: {
+        enabled: false,
+        hours: 12,
+      },
+      sections: null,
+      episodeTypes: null,
     },
   },
   FirstRun: false,

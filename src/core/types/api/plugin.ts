@@ -1,3 +1,4 @@
+import type { ConfigurationInfoType } from '@/core/types/api/configuration';
 import type { ReleaseChannelValues } from '@/core/types/api/init';
 
 export type PackageThumbnailInfoType = {
@@ -29,8 +30,12 @@ export type PluginInfoType = {
   IsActive: boolean;
   RestartPending: boolean;
   CanLoad: boolean;
+  CannotLoadReason?: string | null;
+  HasFailed: boolean;
+  FailureReason?: string | null;
   CanUninstall: boolean;
   CanEnableOrDisable: boolean;
+  Configuration?: Omit<ConfigurationInfoType, 'Plugin'> | null;
   ContainingDirectory?: string;
   DLLs: string[];
 };

@@ -55,7 +55,8 @@ export default defineConfig(async () => {
             groups: [
               {
                 name: 'vendor',
-                test: /node_modules/,
+                // Monaco stays out so it is only downloaded when a code editor is opened.
+                test: id => id.includes('node_modules') && !id.includes('monaco'),
               },
             ]
           }
@@ -77,7 +78,7 @@ export default defineConfig(async () => {
 async function setupEnv(isDebug) {
   const gitHash = childProcess.execSync("git log --pretty=format:'%h' -n 1").toString().replace(/["']/g, '');
   const appVersion = pkg.version;
-  const minimumServerVersion = '6.0.0-dev.503';
+  const minimumServerVersion = '6.0.0-dev.552';
 
   process.env.VITE_GITHASH = gitHash;
   process.env.VITE_APPVERSION = appVersion;

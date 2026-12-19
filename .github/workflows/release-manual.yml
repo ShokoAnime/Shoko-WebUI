@@ -26,27 +26,25 @@ jobs:
     name: Build & release
 
     steps:
-      - name: Check version format for prerelease
-        uses: actions-ecosystem/action-regex-match@v2
-        id: regex-match1
-        with:
-          text: ${{ github.event.inputs.version }}
-          regex: '^\d+\.\d+\.\d+-dev\.\d+$'
-        if: ${{ github.event.inputs.prerelease == 'true' }}
-
-      - name: Check version format for stable release
-        uses: actions-ecosystem/action-regex-match@v2
-        id: regex-match2
-        with:
-          text: ${{ github.event.inputs.version }}
-          regex: '^\d+\.\d+\.\d+$'
-        if: ${{ github.event.inputs.prerelease == 'false' }}
-
-      - name: Fail if version format is incorrect
+      - name: Validate version format
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+          PRERELEASE: ${{ github.event.inputs.prerelease }}
         run: |
-          echo -e "::error::Incorrect version format\nPrerelease version format example: 2.0.0-dev.0\nStable version format example: 2.0.0"
-          exit 1
-        if: ${{ steps.regex-match1.outputs.match == '' && steps.regex-match2.outputs.match == '' }}
+          if [ "$PRERELEASE" = "true" ]; then
+            pattern='^[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$'
+            example='2.0.0-dev.0'
+          elif [ "$PRERELEASE" = "false" ]; then
+            pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
+            example='2.0.0'
+          else
+            echo "::error::Invalid prerelease value: '$PRERELEASE' (expected 'true' or 'false')"
+            exit 1
+          fi
+          if ! [[ "$VERSION" =~ $pattern ]]; then
+            echo "::error::Incorrect version format: '$VERSION' (expected example: $example)"
+            exit 1
+          fi
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -63,10 +61,10 @@ jobs:
         run: echo "tag=$(git describe --tags --abbrev=0)" >> $GITHUB_OUTPUT
 
       - name: Install pnpm and Node.js
-        uses: pnpm/setup@v1
+        uses: pnpm/setup@v3
         with:
-          version: 11
-          runtime: node@24
+          version: 12
+          runtime: node@26
           cache: true
 
       - name: Format Check

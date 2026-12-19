@@ -5,7 +5,7 @@ import TransitionDiv from '@/components/TransitionDiv';
 import { useSetDefaultUserMutation } from '@/core/react-query/init/mutations';
 import { useDefaultUserQuery } from '@/core/react-query/init/queries';
 import { setSaved as setFirstRunSaved, setUser as setUserState } from '@/core/slices/firstrun';
-import { useDispatch } from '@/core/store';
+import { useDispatch, useSelector } from '@/core/store';
 import toast from '@/core/toast';
 import useNavigateVoid from '@/hooks/useNavigateVoid';
 import useSyncedState from '@/hooks/useSyncedState';
@@ -20,7 +20,9 @@ const LocalAccount = () => {
 
   const { isPending: createUserPending, mutate: createUser } = useSetDefaultUserMutation();
   const defaultUserQuery = useDefaultUserQuery();
-  const [user, setUser] = useSyncedState(defaultUserQuery.data ?? DEFAULT_USER);
+  const storedUser = useSelector(state => state.firstrun.user);
+  // The account entered earlier wins: the server forgets it on a restart.
+  const [user, setUser] = useSyncedState(storedUser.Username ? storedUser : defaultUserQuery.data ?? DEFAULT_USER);
 
   const handleSave = (event?: SubmitEvent) => {
     if (event) event.preventDefault();

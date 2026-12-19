@@ -1,7 +1,7 @@
 minimumReleaseAge: 1440
-overrides: {}
+overrides:
+  cross-spawn@^7: ^7.1.2
 allowBuilds:
-  '@sentry/cli': true
   dprint: true
   esbuild: true
   unrs-resolver: true

@@ -1,4 +1,4 @@
-import type { ChangeEvent, ChangeEventHandler, KeyboardEventHandler, ReactNode } from 'react';
+import type { ChangeEvent, ChangeEventHandler, FocusEventHandler, KeyboardEventHandler, ReactNode } from 'react';
 
 import toast from '@/core/toast';
 
@@ -18,6 +18,9 @@ type Props = {
   max?: number;
   // Number inputs are integer-only by default; set this to allow decimal values.
   allowFloat?: boolean;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
+  // Leaves the typed text alone, for callers that apply `min`, `max` and rounding themselves.
+  keepTypedValue?: boolean;
 };
 
 const InputSmall = (props: Props) => {
@@ -28,8 +31,10 @@ const InputSmall = (props: Props) => {
     className,
     disabled,
     id,
+    keepTypedValue,
     max,
     min,
+    onBlur,
     onChange,
     onKeyUp,
     placeholder,
@@ -38,23 +43,16 @@ const InputSmall = (props: Props) => {
     value,
   } = props;
 
-  const defineOwn = (target: object, name: string, ownValue: unknown) => {
-    Object.defineProperty(target, name, { value: ownValue, writable: true, enumerable: true, configurable: true });
-  };
-
-  const withValue = (event: ChangeEvent<HTMLInputElement>, nextValue: string) => {
-    // Prototype-preserving clone of the DOM target; own properties are defined (not
-    // assigned) so the accessors on the prototype chain (React's value tracker,
-    // native valueAsNumber) are shadowed instead of invoked ("Illegal invocation").
-    const target = Object.create(event.target) as HTMLInputElement;
-    defineOwn(target, 'value', nextValue);
-    defineOwn(target, 'valueAsNumber', nextValue === '' ? Number.NaN : Number(nextValue));
-
-    return { ...event, target } as ChangeEvent<HTMLInputElement>;
+  // The value is rewritten on the input itself: callers also read `id`, `type`, etc. from the
+  // target, and those accessors throw on a copy of a DOM element.
+  const changeWithValue = (event: ChangeEvent<HTMLInputElement>, nextValue: number) => {
+    const input = event.target;
+    input.value = nextValue.toString();
+    onChange(event);
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (type !== 'number') {
+    if (type !== 'number' || keepTypedValue) {
       onChange(event);
       return;
     }
@@ -70,17 +68,22 @@ const InputSmall = (props: Props) => {
 
     if (max !== undefined && nextValue > max) {
       toast.info(`Value cannot be greater than ${max}!`);
-      onChange(withValue(event, max.toString()));
+      changeWithValue(event, max);
       return;
     }
 
     if (min !== undefined && nextValue < min) {
       toast.info(`Value cannot be less than ${min}!`);
-      onChange(withValue(event, min.toString()));
+      changeWithValue(event, min);
       return;
     }
 
-    onChange(nextValue === valueAsNumber ? event : withValue(event, nextValue.toString()));
+    if (nextValue !== valueAsNumber) {
+      changeWithValue(event, nextValue);
+      return;
+    }
+
+    onChange(event);
   };
 
   return (
@@ -92,6 +95,7 @@ const InputSmall = (props: Props) => {
         placeholder={placeholder ?? ''}
         value={value}
         onChange={handleChange}
+        onBlur={onBlur}
         onKeyUp={onKeyUp}
         autoFocus={autoFocus}
         disabled={disabled}

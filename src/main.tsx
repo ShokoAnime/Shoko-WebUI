@@ -17,6 +17,10 @@ if (!isDebug()) {
     ignoreErrors: [
       'mt().navigator.clipboard.write',
       /^Canceled$/,
+      // Firefox rejecting history.replaceState from react-router's setSearchParams; unhandled inside the library
+      /^The operation is insecure\.$/,
+      // SignalR's own negotiate timeout aborting its fetch (Chrome wording); start failures are already handled in signalr.ts
+      /^signal is aborted without reason$/,
     ],
     integrations: [
       Sentry.reactRouterV7BrowserTracingIntegration({
@@ -39,6 +43,20 @@ if (!isDebug()) {
     tracesSampleRate: 0.1,
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 1.0,
+    // Keep the restrictive v10 baseline; v11 collects these categories by default.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: {
+        request: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+        response: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+      },
+      httpBodies: [],
+      urlQueryParams: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      graphQL: { document: false, variables: false },
+    },
   });
 }
 
