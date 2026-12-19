@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.19",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.19/Shoko-WebUI-v2.6.2-dev.19.zip",
+      "checksum": "sha256:4bf243b3366960711d92671c07ec26805fcdcf5f15a4b63f373de9e7dae9bf8f",
+      "commit": "1223fddbe606bfd58e748a28eac51dd1174a16d8",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* chore(deps): upgrade Node runtime to 26, bump dependencies, and modernize CI workflows by @harshithmohan in https://github.com/ShokoAnime/Shoko-WebUI/pull/1558\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.18...v2.6.2-dev.19\n"
+    },
+    {
       "version": "2.6.2-dev.18",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.18/Shoko-WebUI-v2.6.2-dev.18.zip",
