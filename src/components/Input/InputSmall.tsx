@@ -89,7 +89,7 @@ const InputSmall = (props: Props) => {
   return (
     <>
       <input
-        className={`${className} h-8 appearance-none rounded-lg border border-panel-border bg-panel-input text-sm transition ease-in-out focus:shadow-none focus:ring-2 focus:ring-panel-icon-action focus:outline-hidden focus:ring-inset`}
+        className={`${className} h-8 appearance-none rounded-lg border border-panel-border bg-panel-input text-sm transition ease-in-out focus:shadow-none focus:ring-2 focus:ring-panel-icon-action focus:outline-hidden focus:ring-inset disabled:cursor-not-allowed disabled:opacity-65`}
         id={id}
         type={type}
         placeholder={placeholder ?? ''}
