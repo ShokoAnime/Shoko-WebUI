@@ -12,9 +12,11 @@ import DnDList from '@/components/DnDList/DnDList';
 import Button from '@/components/Input/Button';
 import Checkbox from '@/components/Input/Checkbox';
 import InsetPanel from '@/components/Panels/InsetPanel';
+import ReleaseProviderAvailability from '@/components/Settings/ReleaseProviderAvailability';
 import SettingsDivider from '@/components/Settings/SettingsDivider';
 import SettingsHeader from '@/components/Settings/SettingsHeader';
 import SettingsSection from '@/components/Settings/SettingsSection';
+import { invalidateQueries } from '@/core/react-query/queryClient';
 import { useUpdateReleaseInfoProvidersMutation } from '@/core/react-query/release-info/mutations';
 import { useReleaseInfoProvidersQuery } from '@/core/react-query/release-info/queries';
 import { usePatchSettingsMutation } from '@/core/react-query/settings/mutations';
@@ -135,6 +137,12 @@ const ReleaseSettings = () => {
     }
   };
 
+  const handleConfigClose = () => {
+    setConfigProviderId(undefined);
+    // Saving a configuration can change a provider's availability. A refetch resets the drafts, so keep unsaved ones.
+    if (!unsavedChanges) invalidateQueries(['release-info', 'providers']);
+  };
+
   useToggleModalKeybinds(!showProviderInfoModal && !configProviderId, 'primary');
 
   if (!initialized) {
@@ -170,9 +178,10 @@ const ReleaseSettings = () => {
                     label={
                       <>
                         <div className="flex items-center">
-                          {provider.Name}
+                          <span>{provider.Name}</span>
                           &nbsp;
                           <span className="text-xs opacity-65">{provider.Plugin.Name}</span>
+                          <ReleaseProviderAvailability availability={provider.Availability} />
                         </div>
 
                         <div className="flex items-center gap-x-1">
@@ -223,9 +232,10 @@ const ReleaseSettings = () => {
                     label={
                       <>
                         <div className="flex items-center">
-                          {provider.Name}
+                          <span>{provider.Name}</span>
                           &nbsp;
                           <span className="text-xs opacity-65">{provider.Plugin.Name}</span>
+                          <ReleaseProviderAvailability availability={provider.Availability} manual />
                         </div>
 
                         <div className="flex items-center gap-x-1">
@@ -280,7 +290,7 @@ const ReleaseSettings = () => {
 
       <ProviderInfoModal />
       <ProviderConfigurationModal
-        onClose={() => setConfigProviderId(undefined)}
+        onClose={handleConfigClose}
         provider={[...providers, ...webuiProviders].find(provider => provider.ID === configProviderId)}
       />
     </>
