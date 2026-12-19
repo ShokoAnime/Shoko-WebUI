@@ -44,6 +44,12 @@ export const mergeReleaseInfo = (incoming: ReleaseInfoType, original: ReleaseInf
     }
   });
 
+/** An even share of an episode for the part at `index` of `count`. */
+export const getSplitPercentageRange = (index: number, count: number) => ({
+  PercentageStart: Math.round((index * 100) / count),
+  PercentageEnd: Math.round(((index + 1) * 100) / count),
+});
+
 const createLinksFromFiles = (files: FileType[], providers: ManualLinkProviderType[]) => {
   const sortedFiles = files.toSorted((fileA, fileB) => {
     let locationA = (fileA.Locations.find(loc => loc.IsAccessible) ?? fileA.Locations[0])?.RelativePath ?? '';

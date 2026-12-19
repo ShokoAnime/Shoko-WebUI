@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useImmer } from 'use-immer';
 
 import { detectShow, findMostCommonShowName } from '@/core/utilities/auto-match-logic';
-import { AUTO_MATCH_EPISODE_ID } from '@/core/utilities/releaseInfoHelpers';
+import { AUTO_MATCH_EPISODE_ID, getSplitPercentageRange } from '@/core/utilities/releaseInfoHelpers';
 
 import type { ReleaseGroupType, ReleaseInfoType } from '@/core/types/api/file';
 import type { ManualLinkType, RangeFillType, TouchableField } from '@/core/types/utilities/link-files-with-providers';
@@ -76,18 +76,21 @@ const useReleaseInfoForm = (selectedLinks: ManualLinkType[], show: boolean) => {
         : [AUTO_MATCH_EPISODE_ID];
     }
 
-    // Files sharing their episodes in parts start split, in the order of their parts; the links are already sorted
-    // by path, which breaks the ties
+    // Parts are listed in their current order; the links are already sorted by path, which breaks the ties
+    const sortedLinks = selectedLinks.toSorted((linkA, linkB) =>
+      (linkA.release.CrossReferences[0]?.PercentageStart ?? 0)
+      - (linkB.release.CrossReferences[0]?.PercentageStart ?? 0)
+    );
+    const partOrder = sortedLinks.map(link => link.id);
+    // Start split only if that is what the files already are, so it never shows ranges they don't have
     const isSplit = isBulk && !hasDifferentEpisodes
-      && selectedLinks.every(link =>
-        link.release.CrossReferences.some(xref => xref.PercentageStart !== 0 || xref.PercentageEnd !== 100)
-      );
-    const partOrder = selectedLinks
-      .toSorted((linkA, linkB) =>
-        (linkA.release.CrossReferences[0]?.PercentageStart ?? 0)
-        - (linkB.release.CrossReferences[0]?.PercentageStart ?? 0)
-      )
-      .map(link => link.id);
+      && sortedLinks.every((link, index) => {
+        const range = getSplitPercentageRange(index, sortedLinks.length);
+        return link.release.CrossReferences.length > 0
+          && link.release.CrossReferences.every(xref =>
+            xref.PercentageStart === range.PercentageStart && xref.PercentageEnd === range.PercentageEnd
+          );
+      });
 
     const hasDifferentSource = isBulk && !allSame(link => link.Source);
     const hasDifferentVersion = isBulk && !allSame(link => link.Version);

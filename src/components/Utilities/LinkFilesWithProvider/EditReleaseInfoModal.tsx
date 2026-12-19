@@ -23,7 +23,11 @@ import { useSeriesAniDBEpisodesQuery, useSeriesAniDBQuery } from '@/core/react-q
 import toast from '@/core/toast';
 import { extractFileNameFromPath } from '@/core/util';
 import { getEpisodePrefix } from '@/core/utilities/getEpisodePrefix';
-import { AUTO_MATCH_EPISODE_ID, RANGE_FILL_EPISODE_ID } from '@/core/utilities/releaseInfoHelpers';
+import {
+  AUTO_MATCH_EPISODE_ID,
+  RANGE_FILL_EPISODE_ID,
+  getSplitPercentageRange,
+} from '@/core/utilities/releaseInfoHelpers';
 import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
 import useReleaseInfoForm from '@/hooks/utilities/useReleaseInfoForm';
 
@@ -114,12 +118,6 @@ const Title = ({ selectedLinks }: { selectedLinks: ManualLinkType[] }) => {
 };
 
 const FULL_PERCENTAGE_RANGE = { PercentageStart: 0, PercentageEnd: 100 };
-
-// An even share of an episode for the part at `index` of `count`
-const getSplitPercentageRange = (index: number, count: number) => ({
-  PercentageStart: Math.round((index * 100) / count),
-  PercentageEnd: Math.round(((index + 1) * 100) / count),
-});
 
 const buildConcreteEpisodeOptions = (episodes: AniDBEpisodeType[], selectedEpisodeIds: number[], rowIdx: number) =>
   map(episodes, episode => ({
