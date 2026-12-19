@@ -1,3 +1,4 @@
+import type { ConfigurationInfoType } from '@/core/types/api/configuration';
 import type { PluginInfoType } from '@/core/types/api/plugin';
 
 export type UpdateReleaseInfoProvidersType = {
@@ -13,6 +14,6 @@ export type ReleaseProviderInfoType = {
   Description?: string;
   Priority: number;
   IsEnabled: boolean;
-  Configuration?: object;
+  Configuration?: ConfigurationInfoType | null;
   Plugin: PluginInfoType;
 };

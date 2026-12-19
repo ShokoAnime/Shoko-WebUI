@@ -5,6 +5,8 @@ import {
   appendKeyPath,
   appendMemberPath,
   applyResultPatch,
+  describeValidationErrors,
+  describeValidationMessage,
   findEnumMember,
   findOption,
   getElementAtPath,
@@ -12,6 +14,7 @@ import {
   getEnumChoices,
   getFormLevelErrors,
   getOptionsPath,
+  getRefusalFieldErrors,
   getRefusalMessages,
   getRelativeValue,
   getRowText,
@@ -338,6 +341,8 @@ describe('getElementAtPath and getFormLevelErrors', () => {
       Rows: element('list', { Item: element('section-container', { Items: { Title: element('string') } }) }),
       Weights: element('record', { Item: element('integer') }),
       Secret: element('string', { Visibility: { ...shown, Default: 'hidden' } }),
+      Locked: element('string', { Visibility: { ...shown, Default: 'read-only' } }),
+      Script: element('code-editor'),
       Expert: element('section-container', {
         Items: { Depth: element('integer') },
         Visibility: { ...shown, Advanced: true },
@@ -359,13 +364,30 @@ describe('getElementAtPath and getFormLevelErrors', () => {
 
   it('keeps only the errors no field can show', () => {
     const errors = { Name: ['a'], Missing: ['b'], Nested: ['c'], 'Rows[0].Title': ['d'], '': ['e'] };
-    expect(getFormLevelErrors(errors, root, {}, {}, false)).toEqual({ Missing: ['b'], Nested: ['c'], '': ['e'] });
+    expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: false })).toEqual({
+      Missing: ['b'],
+      Nested: ['c'],
+      '': ['e'],
+    });
   });
 
   it('keeps the errors of fields that are not on screen', () => {
     const errors = { Secret: ['a'], 'Expert.Depth': ['b'] };
-    expect(getFormLevelErrors(errors, root, {}, {}, false)).toEqual(errors);
-    expect(getFormLevelErrors(errors, root, {}, {}, true)).toEqual({ Secret: ['a'] });
+    expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: false })).toEqual(errors);
+    expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: true })).toEqual({ Secret: ['a'] });
+  });
+
+  it('keeps the errors of members the host names, and of what is inside them', () => {
+    const errors = { Name: ['a'], 'Rows[0].Title': ['b'] };
+    const view = { hiddenMembers: ['Rows'], showAdvanced: false };
+    expect(getFormLevelErrors(errors, root, {}, {}, view)).toEqual({ 'Rows[0].Title': ['b'] });
+  });
+
+  it('keeps the errors of fields the host leaves out', () => {
+    const errors = { Locked: ['a'], Script: ['b'] };
+    expect(getFormLevelErrors(errors, root, {}, {}, { showAdvanced: false })).toEqual({});
+    const view = { hideCodeEditors: true, hideReadOnly: true, showAdvanced: false };
+    expect(getFormLevelErrors(errors, root, {}, {}, view)).toEqual(errors);
   });
 });
 
@@ -383,6 +405,17 @@ describe('server-listed options', () => {
     expect(findOption(options, '8000')?.Label).toBe('Web');
     expect(findOption(options, 'Shoko.Server')?.Label).toBe('Shoko Core');
     expect(findOption(options, 'Uninstalled.Plugin')).toBeUndefined();
+  });
+
+  it('matches a structured value whatever the order of its keys', () => {
+    const options = [{ Label: 'Pair', Value: { Left: 1, Right: 2 } }];
+    expect(findOption(options, { Right: 2, Left: 1 })?.Label).toBe('Pair');
+  });
+
+  it('reads the field errors out of a validation problem only', () => {
+    expect(getRefusalFieldErrors({ errors: { Name: ['Too short.'] } })).toEqual({ Name: ['Too short.'] });
+    expect(getRefusalFieldErrors('Nope')).toBeNull();
+    expect(getRefusalFieldErrors({ errors: 'Nope' })).toBeNull();
   });
 
   it('reads the reason out of a refused request', () => {
@@ -450,5 +483,33 @@ describe('parseNumberText', () => {
   it('gives nothing for text that is not a number yet', () => {
     expect(parseNumberText('', false)).toBeUndefined();
     expect(parseNumberText('-', false)).toBeUndefined();
+  });
+});
+
+describe('action parameter validation messages', () => {
+  const message = { Kind: 'string', Label: 'Message', MinLength: 3, MaxLength: null } as unknown as UiElementType;
+
+  it('words the schema validator keywords from the element constraints', () => {
+    expect(describeValidationMessage('Property Required', message)).toBe('This field is required.');
+    expect(describeValidationMessage('String Too Short', message)).toBe('Must be at least 3 characters.');
+    expect(describeValidationMessage('String Too Short', { ...message, MinLength: 1 } as UiElementType)).toBe(
+      'Must be at least 1 character.',
+    );
+    expect(describeValidationMessage('Not In Enumeration', message)).toBe('Choose one of the listed values.');
+  });
+
+  it('falls back to the keyword it does not know', () => {
+    expect(describeValidationMessage('Refused on request.', message)).toBe('Refused on request.');
+    expect(describeValidationMessage('String Too Short', undefined)).toBe('Too short.');
+  });
+
+  it('describes each error under the member it came for', () => {
+    const root = { Kind: 'section-container', Items: { Message: message } } as unknown as UiElementType;
+    expect(describeValidationErrors({ Message: ['String Too Short'], Other: ['Property Required'] }, root, {})).toEqual(
+      {
+        Message: ['Must be at least 3 characters.'],
+        Other: ['This field is required.'],
+      },
+    );
   });
 });

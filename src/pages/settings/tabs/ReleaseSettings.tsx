@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { mdiInformationVariantCircleOutline, mdiLoading } from '@mdi/js';
+import { mdiCog, mdiInformationVariantCircleOutline, mdiLoading } from '@mdi/js';
 import Icon from '@mdi/react';
 import { produce } from 'immer';
 import { isEqual } from 'lodash';
 import { useDebounceValue } from 'usehooks-ts';
 
+import ProviderConfigurationModal from '@/components/Dialogs/ProviderConfigurationModal';
 import ProviderInfoModal from '@/components/Dialogs/ProviderInfoModal';
 import DnDList from '@/components/DnDList/DnDList';
 import Button from '@/components/Input/Button';
@@ -50,6 +51,7 @@ const ReleaseSettings = () => {
   const dispatch = useDispatch();
   const { initialized, providers, webuiProviders } = useSelector(state => state.settings.release);
   const { show: showProviderInfoModal } = useSelector(state => state.modals.providerInfo);
+  const [configProviderId, setConfigProviderId] = useState<string>();
 
   const settings = useSettingsQuery().data;
   const releaseProvidersQuery = useReleaseInfoProvidersQuery();
@@ -133,7 +135,7 @@ const ReleaseSettings = () => {
     }
   };
 
-  useToggleModalKeybinds(!showProviderInfoModal, 'primary');
+  useToggleModalKeybinds(!showProviderInfoModal && !configProviderId, 'primary');
 
   if (!initialized) {
     return <Icon path={mdiLoading} size={4} spin className="m-auto text-panel-text-primary" />;
@@ -174,12 +176,14 @@ const ReleaseSettings = () => {
                         </div>
 
                         <div className="flex items-center gap-x-1">
-                          {/* Temporarily disabled until configuration modal is added */}
-                          {/* {provider.Configuration && ( */}
-                          {/*   <Button className="text-button-primary"> */}
-                          {/*     <Icon path={mdiCog} size={1} /> */}
-                          {/*   </Button> */}
-                          {/* )} */}
+                          {provider.Configuration && (
+                            <Button
+                              className="text-button-primary"
+                              onClick={() => setConfigProviderId(provider.ID)}
+                            >
+                              <Icon path={mdiCog} size={1} />
+                            </Button>
+                          )}
                           <Button
                             className="text-button-primary"
                             onClick={() => dispatch(showProviderInfo(provider))}
@@ -225,12 +229,14 @@ const ReleaseSettings = () => {
                         </div>
 
                         <div className="flex items-center gap-x-1">
-                          {/* Temporarily disabled until configuration modal is added */}
-                          {/* {provider.Configuration && ( */}
-                          {/*   <Button className="text-button-primary"> */}
-                          {/*     <Icon path={mdiCog} size={1} /> */}
-                          {/*   </Button> */}
-                          {/* )} */}
+                          {provider.Configuration && (
+                            <Button
+                              className="text-button-primary"
+                              onClick={() => setConfigProviderId(provider.ID)}
+                            >
+                              <Icon path={mdiCog} size={1} />
+                            </Button>
+                          )}
                           <Button
                             className="text-button-primary"
                             onClick={() => dispatch(showProviderInfo(provider))}
@@ -273,6 +279,10 @@ const ReleaseSettings = () => {
       </div>
 
       <ProviderInfoModal />
+      <ProviderConfigurationModal
+        onClose={() => setConfigProviderId(undefined)}
+        provider={[...providers, ...webuiProviders].find(provider => provider.ID === configProviderId)}
+      />
     </>
   );
 };

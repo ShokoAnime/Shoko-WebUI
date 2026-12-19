@@ -5,12 +5,13 @@ import VirtualRows from '@/components/Calendar/VirtualRows';
 import { pxPerRem } from '@/core/util';
 import { getSeasonGridRows } from '@/core/utilities/airingSchedule';
 
-import type { SeasonSectionType } from '@/core/types/api/airing-season';
+import type { SeasonAnimeType, SeasonSectionType } from '@/core/types/api/airing-season';
 import type { Dayjs } from '@/core/util';
 import type { SeasonGridRowType } from '@/core/utilities/airingSchedule';
 
 type Props = {
   now: Dayjs;
+  onMoveSeason?: (anime: SeasonAnimeType) => void;
   sections: SeasonSectionType[];
   showCollectionBadge: boolean;
 };
@@ -29,7 +30,7 @@ const getRowHeight = (
   row: SeasonGridRowType,
 ) => (row.type === 'title' ? titleHeight : cardHeight + (row.isSectionEnd ? sectionGap : rowGap));
 
-const SeasonGrid = ({ now, sections, showCollectionBadge }: Props) => {
+const SeasonGrid = ({ now, onMoveSeason, sections, showCollectionBadge }: Props) => {
   const [containerRef, { width }] = useMeasure();
 
   const columns = 1 + columnThresholds.filter(threshold => width >= threshold * pxPerRem).length;
@@ -57,7 +58,13 @@ const SeasonGrid = ({ now, sections, showCollectionBadge }: Props) => {
         return (
           <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {row.anime.map(anime => (
-              <SeasonCard key={anime.ID} anime={anime} now={now} showCollectionBadge={showCollectionBadge} />
+              <SeasonCard
+                key={anime.ID}
+                anime={anime}
+                now={now}
+                onMoveSeason={onMoveSeason}
+                showCollectionBadge={showCollectionBadge}
+              />
             ))}
           </div>
         );

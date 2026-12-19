@@ -1,6 +1,7 @@
 import { isEmpty, merge, toNumber } from 'lodash';
 
 import { webuiSettingsPatches } from '@/core/patches';
+import { OFFLINE_IMPORTER_RELEASE_PROVIDER_ID } from '@/core/releaseProviders';
 
 import type { SupportedLanguagesResponseType } from '@/core/react-query/settings/types';
 import type { SettingsServerType, SettingsType, WebUISettingsType } from '@/core/types/api/settings';
@@ -266,7 +267,11 @@ export const initialSettings: SettingsType = {
     updateChannel: 'Auto',
     serverUpdateChannel: 'Auto',
     layout: initialLayout,
-    releaseInfoProviders: [],
+    releaseInfoProviders: [{ id: OFFLINE_IMPORTER_RELEASE_PROVIDER_ID, enabled: true }],
+    linkWithProviders: {
+      view: 'cards',
+      order: 'series',
+    },
     collection: {
       view: 'poster',
       poster: {

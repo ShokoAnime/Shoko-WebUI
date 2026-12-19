@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import ShokoMascot from '@/../images/shoko_mascot.png';
 import Button from '@/components/Input/Button';
+import SetupTokenForm from '@/components/SetupTokenForm';
 import { useServerRestartMutation } from '@/core/react-query/init/mutations';
 import { useServerStatusQuery } from '@/core/react-query/init/queries';
 import { clearAction, setAction } from '@/core/slices/serverLifecycle';
@@ -161,6 +162,7 @@ const StatusPage = () => {
   const bootstrappedAt = serverStatusQuery.data?.BootstrappedAt;
   const { dataUpdatedAt } = serverStatusQuery;
   const canRestart = serverStatusQuery.data?.CanRestart ?? false;
+  const requiresSetupToken = serverStatusQuery.data?.RequiresSetupToken ?? false;
   const hasFailedMessage = !!startupMessage || isDatabaseBlocked;
 
   const variant = deriveVariant(
@@ -274,6 +276,7 @@ const StatusPage = () => {
   };
 
   const showButton = !!detail.button && (variant !== 'failed' || canRestart);
+  const canManagePlugins = variant === 'failed' && !requiresSetupToken;
   const buttonPending = variant === 'failed' ? isRestartPending : isManualRetryPending;
 
   const handleButtonClick = () => {
@@ -308,14 +311,18 @@ const StatusPage = () => {
             {variant === 'failed'
               ? (
                 <div className="flex flex-col gap-y-4">
-                  <div className="text-lg">
-                    {canRestart
-                      ? detail.body
-                      : 'This server cannot restart itself. Restart Shoko Server by hand once the problem is fixed.'}
-                  </div>
-                  <div>
-                    If a plugin is the cause, you can disable, update or uninstall it under Manage Plugins.
-                  </div>
+                  {!requiresSetupToken && (
+                    <div className="text-lg">
+                      {canRestart
+                        ? detail.body
+                        : 'This server cannot restart itself. Restart Shoko Server by hand once the problem is fixed.'}
+                    </div>
+                  )}
+                  {canManagePlugins && (
+                    <div>
+                      If a plugin is the cause, you can disable, update or uninstall it under Manage Plugins.
+                    </div>
+                  )}
                   <div>
                     Still stuck? Hop on our&nbsp;
                     <a
@@ -352,9 +359,15 @@ const StatusPage = () => {
               </pre>
             )}
 
-            {(showButton || variant === 'failed') && (
+            {variant === 'failed' && requiresSetupToken && (
+              <div className="w-full max-w-120 rounded-lg border border-panel-border bg-panel-background-transparent p-6 text-left">
+                <SetupTokenForm />
+              </div>
+            )}
+
+            {(showButton || canManagePlugins) && (
               <div className="flex gap-x-3">
-                {variant === 'failed' && (
+                {canManagePlugins && (
                   <Button
                     buttonType="secondary"
                     buttonSize="normal"
