@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.22",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.22/Shoko-WebUI-v2.6.2-dev.22.zip",
+      "checksum": "sha256:691d1039e472eeb3eeec45f81def523250a2f6b469f2cae3ad676feb0781021c",
+      "commit": "b9d370b26f5e79340b63b3c1e50a63d151bebe8a",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(unrecognized): don't throw on a translated page when the AVDump button label changes by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1560\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.21...v2.6.2-dev.22\n"
+    },
+    {
       "version": "2.6.2-dev.21",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.21/Shoko-WebUI-v2.6.2-dev.21.zip",
