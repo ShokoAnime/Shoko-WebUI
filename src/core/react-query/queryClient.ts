@@ -93,7 +93,9 @@ const queryClient = new QueryClient({
     },
   },
   mutationCache: new MutationCache({
-    onError: (error: AxiosError | Error) => {
+    onError: (error: AxiosError | Error, _variables, _context, mutation) => {
+      // The caller shows the refusal itself, inline.
+      if (mutation.meta?.handlesErrors) return;
       const { header, message } = processError(error);
       toast.error(header, message);
     },

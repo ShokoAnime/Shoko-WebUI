@@ -32,8 +32,9 @@ const defaultInvalidations = (seriesId: number) => {
 export const usePatchGroupMutation = () =>
   useMutation({
     mutationFn: ({ groupId, operations }: PatchGroupRequestType) => axios.patch(`Group/${groupId}`, operations),
-    onSuccess: (_, { seriesId }) => {
+    onSuccess: (_, { groupId, seriesId }) => {
       defaultInvalidations(seriesId);
+      invalidateQueries(['group', groupId]);
       toast.success('Group updated!');
     },
   });

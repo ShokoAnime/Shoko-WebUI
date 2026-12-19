@@ -20,6 +20,7 @@ type DraftRequest = { draft: unknown, path?: string };
 
 export const useLiveEditConfigurationMutation = (id: string) =>
   useMutation({
+    meta: { handlesErrors: true },
     mutationFn: ({ draft, event, path = '' }: DraftRequest & { event: UiReactiveEventType }) =>
       axios.post<unknown, ConfigurationActionResultType>(`Configuration/${id}/LiveEdit`, draft, {
         params: { path, reactiveEventType: event },
@@ -28,14 +29,9 @@ export const useLiveEditConfigurationMutation = (id: string) =>
 
 export const usePerformConfigurationActionMutation = (id: string) =>
   useMutation({
+    meta: { handlesErrors: true },
     mutationFn: ({ actionName, draft, path = '' }: DraftRequest & { actionName: string }) =>
       axios.post<unknown, ConfigurationActionResultType>(`Configuration/${id}/PerformAction`, draft, {
         params: { actionName, path },
       }),
-  });
-
-export const useValidateConfigurationMutation = (id: string) =>
-  useMutation({
-    mutationFn: (draft: unknown) =>
-      axios.post<unknown, ConfigurationActionResultType>(`Configuration/${id}/Validate`, draft),
   });

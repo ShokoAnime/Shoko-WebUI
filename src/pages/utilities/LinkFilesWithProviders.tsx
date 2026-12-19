@@ -1,10 +1,9 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { useLocation } from 'react-router';
 import { mdiLoading } from '@mdi/js';
 import { Icon } from '@mdi/react';
-import { useVirtualizer } from '@tanstack/react-virtual';
 import { filter, find, findIndex, forEach } from 'lodash';
 import { useImmer } from 'use-immer';
 import { useToggle } from 'usehooks-ts';
@@ -15,8 +14,10 @@ import ShokoPanel from '@/components/Panels/ShokoPanel';
 import TransitionDiv from '@/components/TransitionDiv';
 import AutoSearchReleaseModal from '@/components/Utilities/LinkFilesWithProvider/AutoSearchReleaseModal';
 import EditReleaseInfoModal from '@/components/Utilities/LinkFilesWithProvider/EditReleaseInfoModal';
-import LinkCard from '@/components/Utilities/LinkFilesWithProvider/LinkCard';
+import LinkList from '@/components/Utilities/LinkFilesWithProvider/LinkList';
 import Menu from '@/components/Utilities/LinkFilesWithProvider/Menu';
+import TextToggle from '@/components/Utilities/LinkFilesWithProvider/TextToggle';
+import Title from '@/components/Utilities/LinkFilesWithProvider/Title';
 import TitleOptions from '@/components/Utilities/LinkFilesWithProvider/TitleOptions';
 import { useSettingsQuery } from '@/core/react-query/settings/queries';
 import toast from '@/core/toast';
@@ -31,6 +32,8 @@ import createLinksFromFiles, {
 import useNavigateVoid from '@/hooks/useNavigateVoid';
 import useRowSelection from '@/hooks/useRowSelection';
 import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
+import useLinkRows from '@/hooks/utilities/useLinkRows';
+import useLinkViewSettings from '@/hooks/utilities/useLinkViewSettings';
 import useLinkWorkflow from '@/hooks/utilities/useLinkWorkflow';
 
 import type { FileType, ReleaseInfoType } from '@/core/types/api/file';
@@ -40,6 +43,8 @@ import type {
   ManualLinkType,
 } from '@/core/types/utilities/link-files-with-providers';
 
+const orders = [{ label: 'By Series', value: 'series' }, { label: 'By Filename', value: 'filename' }] as const;
+
 const BUSY_STATES = new Set(['searching', 'submitting', 'fetching']);
 
 const LinkFilesWithProviders = () => {
@@ -47,66 +52,58 @@ const LinkFilesWithProviders = () => {
   const selectedFiles = (useLocation().state as { selectedRows?: FileType[] })?.selectedRows ?? [];
 
   const settings = useSettingsQuery().data;
-  // settingsRevision is 0 on initialData; it only becomes > 0 after the real fetch resolves
-  const isSettingsLoaded = settings.WebUI_Settings.settingsRevision > 0;
-  const [linksDict, setLinks] = useImmer<Record<number, ManualLinkType>>({});
+  // MainPage renders no page before the settings have loaded
+  const [linksDict, setLinks] = useImmer(
+    () => createLinksFromFiles(selectedFiles, settings.WebUI_Settings.releaseInfoProviders ?? []),
+  );
   const links = Object.values(linksDict);
-  const [initialized, setInitialized] = useState(false);
   const [showAutoSearchModal, setShowAutoSearchModal] = useState(false);
   const [autoSearchProviders, setAutoSearchProviders] = useState<ManualLinkProviderType[]>([]);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [showEditModal, toggleEditModal] = useToggle(false);
 
-  const initializeLinks = useEffectEvent(() => {
-    if (!isSettingsLoaded) return;
-    setLinks(createLinksFromFiles(selectedFiles, settings.WebUI_Settings.releaseInfoProviders ?? []));
-    setInitialized(true);
-  });
-
   useEffect(() => {
-    if (!links.length && initialized) navigate('/webui/utilities/unrecognized/files', { replace: true });
-  }, [initialized, links, navigate]);
+    if (!links.length) navigate('/webui/utilities/unrecognized/files', { replace: true });
+  }, [links, navigate]);
 
-  useEffect(() => {
-    if (!isSettingsLoaded) return;
-    initializeLinks();
-  }, [isSettingsLoaded]);
-
-  const scrollRef = useRef<HTMLDivElement>(null);
-  // oxlint-disable-next-line react/incompatible-library -- @tanstack/react-virtual attaches refs during render, which is incompatible with the React Compiler
-  const virtualizer = useVirtualizer({
-    count: links.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => 209,
-    overscan: 5,
-    gap: 16,
-  });
-  const virtualItems = virtualizer.getVirtualItems();
+  const { order, updateViewSettings, view } = useLinkViewSettings();
+  const { episodes, isLoading, items: rows, orderedLinks, series } = useLinkRows(linksDict, { order, view });
 
   const {
     handleRowSelect,
     rowSelection,
-    selectedRows,
     setRowSelection,
   } = useRowSelection(links);
+  // In on-screen order, which range fill and auto-match follow
+  const selectedRows = orderedLinks.filter(link => rowSelection[link.id]);
 
-  const lastRowIndex = useRef<number>(undefined);
+  // The anchor of a shift-selection is a link, not a position, as rows can be reordered
+  const lastSelectedId = useRef<number>(undefined);
   const handleSelect = (event: KeyboardEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>, index: number) => {
-    handleShiftSelect({ event, handleRowSelect, index, lastRowIndex, rowSelection, rows: links, setRowSelection });
+    const anchor = orderedLinks.findIndex(link => link.id === lastSelectedId.current);
+    const lastRowIndex = { current: anchor === -1 ? undefined : anchor };
+    handleShiftSelect({
+      event,
+      handleRowSelect,
+      index,
+      lastRowIndex,
+      rowSelection,
+      rows: orderedLinks,
+      setRowSelection,
+    });
+    if (lastRowIndex.current !== undefined) lastSelectedId.current = orderedLinks[lastRowIndex.current]?.id;
   };
 
-  const canSubmit = initialized
-    && links.some(link => link.state === 'ready');
+  const canSubmit = links.some(link => link.state === 'ready');
 
-  const allSubmitted = initialized
-    && links.every(link => link.state === 'submitted');
+  const allSubmitted = links.every(link => link.state === 'submitted');
 
   const navigateBack = () => {
     setRowSelection({});
     navigate(-1);
   };
 
-  const { cancelActiveWork } = useLinkWorkflow(links, setLinks, initialized);
+  const { cancelActiveWork } = useLinkWorkflow(links, setLinks);
 
   const handleCancel = () => {
     if (links.some(link => BUSY_STATES.has(link.state))) {
@@ -308,8 +305,19 @@ const LinkFilesWithProviders = () => {
     <>
       <TransitionDiv className="flex size-full grow flex-col">
         <ShokoPanel
-          title="Link With Providers"
-          options={<TitleOptions links={links} selectedCount={selectedRows.length} />}
+          title={<Title view={view} onChange={nextView => updateViewSettings({ view: nextView })} />}
+          options={
+            <div className="flex items-center gap-x-4">
+              {view === 'compact' && (
+                <TextToggle
+                  options={orders}
+                  active={order}
+                  onChange={nextOrder => updateViewSettings({ order: nextOrder })}
+                />
+              )}
+              <TitleOptions links={links} selectedCount={selectedRows.length} />
+            </div>
+          }
         >
           <div className="flex items-center gap-x-3">
             <Menu
@@ -327,7 +335,6 @@ const LinkFilesWithProviders = () => {
                 onClick={handleCancel}
                 buttonType="secondary"
                 className="px-4 py-3"
-                disabled={!initialized}
                 keybinding="Esc"
               >
                 Cancel
@@ -352,36 +359,16 @@ const LinkFilesWithProviders = () => {
             </div>
           )}
           {links.length > 0 && (
-            <div
-              className="grow overflow-y-auto pr-4"
-              ref={scrollRef}
-            >
-              <div className="relative grow">
-                <div className="absolute top-0 w-full" style={{ height: virtualizer.getTotalSize() }}>
-                  <div className="relative w-full">
-                    {virtualItems.map((virtualItem) => {
-                      const link = links[virtualItem.index];
-
-                      return (
-                        <div
-                          key={virtualItem.key}
-                          className="absolute top-0 left-0 w-full"
-                          data-index={virtualItem.index}
-                          style={{ transform: `translateY(${virtualItem.start ?? 0}px)` }}
-                          ref={virtualizer.measureElement}
-                        >
-                          <LinkCard
-                            link={link}
-                            toggleSelect={event => handleSelect(event, virtualItem.index)}
-                            selected={rowSelection[link.id]}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <LinkList
+              items={rows}
+              view={view}
+              order={order}
+              series={series}
+              episodes={episodes}
+              isLoading={isLoading}
+              rowSelection={rowSelection}
+              onSelect={handleSelect}
+            />
           )}
         </div>
       </TransitionDiv>

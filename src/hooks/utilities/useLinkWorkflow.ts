@@ -14,7 +14,6 @@ import type { Updater } from 'use-immer';
 const useLinkWorkflow = (
   links: ManualLinkType[],
   setLinks: Updater<Record<number, ManualLinkType>>,
-  initialized: boolean,
 ) => {
   const { mutateAsync: searchReleaseInfo } = useAutoPreviewReleaseInfoForFileByIdMutation();
   const { mutateAsync: submitReleaseInfo } = useSubmitReleaseInfoForFileByIdMutation();
@@ -26,10 +25,14 @@ const useLinkWorkflow = (
     submitting: new Set<number>(),
     fetching: new Set<number>(),
   });
+  // The effect can run with a link whose request has just ended, before the new state has rendered. Every real state
+  // change creates a new object, so one that was sent already is never sent again.
+  const sent = useRef(new WeakSet<ManualLinkType>());
 
   const processSearch = useEffectEvent((link: ManualLinkType) => {
-    if (inFlight.current.searching.has(link.id)) return;
+    if (inFlight.current.searching.has(link.id) || sent.current.has(link)) return;
     inFlight.current.searching.add(link.id);
+    sent.current.add(link);
 
     const enabledReleaseProviders = link.providers
       .filter(provider => provider.enabled)
@@ -65,8 +68,9 @@ const useLinkWorkflow = (
   });
 
   const processSubmit = useEffectEvent((link: ManualLinkType) => {
-    if (inFlight.current.submitting.has(link.id)) return;
+    if (inFlight.current.submitting.has(link.id) || sent.current.has(link)) return;
     inFlight.current.submitting.add(link.id);
+    sent.current.add(link);
 
     submitReleaseInfo({ fileId: link.file.ID, release: link.release })
       .then(() => {
@@ -83,8 +87,9 @@ const useLinkWorkflow = (
   });
 
   const processLinked = useEffectEvent((link: ManualLinkType) => {
-    if (inFlight.current.fetching.has(link.id)) return;
+    if (inFlight.current.fetching.has(link.id) || sent.current.has(link)) return;
     inFlight.current.fetching.add(link.id);
+    sent.current.add(link);
 
     fetchReleaseInfo(link.file.ID)
       .then((data) => {
@@ -109,7 +114,7 @@ const useLinkWorkflow = (
   });
 
   useEffect(() => {
-    if (!initialized || !links.length) return;
+    if (!links.length) return;
 
     links.forEach((link) => {
       if (link.state === 'searching') {
@@ -120,13 +125,7 @@ const useLinkWorkflow = (
         processLinked(link);
       }
     });
-  }, [initialized, links]);
-
-  useEffect(() => () => {
-    inFlight.current.searching.clear();
-    inFlight.current.submitting.clear();
-    inFlight.current.fetching.clear();
-  }, []);
+  }, [links]);
 
   const cancelActiveWork = () => {
     setLinks((draft) => {

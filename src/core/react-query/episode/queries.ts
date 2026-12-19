@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 
 import { axios } from '@/core/axios';
 import { transformListResultSimplified } from '@/core/react-query/helpers';
@@ -26,4 +26,13 @@ export const useEpisodeAniDBQuery = (episodeId: number, enabled = true, noStale 
     queryFn: () => axios.get(`Episode/AniDB/${episodeId}`),
     enabled,
     staleTime: noStale ? Infinity : 1000,
+  });
+
+export const useEpisodeAniDBQueries = (episodeIds: number[]) =>
+  useQueries({
+    queries: episodeIds.map(episodeId => ({
+      queryKey: ['episode', 'anidb', episodeId],
+      queryFn: () => axios.get<unknown, AniDBEpisodeType>(`Episode/AniDB/${episodeId}`),
+      staleTime: Infinity,
+    })),
   });
