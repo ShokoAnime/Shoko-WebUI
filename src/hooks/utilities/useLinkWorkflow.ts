@@ -29,6 +29,13 @@ const useLinkWorkflow = (
   // change creates a new object, so one that was sent already is never sent again.
   const sent = useRef(new WeakSet<ManualLinkType>());
 
+  // A link can be removed while its request is still running, by cancelling it first
+  const updateLink = (id: number, recipe: (link: ManualLinkType) => void) => {
+    setLinks((draft) => {
+      if (draft[id]) recipe(draft[id]);
+    });
+  };
+
   const processSearch = useEffectEvent((link: ManualLinkType) => {
     if (inFlight.current.searching.has(link.id) || sent.current.has(link)) return;
     inFlight.current.searching.add(link.id);
@@ -39,8 +46,8 @@ const useLinkWorkflow = (
       .map(provider => provider.id);
     if (!enabledReleaseProviders.length) {
       inFlight.current.searching.delete(link.id);
-      setLinks((draft) => {
-        draft[link.id].state = 'init';
+      updateLink(link.id, (draftLink) => {
+        draftLink.state = 'init';
       });
       return;
     }
@@ -48,20 +55,20 @@ const useLinkWorkflow = (
     searchReleaseInfo({ fileId: link.file.ID, providerIDs: enabledReleaseProviders })
       .then((data) => {
         if (!data) {
-          setLinks((draft) => {
-            draft[link.id].state = 'init';
+          updateLink(link.id, (draftLink) => {
+            draftLink.state = 'init';
           });
           return;
         }
 
-        setLinks((draft) => {
-          draft[link.id].release = mergeReleaseInfo(data, link.release);
-          draft[link.id].state = 'ready';
+        updateLink(link.id, (draftLink) => {
+          draftLink.release = mergeReleaseInfo(data, link.release);
+          draftLink.state = 'ready';
         });
       })
       .catch(() => {
-        setLinks((draft) => {
-          draft[link.id].state = 'init';
+        updateLink(link.id, (draftLink) => {
+          draftLink.state = 'init';
         });
       })
       .finally(() => inFlight.current.searching.delete(link.id));
@@ -74,13 +81,13 @@ const useLinkWorkflow = (
 
     submitReleaseInfo({ fileId: link.file.ID, release: link.release })
       .then(() => {
-        setLinks((draft) => {
-          draft[link.id].state = 'submitted';
+        updateLink(link.id, (draftLink) => {
+          draftLink.state = 'submitted';
         });
       })
       .catch(() => {
-        setLinks((draft) => {
-          draft[link.id].state = 'ready';
+        updateLink(link.id, (draftLink) => {
+          draftLink.state = 'ready';
         });
       })
       .finally(() => inFlight.current.submitting.delete(link.id));
@@ -94,20 +101,20 @@ const useLinkWorkflow = (
     fetchReleaseInfo(link.file.ID)
       .then((data) => {
         if (!data) {
-          setLinks((draft) => {
-            draft[link.id].state = 'init';
+          updateLink(link.id, (draftLink) => {
+            draftLink.state = 'init';
           });
           return;
         }
 
-        setLinks((draft) => {
-          draft[link.id].release = data;
-          draft[link.id].state = 'ready';
+        updateLink(link.id, (draftLink) => {
+          draftLink.release = data;
+          draftLink.state = 'ready';
         });
       })
       .catch(() => {
-        setLinks((draft) => {
-          draft[link.id].state = 'init';
+        updateLink(link.id, (draftLink) => {
+          draftLink.state = 'init';
         });
       })
       .finally(() => inFlight.current.fetching.delete(link.id));

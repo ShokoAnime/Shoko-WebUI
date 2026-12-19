@@ -5,6 +5,11 @@ import useManagedFolderName from '@/hooks/useManagedFolderName';
 
 import type { ManualLinkType } from '@/core/types/utilities/link-files-with-providers';
 
+const formatFlag = (flag?: boolean | null) => {
+  if (flag == null) return 'N/A';
+  return flag ? 'Yes' : 'No';
+};
+
 const VideoMetadata = ({ link }: { link: ManualLinkType }) => {
   const { file } = link;
   const path = file.Locations[0]?.RelativePath ?? '';
@@ -32,58 +37,52 @@ const VideoMetadata = ({ link }: { link: ManualLinkType }) => {
       <div className="grid grid-cols-2 gap-y-1 overflow-auto border-t border-panel-border py-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <div className="font-semibold">
           Group:&nbsp;
-          {link.release.Group ? `${link.release.Group.Name} (${link.release.Group.Source})` : 'Unknown'}
+          <span>{link.release.Group ? `${link.release.Group.Name} (${link.release.Group.Source})` : 'Unknown'}</span>
         </div>
 
         <div>
           Version:&nbsp;
-          {link.release.Version}
+          <span>{link.release.Version}</span>
         </div>
 
         <div>
           Chaptered:&nbsp;
-          {link.release.IsChaptered == null && 'N/A'}
-          {link.release.IsChaptered === true && 'Yes'}
-          {link.release.IsChaptered === false && 'No'}
+          <span>{formatFlag(link.release.IsChaptered)}</span>
         </div>
 
         <div>
           Creditless:&nbsp;
-          {link.release.IsCreditless == null && 'N/A'}
-          {link.release.IsCreditless === true && 'Yes'}
-          {link.release.IsCreditless === false && 'No'}
+          <span>{formatFlag(link.release.IsCreditless)}</span>
         </div>
 
         <div>
           Censored:&nbsp;
-          {link.release.IsCensored == null && 'N/A'}
-          {link.release.IsCensored === true && 'Yes'}
-          {link.release.IsCensored === false && 'No'}
+          <span>{formatFlag(link.release.IsCensored)}</span>
         </div>
 
         <div>
           Corrupted:&nbsp;
-          {link.release.IsCorrupted ? 'Yes' : 'No'}
+          <span>{link.release.IsCorrupted ? 'Yes' : 'No'}</span>
         </div>
 
         <div>
           Deprecated:&nbsp;
-          {link.release.IsDeprecated ? 'Yes' : 'No'}
+          <span>{link.release.IsDeprecated ? 'Yes' : 'No'}</span>
         </div>
 
         <div>
           Source:&nbsp;
-          {formatReleaseSource(link.release.Source)}
+          <span>{formatReleaseSource(link.release.Source)}</span>
         </div>
 
         <div>
           Released on:&nbsp;
-          {link.release.Released}
+          <span>{link.release.Released}</span>
         </div>
 
         <div>
           Comment:&nbsp;
-          {link.release.Comment ?? '-'}
+          <span>{link.release.Comment ?? '-'}</span>
         </div>
       </div>
     </div>
