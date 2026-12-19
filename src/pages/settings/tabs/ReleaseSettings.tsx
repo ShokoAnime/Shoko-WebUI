@@ -41,13 +41,19 @@ const buildProviderState = (settings: SettingsType, providersData: ReleaseProvid
     .filter(webuiProvider => !!webuiProvider);
 
   const existingIds = new Set(cleanWebuiProviders.map(provider => provider.ID));
-  const newProviders = providersData.filter(provider => !existingIds.has(provider.ID));
+  // Manual linking uses the saved list only, so a provider missing from it is off there.
+  const newProviders = providersData
+    .filter(provider => !existingIds.has(provider.ID))
+    .map(provider => ({ ...provider, IsEnabled: false }));
 
   return {
     providers: providersData,
     webuiProviders: [...cleanWebuiProviders, ...newProviders],
   };
 };
+
+const toWebuiProviderOrder = (webuiProviders: ReleaseProviderInfoType[]) =>
+  webuiProviders.map(provider => ({ id: provider.ID, enabled: provider.IsEnabled }));
 
 const ReleaseSettings = () => {
   const dispatch = useDispatch();
@@ -61,8 +67,7 @@ const ReleaseSettings = () => {
   const { mutate: patchSettings } = usePatchSettingsMutation();
   const { mutate: updateReleaseInfoProviders } = useUpdateReleaseInfoProvidersMutation();
 
-  const newWebuiProviderOrder = webuiProviders
-    .map(provider => ({ id: provider.ID, enabled: provider.IsEnabled }));
+  const newWebuiProviderOrder = toWebuiProviderOrder(webuiProviders);
 
   useEffect(() => {
     if (!releaseProvidersQuery.data) return;
@@ -102,7 +107,11 @@ const ReleaseSettings = () => {
   const toastId = useRef<number | string>(undefined);
 
   const releaseProvidersChanged = !isEqual(releaseProvidersQuery.data, providers);
-  const webuiProvidersChanged = !isEqual(settings.WebUI_Settings.releaseInfoProviders, newWebuiProviderOrder);
+  // Compared with what the saved list displays as, which is not the saved list itself when providers were added or removed.
+  const savedWebuiProviderOrder = toWebuiProviderOrder(
+    buildProviderState(settings, releaseProvidersQuery.data ?? []).webuiProviders,
+  );
+  const webuiProvidersChanged = !isEqual(savedWebuiProviderOrder, newWebuiProviderOrder);
   const unsavedChanges = initialized && (releaseProvidersChanged || webuiProvidersChanged);
   const [debouncedUnsavedChanges] = useDebounceValue(unsavedChanges, 100);
 
