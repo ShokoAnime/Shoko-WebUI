@@ -16,6 +16,7 @@ import ReleaseProviderAvailability from '@/components/Settings/ReleaseProviderAv
 import SettingsDivider from '@/components/Settings/SettingsDivider';
 import SettingsHeader from '@/components/Settings/SettingsHeader';
 import SettingsSection from '@/components/Settings/SettingsSection';
+import { invalidateQueries } from '@/core/react-query/queryClient';
 import { useUpdateReleaseInfoProvidersMutation } from '@/core/react-query/release-info/mutations';
 import { useReleaseInfoProvidersQuery } from '@/core/react-query/release-info/queries';
 import { usePatchSettingsMutation } from '@/core/react-query/settings/mutations';
@@ -134,6 +135,12 @@ const ReleaseSettings = () => {
         draft.WebUI_Settings.releaseInfoProviders = newWebuiProviderOrder;
       }));
     }
+  };
+
+  const handleConfigClose = () => {
+    setConfigProviderId(undefined);
+    // Saving a configuration can change a provider's availability. A refetch resets the drafts, so keep unsaved ones.
+    if (!unsavedChanges) invalidateQueries(['release-info', 'providers']);
   };
 
   useToggleModalKeybinds(!showProviderInfoModal && !configProviderId, 'primary');
@@ -283,7 +290,7 @@ const ReleaseSettings = () => {
 
       <ProviderInfoModal />
       <ProviderConfigurationModal
-        onClose={() => setConfigProviderId(undefined)}
+        onClose={handleConfigClose}
         provider={[...providers, ...webuiProviders].find(provider => provider.ID === configProviderId)}
       />
     </>
