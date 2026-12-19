@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.18",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.18/Shoko-WebUI-v2.6.2-dev.18.zip",
+      "checksum": "sha256:85285fc3c69a5b4e3198f76890f4eb587db647b2effc3083522cc0df255c89cc",
+      "commit": "f63bf6953c0a1c32f6ae5cbbabc7ee60c5b7b6bb",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(link-providers): don't send duplicate requests by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1554\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.17...v2.6.2-dev.18\n"
+    },
+    {
       "version": "2.6.2-dev.17",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.17/Shoko-WebUI-v2.6.2-dev.17.zip",
