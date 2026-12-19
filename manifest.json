@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.21",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.21/Shoko-WebUI-v2.6.2-dev.21.zip",
+      "checksum": "sha256:a5203a089129a094c5876c1b74443f4bbc3ebf6459f3122aeaacbddba7954ec3",
+      "commit": "068455edd527ffbd2cf7386cf079fce42d48090d",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(link-providers): don't throw on a removed link or a translated card by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1559\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.20...v2.6.2-dev.21\n"
+    },
+    {
       "version": "2.6.2-dev.20",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.20/Shoko-WebUI-v2.6.2-dev.20.zip",
