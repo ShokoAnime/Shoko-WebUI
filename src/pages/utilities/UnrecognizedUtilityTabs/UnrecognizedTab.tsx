@@ -296,6 +296,10 @@ const UnrecognizedTab = () => {
       row => avdumpList.sessions[avdumpList.sessionMap[row.ID]]?.status === 'Running',
     );
 
+  let avdumpLabel = 'AVDump Files';
+  if (dumpInProgress) avdumpLabel = 'Dumping Files...';
+  else if (isAvdumpFinished) avdumpLabel = 'Finish AVDump';
+
   const handleAvdumpClick = () => {
     if (isAvdumpFinished && !dumpInProgress) {
       setSeriesSelectModal(true);
@@ -357,11 +361,7 @@ const UnrecognizedTab = () => {
                   disabled={dumpInProgress}
                 >
                   <Icon path={mdiDumpTruck} size={1} />
-                  <span>
-                    {isAvdumpFinished && !dumpInProgress && 'Finish AVDump'}
-                    {!isAvdumpFinished && dumpInProgress && 'Dumping Files...'}
-                    {!isAvdumpFinished && !dumpInProgress && 'AVDump Files'}
-                  </span>
+                  <span>{avdumpLabel}</span>
                 </Button>
               </div>
             </div>
