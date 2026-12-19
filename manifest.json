@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.20",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.20/Shoko-WebUI-v2.6.2-dev.20.zip",
+      "checksum": "sha256:eb2b83a7c0295ae83e2502b2ffd89ce246b1f94f9b0cd163f9435613e6c71e48",
+      "commit": "e290db9383c494acbfbafe970e408c37e0271584",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(header): convert status indicators to icon-only with tooltips by @natyusha in https://github.com/ShokoAnime/Shoko-WebUI/pull/1551\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.19...v2.6.2-dev.20\n"
+    },
+    {
       "version": "2.6.2-dev.19",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.19/Shoko-WebUI-v2.6.2-dev.19.zip",
