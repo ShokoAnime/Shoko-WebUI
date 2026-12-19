@@ -198,13 +198,12 @@ const TopNav = () => {
               {!updateCheckIsFetching && serverUpdateCheckQuery.isSuccess
                 && semver.gt(serverUpdateCheckQuery.data.Version, versionData?.Server.Version ?? '999.999.999') && (
                 <Button
-                  className="relative"
                   onClick={() => setShowServerUpdateModal(true)}
                   tooltip="Server Update Available"
                   tooltipPlace="bottom"
                 >
                   <Icon path={mdiDownloadCircleOutline} size={1} className="text-header-text-important" />
-                  <span className="absolute -right-0.5 -bottom-1 bg-topnav-background px-0.5 text-[8px] leading-none font-bold text-header-text-important">
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-topnav-background px-0.5 text-[0.5rem] leading-none font-bold text-header-text-important">
                     SRV
                   </span>
                 </Button>
@@ -212,13 +211,12 @@ const TopNav = () => {
               {!updateCheckIsFetching && webuiUpdateCheckQuery.isSuccess
                 && semver.gt(webuiUpdateCheckQuery.data.Version, getUiVersion()) && (
                 <Button
-                  className="relative"
                   onClick={() => setShowWebuiUpdateModal(true)}
                   tooltip="WebUI Update Available"
                   tooltipPlace="bottom"
                 >
                   <Icon path={mdiDownloadCircleOutline} size={1} className="text-header-text-important" />
-                  <span className="absolute -right-0.5 -bottom-1 bg-topnav-background px-0.5 text-[8px] leading-none font-bold text-header-text-important">
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-topnav-background px-0.5 text-[0.5rem] leading-none font-bold text-header-text-important">
                     WEB
                   </span>
                 </Button>

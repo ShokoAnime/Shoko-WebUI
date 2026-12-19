@@ -29,13 +29,12 @@ const AniDBBanDetectionItem = ({ banStatus, type }: Props) => {
   return (
     <>
       <Button
-        className="relative"
         onClick={() => setModalOpen(true)}
         tooltip={`AniDB ${type} Ban Detected!`}
         tooltipPlace="bottom"
       >
         <Icon path={mdiAlertOctagonOutline} size={1} className="text-topnav-icon-warning" />
-        <span className="absolute -right-0.5 -bottom-1 bg-topnav-background px-0.5 text-[8px] leading-none font-bold text-topnav-icon-warning">
+        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-topnav-background px-0.5 text-[0.5rem] leading-none font-bold text-topnav-icon-warning">
           {type}
         </span>
       </Button>
