@@ -2,13 +2,16 @@ import { Suspense, lazy } from 'react';
 import type { ReactNode } from 'react';
 import { mdiLoading } from '@mdi/js';
 import { Icon } from '@mdi/react';
+import cx from 'classnames';
 
 import ElementFrame from '@/components/DynamicUi/field/ElementFrame';
 
 import type { UiElementOfKindType } from '@/core/types/api/configuration';
 
 // The editor fills its parent's height, so it collapses without a set one.
-const CodeEditorFrame = ({ children }: { children: ReactNode }) => <div className="h-96">{children}</div>;
+const CodeEditorFrame = ({ children, disabled }: { children: ReactNode, disabled: boolean }) => (
+  <div className={cx('h-96', disabled && 'opacity-65')}>{children}</div>
+);
 
 const CodeEditor = lazy(() => import('@/components/Input/CodeEditor'));
 
@@ -22,7 +25,7 @@ type Props = {
 
 const CodeEditorField = ({ disabled, element, onChange, path, value }: Props) => (
   <ElementFrame element={element} path={path}>
-    <CodeEditorFrame>
+    <CodeEditorFrame disabled={disabled}>
       <Suspense
         fallback={
           <div className="flex h-full items-center justify-center">

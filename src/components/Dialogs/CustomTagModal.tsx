@@ -298,9 +298,6 @@ const CustomTagModal = ({ onClose, seriesId, show }: Props) => {
           disabled={lockedControls}
           value={tagName}
           onChange={handleTagNameChange}
-          className={cx(
-            lockedControls && 'opacity-65',
-          )}
         />
       </div>
       <div>
@@ -313,9 +310,6 @@ const CustomTagModal = ({ onClose, seriesId, show }: Props) => {
           disabled={lockedControls}
           value={tagDesc}
           onChange={handleTagDescChange}
-          className={cx(
-            lockedControls && 'opacity-65',
-          )}
         />
       </div>
       <div className="flex justify-end gap-x-3 font-semibold">
