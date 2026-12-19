@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.26",
+      "minServerVersion": "6.0.0-dev.552",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.26/Shoko-WebUI-v2.6.2-dev.26.zip",
+      "checksum": "sha256:fc91a5b4930e0c5a356da1b908934ad7869ef84fc155e7200f275fb648422c6d",
+      "commit": "dddf2a058f2d1d1fa95996cd89c4480c2f1708e5",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.552** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.552** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(inputs): make disabled and read-only fields look disabled by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1563\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.25...v2.6.2-dev.26\n"
+    },
+    {
       "version": "2.6.2-dev.25",
       "minServerVersion": "6.0.0-dev.552",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.25/Shoko-WebUI-v2.6.2-dev.25.zip",
