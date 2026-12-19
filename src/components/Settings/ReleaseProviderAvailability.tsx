@@ -16,7 +16,6 @@ const statuses: Partial<Record<ProviderAvailabilityKindType, { className: string
   ManualOnly: { className: 'text-panel-text-warning', label: 'Manual Only' },
 };
 
-// Available and disabled providers show nothing; the checkbox already says the latter.
 const ReleaseProviderAvailability = ({ availability, manual = false }: Props) => {
   if (!availability || (manual && availability.Kind === 'ManualOnly')) return null;
   const status = statuses[availability.Kind];
