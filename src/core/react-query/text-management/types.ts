@@ -8,6 +8,18 @@ export type PreferredTextRequestType = {
   kind: TextKindValues;
 };
 
+export type EntityTextsRequestType = {
+  entitySource: DataSourceValues;
+  entityType: TextEntityTypeValues;
+  entityId: number | string;
+  kind?: TextKindValues;
+  source?: DataSourceValues;
+  titleType?: string;
+  isEnabled?: boolean;
+  pageSize?: number;
+  page?: number;
+};
+
 export type SavePreferredOverviewRequestType = {
   value: string;
   existingUserTextId?: number;
@@ -15,4 +27,13 @@ export type SavePreferredOverviewRequestType = {
 
 export type ResetPreferredOverviewRequestType = {
   userTextId?: number;
+};
+
+export type SaveSortTitleRequestType = {
+  value: string;
+  existingUserTextId?: number;
+};
+
+export type ResetSortTitleRequestType = {
+  userTextId: number;
 };

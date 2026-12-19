@@ -2,6 +2,7 @@ import { mdiCheckUnderlineCircleOutline, mdiCloseCircleOutline, mdiPencilCircleO
 import cx from 'classnames';
 import { useToggle } from 'usehooks-ts';
 
+import SortNameInput from '@/components/Collection/SortNameInput';
 import Input from '@/components/Input/Input';
 import { useOverrideSeriesTitleMutation } from '@/core/react-query/series/mutations';
 import { useSeriesQuery } from '@/core/react-query/series/queries';
@@ -76,7 +77,7 @@ const NameTab = ({ seriesId }: Props) => {
         disabled={!nameEditable}
       />
       {nameEditable && (
-        <div className="flex cursor-pointer overflow-y-auto rounded-lg border border-panel-border bg-panel-input p-6">
+        <div className="mb-4 flex min-h-0 cursor-pointer overflow-y-auto rounded-lg border border-panel-border bg-panel-input p-6">
           <div className="flex grow flex-col gap-y-2 overflow-y-auto bg-panel-input pr-4">
             {seriesData?.AniDB?.Titles.map(title => (
               <div
@@ -91,6 +92,11 @@ const NameTab = ({ seriesId }: Props) => {
           </div>
         </div>
       )}
+      <SortNameInput
+        defaultSortName={seriesData?.SortName ?? seriesData?.Name ?? ''}
+        entityId={seriesId}
+        entityType="Series"
+      />
     </div>
   );
 };

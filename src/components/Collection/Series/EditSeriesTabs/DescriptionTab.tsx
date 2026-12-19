@@ -83,7 +83,7 @@ const DescriptionTab = ({ seriesId }: Props) => {
       </div>
       <TextArea
         id="series-description"
-        rows={8}
+        rows={11}
         value={description}
         onChange={handleChange}
         placeholder={isFetching ? 'Loading...' : undefined}
