@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.17",
+      "minServerVersion": "6.0.0-dev.520",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.17/Shoko-WebUI-v2.6.2-dev.17.zip",
+      "checksum": "sha256:6bbc477c5329a1e44a27851204eca224eb2a5c7ddfae415392eb60bc1fc56e2b",
+      "commit": "61c477edda3c81a4f82815cebded33866cd1bbcd",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.520** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.520** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(group): add description tab to EditGroupModal by @natyusha in https://github.com/ShokoAnime/Shoko-WebUI/pull/1552\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.16...v2.6.2-dev.17\n"
+    },
+    {
       "version": "2.6.2-dev.16",
       "minServerVersion": "6.0.0-dev.520",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.16/Shoko-WebUI-v2.6.2-dev.16.zip",
