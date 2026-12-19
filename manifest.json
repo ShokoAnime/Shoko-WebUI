@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.25",
+      "minServerVersion": "6.0.0-dev.552",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.25/Shoko-WebUI-v2.6.2-dev.25.zip",
+      "checksum": "sha256:0e8ff5e0c4e067bfebbcaeabf2b83bad36bd0491b63889f43bb839771134c9b1",
+      "commit": "635d632ee649ded8c84db29fadf5b7b041710c0d",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.552** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.552** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(edit-release-info): edit the part of an episode a file covers by @revam in https://github.com/ShokoAnime/Shoko-WebUI/pull/1523\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.24...v2.6.2-dev.25\n"
+    },
+    {
       "version": "2.6.2-dev.24",
       "minServerVersion": "6.0.0-dev.552",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.24/Shoko-WebUI-v2.6.2-dev.24.zip",
