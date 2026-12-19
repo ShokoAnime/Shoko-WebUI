@@ -22,7 +22,7 @@ const ProviderName = ({ link }: Props) => {
         <>
           &nbsp;-&nbsp;
           <span className="text-sm font-semibold">
-            {providerName}
+            <span>{providerName}</span>
             {editedByUser && (
               <>
                 &nbsp;

@@ -1,4 +1,5 @@
 import { formatFolderPath } from '@/components/Utilities/constants';
+import MetadataField from '@/components/Utilities/LinkFilesWithProvider/MetadataField';
 import { extractFileNameFromPath } from '@/core/util';
 import { formatReleaseSource } from '@/core/utilities/releaseInfoHelpers';
 import useManagedFolderName from '@/hooks/useManagedFolderName';
@@ -30,61 +31,16 @@ const VideoMetadata = ({ link }: { link: ManualLinkType }) => {
       </div>
 
       <div className="grid grid-cols-2 gap-y-1 overflow-auto border-t border-panel-border py-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        <div className="font-semibold">
-          Group:&nbsp;
-          {link.release.Group ? `${link.release.Group.Name} (${link.release.Group.Source})` : 'Unknown'}
-        </div>
-
-        <div>
-          Version:&nbsp;
-          {link.release.Version}
-        </div>
-
-        <div>
-          Chaptered:&nbsp;
-          {link.release.IsChaptered == null && 'N/A'}
-          {link.release.IsChaptered === true && 'Yes'}
-          {link.release.IsChaptered === false && 'No'}
-        </div>
-
-        <div>
-          Creditless:&nbsp;
-          {link.release.IsCreditless == null && 'N/A'}
-          {link.release.IsCreditless === true && 'Yes'}
-          {link.release.IsCreditless === false && 'No'}
-        </div>
-
-        <div>
-          Censored:&nbsp;
-          {link.release.IsCensored == null && 'N/A'}
-          {link.release.IsCensored === true && 'Yes'}
-          {link.release.IsCensored === false && 'No'}
-        </div>
-
-        <div>
-          Corrupted:&nbsp;
-          {link.release.IsCorrupted ? 'Yes' : 'No'}
-        </div>
-
-        <div>
-          Deprecated:&nbsp;
-          {link.release.IsDeprecated ? 'Yes' : 'No'}
-        </div>
-
-        <div>
-          Source:&nbsp;
-          {formatReleaseSource(link.release.Source)}
-        </div>
-
-        <div>
-          Released on:&nbsp;
-          {link.release.Released}
-        </div>
-
-        <div>
-          Comment:&nbsp;
-          {link.release.Comment ?? '-'}
-        </div>
+        <MetadataField className="font-semibold" type="group" label="Group" value={link.release.Group} />
+        <MetadataField label="Version" value={link.release.Version} />
+        <MetadataField type="flag" label="Chaptered" value={link.release.IsChaptered} />
+        <MetadataField type="flag" label="Creditless" value={link.release.IsCreditless} />
+        <MetadataField type="flag" label="Censored" value={link.release.IsCensored} />
+        <MetadataField type="flag" label="Corrupted" value={link.release.IsCorrupted} />
+        <MetadataField type="flag" label="Deprecated" value={link.release.IsDeprecated} />
+        <MetadataField label="Source" value={formatReleaseSource(link.release.Source)} />
+        <MetadataField label="Released on" value={link.release.Released} />
+        <MetadataField label="Comment" value={link.release.Comment ?? '-'} />
       </div>
     </div>
   );
