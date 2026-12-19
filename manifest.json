@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.24",
+      "minServerVersion": "6.0.0-dev.552",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.24/Shoko-WebUI-v2.6.2-dev.24.zip",
+      "checksum": "sha256:eb16d2d28177a00393f3b9aa4c1a80d94ea158f7bba141ca3020f430a12c14ff",
+      "commit": "7af2e54b1f9252ee5d48e22f6c5ef35d018cbcdf",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.552** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.552** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(settings): don't report unsaved changes when opening the release providers by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1562\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.23...v2.6.2-dev.24\n"
+    },
+    {
       "version": "2.6.2-dev.23",
       "minServerVersion": "6.0.0-dev.552",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.23/Shoko-WebUI-v2.6.2-dev.23.zip",
