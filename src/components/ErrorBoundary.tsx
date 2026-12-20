@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useRouteError } from 'react-router';
+import { mdiLoading } from '@mdi/js';
+import { Icon } from '@mdi/react';
 
 import ShokoMascot from '@/../images/shoko_mascot.png';
 import Button from '@/components/Input/Button';
 import Events from '@/core/events';
 import { useVersionQuery } from '@/core/react-query/init/queries';
 import { useUpdateWebuiMutation } from '@/core/react-query/webui/mutations';
+import { isReloadPending } from '@/core/reloadOnPreloadError';
 import { useDispatch } from '@/core/store';
 import useNavigateVoid from '@/hooks/useNavigateVoid';
 
@@ -45,6 +48,15 @@ const ErrorBoundary = ({ error, resetError }: { error?: Error, resetError?: () =
   const handleDevWebUiUpdate = () => handleWebUiUpdate('Dev');
 
   console.error(error, routeError);
+
+  // A failed chunk load gets here before the reload that fixes it has happened.
+  if (isReloadPending()) {
+    return (
+      <div className="flex grow items-center justify-center text-panel-text-primary">
+        <Icon path={mdiLoading} size={4} spin />
+      </div>
+    );
+  }
 
   return (
     <>
