@@ -68,7 +68,7 @@ const EditEpisodeModal = ({ episodeId, onClose, show }: Props) => {
 
   useToggleModalKeybinds(show, 'modal');
   useToggleModalKeybinds(!show, 'primary');
-  useHotkeys('escape', handleClose, { enabled: show && canClose });
+  useHotkeys('escape', handleClose, { enabled: show && canClose, enableOnFormTags: true });
 
   return (
     <ModalPanel

@@ -1,3 +1,4 @@
+import { useHotkeys } from 'react-hotkeys-hook';
 import { mdiCheckUnderlineCircleOutline, mdiCloseCircleOutline, mdiPencilCircleOutline } from '@mdi/js';
 import cx from 'classnames';
 import { useToggle } from 'usehooks-ts';
@@ -21,7 +22,26 @@ const NameTab = ({ seriesId }: Props) => {
 
   const [name, setName] = useSyncedState(seriesData?.Name ?? '');
 
-  const { mutate: overrideTitle } = useOverrideSeriesTitleMutation(seriesId);
+  const { isPending: isSaving, mutate: overrideTitle } = useOverrideSeriesTitleMutation(seriesId);
+
+  const handleSave = () => {
+    if (!nameEditable || isFetching || isSaving || !isSuccess || name.trim() === '') return;
+    overrideTitle(name, {
+      onSuccess: () => toggleNameEditable(),
+    });
+  };
+
+  useHotkeys(
+    'enter',
+    handleSave,
+    {
+      enabled: nameEditable && !isFetching && !isSaving && isSuccess && name.trim() !== '',
+      enableOnFormTags: ['input'],
+      ignoreEventWhen: event =>
+        event.target instanceof HTMLButtonElement
+        || (event.target instanceof HTMLInputElement && event.target.id === 'sort-name'),
+    },
+  );
 
   let nameInputIcons: EndIcon[] = [];
   if (!nameEditable || isFetching) {
@@ -47,10 +67,7 @@ const NameTab = ({ seriesId }: Props) => {
       {
         icon: mdiCheckUnderlineCircleOutline,
         className: 'text-panel-text-primary',
-        onClick: () =>
-          overrideTitle(name, {
-            onSuccess: () => toggleNameEditable(),
-          }),
+        onClick: handleSave,
         tooltip: 'Save name',
       },
     ];

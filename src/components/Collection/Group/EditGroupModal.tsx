@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
+import { useIsMutating } from '@tanstack/react-query';
 import cx from 'classnames';
 import { map } from 'lodash';
 
@@ -10,6 +12,7 @@ import SeriesTab from '@/components/Collection/Group/EditGroupTabs/SeriesTab';
 import ModalPanel from '@/components/Panels/ModalPanel';
 import { setGroupId } from '@/core/slices/modals/editGroup';
 import { useDispatch, useSelector } from '@/core/store';
+import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
 
 const tabs = {
   name: 'Name',
@@ -19,7 +22,11 @@ const tabs = {
   file_actions: 'File Actions',
 };
 
-const renderTab = (activeTab: string, groupId: number) => {
+const renderTab = (
+  activeTab: string,
+  groupId: number,
+  onNestedModalChange: (open: boolean) => void,
+) => {
   if (groupId === -1) {
     return null;
   }
@@ -30,7 +37,7 @@ const renderTab = (activeTab: string, groupId: number) => {
     case 'series':
       return <SeriesTab groupId={groupId} />;
     case 'images':
-      return <ImagesTab groupId={groupId} />;
+      return <ImagesTab groupId={groupId} onNestedModalChange={onNestedModalChange} />;
     case 'file_actions':
       return <FileActionsTab groupId={groupId} />;
     case 'name':
@@ -41,22 +48,33 @@ const renderTab = (activeTab: string, groupId: number) => {
 
 const EditGroupModal = () => {
   const dispatch = useDispatch();
-
   const groupId = useSelector(state => state.modals.editGroup.groupId);
 
-  const onClose = useCallback(() => {
-    if (groupId === -1) return;
-    dispatch(setGroupId(-1));
-  }, [dispatch, groupId]);
-
-  useEffect(() => onClose, [onClose]);
-
   const [activeTab, setActiveTab] = useState<keyof typeof tabs>('name');
+  const [hasNestedModal, setHasNestedModal] = useState(false);
+
+  const show = groupId !== -1;
+  const isMutating = useIsMutating() > 0;
+  const canClose = !isMutating && !hasNestedModal;
+
+  const handleClose = () => {
+    if (!show || !canClose) return;
+    setHasNestedModal(false);
+    dispatch(setGroupId(-1));
+  };
+
+  useEffect(() => () => {
+    dispatch(setGroupId(-1));
+  }, [dispatch]);
+
+  useToggleModalKeybinds(show, 'modal');
+  useToggleModalKeybinds(!show, 'primary');
+  useHotkeys('escape', handleClose, { enabled: show && canClose, enableOnFormTags: true });
 
   return (
     <ModalPanel
-      show={groupId !== -1}
-      onRequestClose={onClose}
+      show={show}
+      onRequestClose={canClose ? handleClose : undefined}
       header="Edit Group"
       size="lg"
       noPadding
@@ -73,7 +91,10 @@ const EditGroupModal = () => {
                     : 'w-48 cursor-pointer rounded-lg p-3 text-center transition-colors hover:bg-panel-menu-item-background-hover',
                 )}
                 key={key}
-                onClick={() => setActiveTab(key)}
+                onClick={() => {
+                  setHasNestedModal(false);
+                  setActiveTab(key);
+                }}
               >
                 {value}
               </div>
@@ -82,7 +103,7 @@ const EditGroupModal = () => {
         </div>
         <div className="border-r border-panel-border" />
         <div className="grow">
-          {renderTab(activeTab, groupId)}
+          {renderTab(activeTab, groupId, setHasNestedModal)}
         </div>
       </div>
     </ModalPanel>

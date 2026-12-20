@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
+import { useIsMutating } from '@tanstack/react-query';
 import cx from 'classnames';
 import { map } from 'lodash';
 
@@ -11,6 +13,7 @@ import TextDescriptionTab from '@/components/Collection/TextDescriptionTab';
 import ModalPanel from '@/components/Panels/ModalPanel';
 import { setSeriesId } from '@/core/slices/modals/editSeries';
 import { useDispatch, useSelector } from '@/core/store';
+import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
 
 // TODO: Add tabs after implementing back-end endpoint for PersonalStats
 // import PersonalStats from '@/components/Collection/Series/EditSeriesTabs/PersonalStats';
@@ -25,7 +28,11 @@ const tabs = {
   // stats: 'Personal Stats',
 };
 
-const renderTab = (activeTab: string, seriesId = -1) => {
+const renderTab = (
+  activeTab: string,
+  seriesId = -1,
+  onNestedModalChange?: (open: boolean) => void,
+) => {
   if (seriesId === -1) return null;
   switch (activeTab) {
     case 'name':
@@ -44,7 +51,7 @@ const renderTab = (activeTab: string, seriesId = -1) => {
     case 'file_actions':
       return <FileActionsTab seriesId={seriesId} />;
     case 'delete_actions':
-      return <DeleteActionsTab seriesId={seriesId} />;
+      return <DeleteActionsTab seriesId={seriesId} onNestedModalChange={onNestedModalChange} />;
     case 'group':
       return <GroupTab seriesId={seriesId} />;
     // case 'stats':
@@ -57,20 +64,38 @@ const renderTab = (activeTab: string, seriesId = -1) => {
 
 const EditSeriesModal = () => {
   const dispatch = useDispatch();
-
   const seriesId = useSelector(state => state.modals.editSeries.seriesId);
 
-  const onClose = useCallback(() => {
-    if (seriesId === -1) return;
-    dispatch(setSeriesId(-1));
-  }, [dispatch, seriesId]);
-
-  useEffect(() => onClose, [onClose]);
-
   const [activeTab, setActiveTab] = useState('name');
+  const [hasNestedModal, setHasNestedModal] = useState(false);
+
+  const show = seriesId !== -1;
+  const isMutating = useIsMutating() > 0;
+  const canClose = !isMutating && !hasNestedModal;
+
+  const handleClose = () => {
+    if (!show || !canClose) return;
+    setHasNestedModal(false);
+    dispatch(setSeriesId(-1));
+  };
+
+  useEffect(() => () => {
+    dispatch(setSeriesId(-1));
+  }, [dispatch]);
+
+  useToggleModalKeybinds(show, 'modal');
+  useToggleModalKeybinds(!show, 'primary');
+  useHotkeys('escape', handleClose, { enabled: show && canClose, enableOnFormTags: true });
 
   return (
-    <ModalPanel show={seriesId !== -1} onRequestClose={onClose} header="Edit Series" size="md" noPadding noGap>
+    <ModalPanel
+      show={show}
+      onRequestClose={canClose ? handleClose : undefined}
+      header="Edit Series"
+      size="md"
+      noPadding
+      noGap
+    >
       <div className="flex h-120 flex-row gap-x-6 p-6">
         <div className="flex shrink-0 gap-y-6 font-semibold">
           <div className="flex flex-col gap-y-1">
@@ -82,7 +107,10 @@ const EditSeriesModal = () => {
                     : 'w-48 cursor-pointer rounded-lg p-3 text-center transition-colors hover:bg-panel-menu-item-background-hover',
                 )}
                 key={key}
-                onClick={() => setActiveTab(key)}
+                onClick={() => {
+                  setHasNestedModal(false);
+                  setActiveTab(key);
+                }}
               >
                 {value}
               </div>
@@ -91,7 +119,7 @@ const EditSeriesModal = () => {
         </div>
         <div className="border-r border-panel-border" />
         <div className="grow">
-          {renderTab(activeTab, seriesId)}
+          {renderTab(activeTab, seriesId, setHasNestedModal)}
         </div>
       </div>
     </ModalPanel>

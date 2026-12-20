@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
+import { useIsMutating } from '@tanstack/react-query';
 import cx from 'classnames';
 import { map } from 'lodash';
 
@@ -6,6 +8,7 @@ import TextDescriptionTab from '@/components/Collection/TextDescriptionTab';
 import TextNameTab from '@/components/Collection/TextNameTab';
 import ImagesTab from '@/components/Collection/Tmdb/EditSeasonTabs/ImagesTab';
 import ModalPanel from '@/components/Panels/ModalPanel';
+import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
 
 const tabs = {
   name: 'Name',
@@ -13,7 +16,11 @@ const tabs = {
   images: 'Images',
 };
 
-const renderTab = (activeTab: string, seasonId: string) => {
+const renderTab = (
+  activeTab: string,
+  seasonId: string,
+  onNestedModalChange: (open: boolean) => void,
+) => {
   switch (activeTab) {
     case 'description':
       return (
@@ -26,7 +33,7 @@ const renderTab = (activeTab: string, seasonId: string) => {
         />
       );
     case 'images':
-      return <ImagesTab seasonId={seasonId} />;
+      return <ImagesTab seasonId={seasonId} onNestedModalChange={onNestedModalChange} />;
     case 'name':
     default:
       return (
@@ -47,16 +54,26 @@ type Props = {
 
 const EditSeasonModal = ({ onClose, seasonId }: Props) => {
   const [activeTab, setActiveTab] = useState<keyof typeof tabs>('name');
+  const [hasNestedModal, setHasNestedModal] = useState(false);
+  const show = seasonId !== null;
+  const isMutating = useIsMutating() > 0;
+  const canClose = !isMutating && !hasNestedModal;
 
   const handleClose = () => {
+    if (!canClose) return;
     setActiveTab('name');
+    setHasNestedModal(false);
     onClose();
   };
 
+  useToggleModalKeybinds(show, 'modal');
+  useToggleModalKeybinds(!show, 'primary');
+  useHotkeys('escape', handleClose, { enabled: show && canClose, enableOnFormTags: true });
+
   return (
     <ModalPanel
-      show={seasonId !== null}
-      onRequestClose={handleClose}
+      show={show}
+      onRequestClose={canClose ? handleClose : undefined}
       header="Edit Season"
       size="lg"
       noPadding
@@ -73,7 +90,10 @@ const EditSeasonModal = ({ onClose, seasonId }: Props) => {
                     : 'w-48 cursor-pointer rounded-lg p-3 text-center transition-colors hover:bg-panel-menu-item-background-hover',
                 )}
                 key={key}
-                onClick={() => setActiveTab(key)}
+                onClick={() => {
+                  setHasNestedModal(false);
+                  setActiveTab(key);
+                }}
               >
                 {value}
               </div>
@@ -82,7 +102,7 @@ const EditSeasonModal = ({ onClose, seasonId }: Props) => {
         </div>
         <div className="border-r border-panel-border" />
         <div className="grow">
-          {seasonId && renderTab(activeTab, seasonId)}
+          {seasonId && renderTab(activeTab, seasonId, setHasNestedModal)}
         </div>
       </div>
     </ModalPanel>

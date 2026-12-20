@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
 
 import Button from '@/components/Input/Button';
 import TextArea from '@/components/Input/TextArea';
@@ -11,19 +12,9 @@ type Props = {
 };
 
 const DescriptionTab = ({ groupId }: Props) => {
-  const { data: groupData, isError, isFetching } = useGroupQuery(groupId);
+  const { data: groupData, isError, isFetching, isPending: isGroupPending } = useGroupQuery(groupId);
   const [description, setDescription] = useSyncedState(groupData?.Description ?? '');
-  const { isPending, mutate: patchGroup } = usePatchGroupMutation();
-
-  if (isError) {
-    return (
-      <div className="flex h-full">
-        <div className="m-auto text-lg font-semibold text-panel-text-danger">
-          Group data could not be loaded!
-        </div>
-      </div>
-    );
-  }
+  const { isPending: isSaving, mutate: patchGroup } = usePatchGroupMutation();
 
   const savedDescription = groupData?.Description ?? '';
   const hasChanges = description !== savedDescription;
@@ -55,23 +46,45 @@ const DescriptionTab = ({ groupId }: Props) => {
     });
   };
 
+  useHotkeys(
+    'enter',
+    handleSave,
+    {
+      enabled: !isError && !isFetching && !isSaving && !isBlank && hasChanges,
+      enableOnFormTags: false,
+      ignoreEventWhen: event => event.target instanceof HTMLButtonElement,
+    },
+  );
+
+  if (isError) {
+    return (
+      <div className="flex h-full">
+        <div className="m-auto text-lg font-semibold text-panel-text-danger">
+          Group data could not be loaded!
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full flex-col gap-y-4">
       <div className="flex items-center justify-between">
         <label htmlFor="group-description" className="text-base font-semibold">
           Description
         </label>
-        <span className="text-sm text-panel-text opacity-65">
-          {groupData?.HasCustomDescription ? 'Custom' : 'Automatic'}
-        </span>
+        {groupData && (
+          <span className="text-sm text-panel-text opacity-65">
+            {groupData.HasCustomDescription ? 'Custom' : 'Automatic'}
+          </span>
+        )}
       </div>
       <TextArea
         id="group-description"
         rows={12}
         value={description}
         onChange={handleChange}
-        placeholder={isFetching ? 'Loading...' : undefined}
-        disabled={isFetching || isPending}
+        placeholder={isGroupPending ? 'Loading...' : undefined}
+        disabled={isFetching || isSaving}
       />
       <div className="mt-auto flex justify-end gap-x-2">
         {groupData?.HasCustomDescription && (
@@ -79,8 +92,7 @@ const DescriptionTab = ({ groupId }: Props) => {
             buttonType="secondary"
             buttonSize="normal"
             onClick={handleReset}
-            loading={isPending}
-            disabled={isFetching}
+            disabled={isFetching || isSaving}
             tooltip="Restore automatic description from the main series"
           >
             Reset to Default
@@ -90,7 +102,7 @@ const DescriptionTab = ({ groupId }: Props) => {
           buttonType="secondary"
           buttonSize="normal"
           onClick={() => setDescription(savedDescription)}
-          disabled={isFetching || isPending || !hasChanges}
+          disabled={isFetching || isSaving || !hasChanges}
         >
           Cancel
         </Button>
@@ -98,8 +110,8 @@ const DescriptionTab = ({ groupId }: Props) => {
           buttonType="primary"
           buttonSize="normal"
           onClick={handleSave}
-          loading={isPending}
-          disabled={isFetching || isBlank || !hasChanges}
+          loading={isSaving}
+          disabled={isFetching || isSaving || isBlank || !hasChanges}
         >
           Save
         </Button>

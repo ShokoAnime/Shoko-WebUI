@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
 import { mdiCheckUnderlineCircleOutline, mdiCloseCircleOutline, mdiPencilCircleOutline, mdiRestore } from '@mdi/js';
 import cx from 'classnames';
 import { useToggle } from 'usehooks-ts';
@@ -92,6 +93,16 @@ const SortNameInput = ({ className, defaultSortName, entityId, entityType }: Pro
     if (isFetching || isMutating || userSortTitle?.ID == null) return;
     resetSortTitle({ userTextId: userSortTitle.ID });
   };
+
+  useHotkeys(
+    'enter',
+    handleSave,
+    {
+      enabled: sortNameEditable && !isFetching && !isMutating && !isError,
+      enableOnFormTags: ['input'],
+      ignoreEventWhen: event => !(event.target instanceof HTMLInputElement && event.target.id === 'sort-name'),
+    },
+  );
 
   let endIcons: EndIcon[] = [];
   if (!sortNameEditable || isFetching) {

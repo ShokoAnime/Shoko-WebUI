@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import type { ChangeEvent } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
 import { mdiCheckUnderlineCircleOutline, mdiCloseCircleOutline, mdiPencilCircleOutline } from '@mdi/js';
 import cx from 'classnames';
 import { useToggle } from 'usehooks-ts';
@@ -32,8 +33,9 @@ const NameTab = ({ groupId }: Props) => {
 
   const [nameEditable, toggleNameEditable] = useToggle(false);
 
-  const { mutate: renameGroupMutation } = usePatchGroupMutation();
+  const { isPending: isSaving, mutate: renameGroupMutation } = usePatchGroupMutation();
   const renameGroup = useCallback(() => {
+    if (!nameEditable || groupFetching || seriesFetching || isSaving || !(groupSuccess && seriesSuccess)) return;
     if (groupName !== groupData?.Name) {
       renameGroupMutation(
         {
@@ -47,7 +49,31 @@ const NameTab = ({ groupId }: Props) => {
       );
     }
     toggleNameEditable();
-  }, [groupData?.Name, groupId, groupName, renameGroupMutation, toggleNameEditable]);
+  }, [
+    groupData?.Name,
+    groupFetching,
+    groupId,
+    groupName,
+    groupSuccess,
+    isSaving,
+    nameEditable,
+    renameGroupMutation,
+    seriesFetching,
+    seriesSuccess,
+    toggleNameEditable,
+  ]);
+
+  useHotkeys(
+    'enter',
+    renameGroup,
+    {
+      enabled: nameEditable && !groupFetching && !seriesFetching && !isSaving && groupSuccess && seriesSuccess,
+      enableOnFormTags: ['input'],
+      ignoreEventWhen: event =>
+        event.target instanceof HTMLButtonElement
+        || (event.target instanceof HTMLInputElement && event.target.id === 'sort-name'),
+    },
+  );
 
   const updateName = (event: ChangeEvent<HTMLInputElement>) => {
     setGroupName(event.target.value);

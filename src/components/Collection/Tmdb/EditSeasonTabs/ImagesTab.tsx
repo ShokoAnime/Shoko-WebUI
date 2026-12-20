@@ -18,12 +18,13 @@ import { useEntityImageCrossReferencesQuery } from '@/core/react-query/image-man
 import type { ImageCrossReferenceType } from '@/core/types/api/image-management';
 
 type Props = {
+  onNestedModalChange?: (open: boolean) => void;
   seasonId: string;
 };
 
 const posterSize = { width: 10, height: 15 }; // rem, 2:3 poster ratio
 
-const ImagesTab = ({ seasonId }: Props) => {
+const ImagesTab = ({ onNestedModalChange, seasonId }: Props) => {
   const imagesQuery = useEntityImageCrossReferencesQuery({
     entitySource: 'TMDB',
     entityType: 'Season',
@@ -38,6 +39,26 @@ const ImagesTab = ({ seasonId }: Props) => {
   const { mutate: setPreferred } = useSetPreferredImageXrefMutation('TMDB', 'Season', seasonId);
   const { mutate: unsetPreferred } = useUnsetPreferredImageXrefMutation('TMDB', 'Season', seasonId);
   const { mutateAsync: deleteImage } = useDeleteImageMutation();
+
+  const openUploadModal = () => {
+    onNestedModalChange?.(true);
+    toggleUploadModal();
+  };
+
+  const closeUploadModal = () => {
+    onNestedModalChange?.(false);
+    toggleUploadModal();
+  };
+
+  const openDeleteConfirm = () => {
+    onNestedModalChange?.(true);
+    setShowDeleteConfirm(true);
+  };
+
+  const closeDeleteConfirm = () => {
+    onNestedModalChange?.(false);
+    setShowDeleteConfirm(false);
+  };
 
   const handleSelectionChange = (item: ImageCrossReferenceType) => {
     setSelectedXref(prev => (prev?.ID === item.ID ? null : item));
@@ -76,7 +97,7 @@ const ImagesTab = ({ seasonId }: Props) => {
         <div className="flex items-center gap-x-3">
           <Button
             className="text-panel-text-primary"
-            onClick={toggleUploadModal}
+            onClick={openUploadModal}
             tooltip="Upload Poster"
           >
             <Icon path={mdiImagePlusOutline} size={1} />
@@ -92,7 +113,7 @@ const ImagesTab = ({ seasonId }: Props) => {
           <Button
             disabled={!selectedXref || selectedXref.Image?.Source !== 'User'}
             className="text-panel-text-danger"
-            onClick={() => setShowDeleteConfirm(true)}
+            onClick={openDeleteConfirm}
             tooltip={selectedXref && selectedXref.Image?.Source !== 'User'
               ? 'Only user-uploaded images can be deleted'
               : 'Delete Poster'}
@@ -154,7 +175,7 @@ const ImagesTab = ({ seasonId }: Props) => {
 
       <ImageUploadModal
         show={showUploadModal}
-        onClose={toggleUploadModal}
+        onClose={closeUploadModal}
         id={seasonId}
         type="entity"
         entitySource="TMDB"
@@ -166,7 +187,7 @@ const ImagesTab = ({ seasonId }: Props) => {
         show={showDeleteConfirm}
         title="Delete Poster"
         onConfirm={handleDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
+        onClose={closeDeleteConfirm}
         confirmText="Delete"
         confirmButtonType="danger"
       >
