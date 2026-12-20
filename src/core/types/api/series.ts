@@ -4,7 +4,7 @@ import type { TmdbMovieType, TmdbShowType } from '@/core/types/api/tmdb';
 export type SeriesType = {
   IDs: SeriesIDsType;
   Name: string;
-  SortName: string;
+  SortName?: string;
   Size: number;
   Sizes: SeriesSizesType;
   Images: ImagesType;
