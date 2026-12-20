@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useImmer } from 'use-immer';
 
 import { detectShow, findMostCommonShowName } from '@/core/utilities/auto-match-logic';
-import { AUTO_MATCH_EPISODE_ID } from '@/core/utilities/releaseInfoHelpers';
+import { AUTO_MATCH_EPISODE_ID, getSplitPercentageRange } from '@/core/utilities/releaseInfoHelpers';
 
 import type { ReleaseGroupType, ReleaseInfoType } from '@/core/types/api/file';
 import type { ManualLinkType, RangeFillType, TouchableField } from '@/core/types/utilities/link-files-with-providers';
@@ -11,6 +11,9 @@ type FormState = {
   selectedSeriesId?: number;
   selectedEpisodeIds: number[];
   rangeFill?: RangeFillType;
+  percentageRanges: Record<number, { PercentageStart: number | '', PercentageEnd: number | '' }>;
+  splitBetweenFiles: boolean;
+  partOrder: number[];
   version: ReleaseInfoType['Version'] | '';
   isChaptered?: ReleaseInfoType['IsChaptered'];
   isCensored?: ReleaseInfoType['IsCensored'];
@@ -25,6 +28,9 @@ const useReleaseInfoForm = (selectedLinks: ManualLinkType[], show: boolean) => {
 
   const [formState, setFormState] = useImmer<FormState>({
     selectedEpisodeIds: [],
+    percentageRanges: {},
+    splitBetweenFiles: false,
+    partOrder: [],
     version: 1,
     source: 'Unknown',
     comment: '',
@@ -70,6 +76,22 @@ const useReleaseInfoForm = (selectedLinks: ManualLinkType[], show: boolean) => {
         : [AUTO_MATCH_EPISODE_ID];
     }
 
+    // Parts are listed in their current order; the links are already sorted by path, which breaks the ties
+    const sortedLinks = selectedLinks.toSorted((linkA, linkB) =>
+      (linkA.release.CrossReferences[0]?.PercentageStart ?? 0)
+      - (linkB.release.CrossReferences[0]?.PercentageStart ?? 0)
+    );
+    const partOrder = sortedLinks.map(link => link.id);
+    // Start split only if that is what the files already are, so it never shows ranges they don't have
+    const isSplit = isBulk && !hasDifferentEpisodes
+      && sortedLinks.every((link, index) => {
+        const range = getSplitPercentageRange(index, sortedLinks.length);
+        return link.release.CrossReferences.length > 0
+          && link.release.CrossReferences.every(xref =>
+            xref.PercentageStart === range.PercentageStart && xref.PercentageEnd === range.PercentageEnd
+          );
+      });
+
     const hasDifferentSource = isBulk && !allSame(link => link.Source);
     const hasDifferentVersion = isBulk && !allSame(link => link.Version);
     const hasDifferentComment = isBulk && !allSame(link => link.Comment);
@@ -87,6 +109,14 @@ const useReleaseInfoForm = (selectedLinks: ManualLinkType[], show: boolean) => {
     setFormState({
       selectedSeriesId: initialSeriesId,
       selectedEpisodeIds: initialEpisodeIds,
+      percentageRanges: Object.fromEntries(
+        first.CrossReferences.map(xref => [
+          xref.AnidbEpisodeID,
+          { PercentageStart: xref.PercentageStart, PercentageEnd: xref.PercentageEnd },
+        ]),
+      ),
+      splitBetweenFiles: isSplit,
+      partOrder,
       version: hasDifferentVersion ? '' : first.Version,
       isChaptered: first.IsChaptered,
       isCensored: first.IsCensored,

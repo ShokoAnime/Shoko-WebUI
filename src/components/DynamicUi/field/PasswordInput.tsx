@@ -50,9 +50,9 @@ const PasswordInput = ({ disabled, id, onChange, value }: Props) => {
       tooltip: showPassword ? 'Hide' : 'Show',
     });
   }
-  if (hasStored && isUnchanged) {
+  if (!disabled && hasStored && isUnchanged) {
     endIcons.push({ icon: mdiClose, onClick: () => write(''), tooltip: 'Clear the stored value' });
-  } else if (hasStored) {
+  } else if (!disabled && hasStored) {
     endIcons.push({ icon: mdiUndo, onClick: () => write(original), tooltip: 'Keep the stored value' });
   }
 
