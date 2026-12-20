@@ -34,7 +34,10 @@ const ErrorBoundary = ({ error, resetError }: { error?: Error, resetError?: () =
   const handleWebUiUpdate = (channel: 'Stable' | 'Dev') => {
     setUpdateChannel(channel);
     updateWebui(channel, {
-      onSuccess: () => handleLogout(),
+      onSuccess: () => {
+        dispatch({ type: Events.AUTH_LOGOUT });
+        window.location.reload();
+      },
     });
   };
 
