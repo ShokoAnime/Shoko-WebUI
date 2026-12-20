@@ -1,38 +1,13 @@
 import UpdateModal from '@/components/Dashboard/UpdateModal';
-import Button from '@/components/Input/Button';
 import { useSettingsQuery } from '@/core/react-query/settings/queries';
 import { useUpdateWebuiMutation } from '@/core/react-query/webui/mutations';
 import { useWebuiUpdateCheckQuery } from '@/core/react-query/webui/queries';
 import toast from '@/core/toast';
 import { getUiVersion, isDebug } from '@/core/util';
-import useNavigateVoid from '@/hooks/useNavigateVoid';
 
 type Props = {
   onClose: () => void;
   show: boolean;
-};
-
-const UpdateCompleteToast = () => {
-  const navigate = useNavigateVoid();
-
-  return (
-    <div className="flex flex-col gap-y-3">
-      WebUI Update Successful!
-      <div className="flex items-center justify-end">
-        <Button
-          onClick={() => {
-            toast.dismiss('webui-update');
-            navigate('/webui/dashboard');
-            setTimeout(() => window.location.reload(), 100);
-          }}
-          buttonType="primary"
-          className="w-full py-1.5 font-semibold"
-        >
-          Click Here to Reload
-        </Button>
-      </div>
-    </div>
-  );
 };
 
 const WebUIUpdateModal = ({ onClose, show }: Props) => {
@@ -53,12 +28,9 @@ const WebUIUpdateModal = ({ onClose, show }: Props) => {
   const handleUpdate = () => {
     toast.info('', 'Updating WebUI...', { autoClose: false, toastId: 'webui-updating' });
 
+    // The server has replaced the bundle this page is running, so reload straight away.
     updateWebui(updateChannel, {
-      onSuccess: () => {
-        toast.dismiss('webui-updating');
-        toast.success('', <UpdateCompleteToast />, { autoClose: false });
-        onClose();
-      },
+      onSuccess: () => window.location.reload(),
     });
   };
 
