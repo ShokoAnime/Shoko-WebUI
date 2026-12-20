@@ -19,7 +19,10 @@ const UnsupportedPage = () => {
 
   const handleWebUiUpdate = () => {
     updateWebui('Stable', {
-      onSuccess: () => handleLogout(),
+      onSuccess: () => {
+        handleLogout();
+        window.location.reload();
+      },
     });
   };
 

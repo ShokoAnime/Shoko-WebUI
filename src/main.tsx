@@ -4,6 +4,7 @@ import { createRoutesFromChildren, matchRoutes, useLocation, useNavigationType }
 import * as Sentry from '@sentry/react';
 
 import App from './core/app';
+import reloadOnPreloadError, { isReloadPending } from './core/reloadOnPreloadError';
 import { getUiVersion, isDebug } from './core/util';
 
 import './css/main.css';
@@ -14,6 +15,7 @@ if (!isDebug()) {
     dsn: 'https://3f1973bb1fd51855c342e5838a6d620f@o330862.ingest.us.sentry.io/1851857',
     environment: 'production',
     release: `shoko-webui@${getUiVersion()}`,
+    beforeSend: event => (isReloadPending() ? null : event),
     ignoreErrors: [
       'mt().navigator.clipboard.write',
       /^Canceled$/,
@@ -59,6 +61,8 @@ if (!isDebug()) {
     },
   });
 }
+
+reloadOnPreloadError();
 
 const container = document?.getElementById('app-root');
 
