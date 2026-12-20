@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.27",
+      "minServerVersion": "6.0.0-dev.552",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.27/Shoko-WebUI-v2.6.2-dev.27.zip",
+      "checksum": "sha256:8e05e4cbd7ee707a111f6c97039fcbece63ac0f510d33aa71a0c98e416532145",
+      "commit": "741259f85cb9600617da9fbf5ced7b8e3a771a0c",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.552** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.552** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix: reload the Web UI after an update instead of running the replaced bundle by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1565\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.26...v2.6.2-dev.27\n"
+    },
+    {
       "version": "2.6.2-dev.26",
       "minServerVersion": "6.0.0-dev.552",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.26/Shoko-WebUI-v2.6.2-dev.26.zip",
