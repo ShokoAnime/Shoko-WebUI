@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
 
 import Button from '@/components/Input/Button';
 import TextArea from '@/components/Input/TextArea';
@@ -9,15 +10,30 @@ import {
 import { usePreferredTextQuery } from '@/core/react-query/text-management/queries';
 import useSyncedState from '@/hooks/useSyncedState';
 
+import type { DataSourceValues } from '@/core/types/api/common';
+import type { TextEntityTypeValues } from '@/core/types/api/text-management';
+
 type Props = {
-  episodeId: number;
+  entityId: number | string;
+  entityLabel: 'Series' | 'Episode' | 'Season';
+  entitySource: DataSourceValues;
+  entityType: TextEntityTypeValues;
+  resetTooltip: string;
+  rows?: number;
 };
 
-const DescriptionTab = ({ episodeId }: Props) => {
+const TextDescriptionTab = ({
+  entityId,
+  entityLabel,
+  entitySource,
+  entityType,
+  resetTooltip,
+  rows = 12,
+}: Props) => {
   const { data: choiceData, isError, isFetching, isPending } = usePreferredTextQuery({
-    entitySource: 'Shoko',
-    entityType: 'Episode',
-    entityId: episodeId,
+    entitySource,
+    entityType,
+    entityId,
     kind: 'Overview',
   });
 
@@ -25,25 +41,15 @@ const DescriptionTab = ({ episodeId }: Props) => {
   const [description, setDescription] = useSyncedState(savedDescription);
 
   const { isPending: isSaving, mutate: saveOverview } = useSavePreferredOverviewMutation(
-    'Shoko',
-    'Episode',
-    episodeId,
+    entitySource,
+    entityType,
+    entityId,
   );
   const { isPending: isResetting, mutate: resetOverview } = useResetPreferredOverviewMutation(
-    'Shoko',
-    'Episode',
-    episodeId,
+    entitySource,
+    entityType,
+    entityId,
   );
-
-  if (isError) {
-    return (
-      <div className="flex h-full">
-        <div className="m-auto text-lg font-semibold text-panel-text-danger">
-          Episode data could not be loaded!
-        </div>
-      </div>
-    );
-  }
 
   const isMutating = isSaving || isResetting;
   const hasChanges = description !== savedDescription;
@@ -66,10 +72,30 @@ const DescriptionTab = ({ episodeId }: Props) => {
     resetOverview({ userTextId });
   };
 
+  useHotkeys(
+    'enter',
+    handleSave,
+    {
+      enabled: !isError && !isFetching && !isMutating && !isBlank && hasChanges,
+      enableOnFormTags: false,
+      ignoreEventWhen: event => event.target instanceof HTMLButtonElement,
+    },
+  );
+
+  if (isError) {
+    return (
+      <div className="flex h-full">
+        <div className="m-auto text-lg font-semibold text-panel-text-danger">
+          {`${entityLabel} data could not be loaded!`}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full flex-col gap-y-4">
       <div className="flex items-center justify-between">
-        <label htmlFor="episode-description" className="text-base font-semibold">
+        <label htmlFor={`${entityLabel.toLowerCase()}-description`} className="text-base font-semibold">
           Description
         </label>
         {choiceData && (
@@ -79,11 +105,11 @@ const DescriptionTab = ({ episodeId }: Props) => {
         )}
       </div>
       <TextArea
-        id="episode-description"
-        rows={12}
+        id={`${entityLabel.toLowerCase()}-description`}
+        rows={rows}
         value={description}
         onChange={handleChange}
-        placeholder={isPending ? 'Loading...' : 'Episode description not available.'}
+        placeholder={isPending ? 'Loading...' : `${entityLabel} description not available.`}
         disabled={isFetching || isMutating}
       />
       <div className="mt-auto flex justify-end gap-x-2">
@@ -94,7 +120,7 @@ const DescriptionTab = ({ episodeId }: Props) => {
             onClick={handleReset}
             loading={isResetting}
             disabled={isFetching || isMutating}
-            tooltip="Restore automatic description from linked metadata sources"
+            tooltip={resetTooltip}
           >
             Reset to Default
           </Button>
@@ -121,4 +147,4 @@ const DescriptionTab = ({ episodeId }: Props) => {
   );
 };
 
-export default DescriptionTab;
+export default TextDescriptionTab;

@@ -3,11 +3,11 @@ import cx from 'classnames';
 import { map } from 'lodash';
 
 import DeleteActionsTab from '@/components/Collection/Series/EditSeriesTabs/DeleteActionsTab';
-import DescriptionTab from '@/components/Collection/Series/EditSeriesTabs/DescriptionTab';
 import FileActionsTab from '@/components/Collection/Series/EditSeriesTabs/FileActionsTab';
 import GroupTab from '@/components/Collection/Series/EditSeriesTabs/GroupTab';
 import NameTab from '@/components/Collection/Series/EditSeriesTabs/NameTab';
 import UpdateActionsTab from '@/components/Collection/Series/EditSeriesTabs/UpdateActionsTab';
+import TextDescriptionTab from '@/components/Collection/TextDescriptionTab';
 import ModalPanel from '@/components/Panels/ModalPanel';
 import { setSeriesId } from '@/core/slices/modals/editSeries';
 import { useDispatch, useSelector } from '@/core/store';
@@ -31,7 +31,16 @@ const renderTab = (activeTab: string, seriesId = -1) => {
     case 'name':
       return <NameTab seriesId={seriesId} />;
     case 'description':
-      return <DescriptionTab seriesId={seriesId} />;
+      return (
+        <TextDescriptionTab
+          entityId={seriesId}
+          entityLabel="Series"
+          entitySource="Shoko"
+          entityType="Series"
+          resetTooltip="Restore automatic description from linked metadata sources"
+          rows={8}
+        />
+      );
     case 'file_actions':
       return <FileActionsTab seriesId={seriesId} />;
     case 'delete_actions':

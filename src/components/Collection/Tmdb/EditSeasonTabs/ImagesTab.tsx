@@ -156,7 +156,9 @@ const ImagesTab = ({ seasonId }: Props) => {
         show={showUploadModal}
         onClose={toggleUploadModal}
         id={seasonId}
-        type="season"
+        type="entity"
+        entitySource="TMDB"
+        entityType="Season"
         imageType="Posters"
       />
 

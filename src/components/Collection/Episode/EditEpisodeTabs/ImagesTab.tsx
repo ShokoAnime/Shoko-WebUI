@@ -19,11 +19,12 @@ import type { ImageType } from '@/core/types/api/common';
 
 type Props = {
   episodeId: number;
+  onNestedModalChange?: (open: boolean) => void;
 };
 
 const thumbnailSize = { width: 16, height: 9 }; // rem, 16:9 ratio
 
-const ImagesTab = ({ episodeId }: Props) => {
+const ImagesTab = ({ episodeId, onNestedModalChange }: Props) => {
   const imagesQuery = useEpisodeImagesQuery(episodeId, 'Backdrop');
 
   const [showUploadModal, toggleUploadModal] = useToggle(false);
@@ -33,6 +34,26 @@ const ImagesTab = ({ episodeId }: Props) => {
   const { mutate: setPreferred } = useSetEpisodePreferredImageMutation(episodeId, 'Backdrop');
   const { mutate: unsetPreferred } = useUnsetEpisodePreferredImageMutation(episodeId, 'Backdrop');
   const { mutateAsync: deleteImage } = useDeleteImageMutation();
+
+  const openUploadModal = () => {
+    onNestedModalChange?.(true);
+    toggleUploadModal();
+  };
+
+  const closeUploadModal = () => {
+    onNestedModalChange?.(false);
+    toggleUploadModal();
+  };
+
+  const openDeleteConfirm = () => {
+    onNestedModalChange?.(true);
+    setShowDeleteConfirm(true);
+  };
+
+  const closeDeleteConfirm = () => {
+    onNestedModalChange?.(false);
+    setShowDeleteConfirm(false);
+  };
 
   const handleSelectionChange = (item: ImageType) => {
     setSelectedImage(prev => (prev?.UID === item.UID ? null : item));
@@ -71,7 +92,7 @@ const ImagesTab = ({ episodeId }: Props) => {
         <div className="flex items-center gap-x-3">
           <Button
             className="text-panel-text-primary"
-            onClick={toggleUploadModal}
+            onClick={openUploadModal}
             tooltip="Upload Thumbnail"
           >
             <Icon path={mdiImagePlusOutline} size={1} />
@@ -87,7 +108,7 @@ const ImagesTab = ({ episodeId }: Props) => {
           <Button
             disabled={!selectedImage || selectedImage.Source !== 'User'}
             className="text-panel-text-danger"
-            onClick={() => setShowDeleteConfirm(true)}
+            onClick={openDeleteConfirm}
             tooltip={selectedImage && selectedImage.Source !== 'User'
               ? 'Only user-uploaded images can be deleted'
               : 'Delete Thumbnail'}
@@ -149,7 +170,7 @@ const ImagesTab = ({ episodeId }: Props) => {
 
       <ImageUploadModal
         show={showUploadModal}
-        onClose={toggleUploadModal}
+        onClose={closeUploadModal}
         id={episodeId}
         type="episode"
         imageType="Backdrops"
@@ -160,7 +181,7 @@ const ImagesTab = ({ episodeId }: Props) => {
         show={showDeleteConfirm}
         title="Delete Thumbnail"
         onConfirm={handleDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
+        onClose={closeDeleteConfirm}
         confirmText="Delete"
         confirmButtonType="danger"
       >

@@ -58,6 +58,12 @@ const SortNameInput = ({ className, defaultSortName, entityId, entityType }: Pro
   const handleSave = () => {
     if (isFetching || isMutating) return;
 
+    if (savedSortName === '' && sortName === defaultSortName) {
+      setSortName('');
+      toggleSortNameEditable();
+      return;
+    }
+
     if (sortName.trim() === '') {
       if (userSortTitle?.ID != null) {
         resetSortTitle({ userTextId: userSortTitle.ID }, { onSuccess: toggleSortNameEditable });
@@ -129,20 +135,26 @@ const SortNameInput = ({ className, defaultSortName, entityId, entityType }: Pro
   };
 
   return (
-    <Input
-      id="sort-name"
-      type="text"
-      label="Sort Name"
-      className={className}
-      value={sortName}
-      onChange={handleChange}
-      placeholder={isPending ? 'Loading...' : defaultSortName}
-      inputClassName={cx(endIcons.length > 1 ? 'pr-20' : 'pr-12', 'truncate')}
-      endIcons={endIcons}
-      autoFocus={sortNameEditable}
-      autoSelect
-      disabled={!sortNameEditable || isFetching || isMutating}
-    />
+    <div className={className}>
+      <Input
+        id="sort-name"
+        type="text"
+        label="Sort Name"
+        value={sortName}
+        onChange={handleChange}
+        placeholder={isPending ? 'Loading...' : defaultSortName}
+        inputClassName={cx(endIcons.length > 1 ? 'pr-20' : 'pr-12', 'truncate')}
+        endIcons={endIcons}
+        autoFocus={sortNameEditable}
+        autoSelect
+        disabled={!sortNameEditable || isFetching || isMutating || isError}
+      />
+      {isError && (
+        <span className="mt-1 block text-sm font-semibold text-panel-text-danger">
+          Sort name could not be loaded!
+        </span>
+      )}
+    </div>
   );
 };
 

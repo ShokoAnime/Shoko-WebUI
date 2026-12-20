@@ -1,3 +1,4 @@
+import { useHotkeys } from 'react-hotkeys-hook';
 import { mdiCheckUnderlineCircleOutline, mdiCloseCircleOutline, mdiPencilCircleOutline, mdiRestore } from '@mdi/js';
 import cx from 'classnames';
 import { useToggle } from 'usehooks-ts';
@@ -11,24 +12,29 @@ import { useEntityTextsQuery, usePreferredTextQuery } from '@/core/react-query/t
 import useSyncedState from '@/hooks/useSyncedState';
 
 import type { EndIcon } from '@/components/Input/Input';
+import type { DataSourceValues } from '@/core/types/api/common';
+import type { TextEntityTypeValues } from '@/core/types/api/text-management';
 
 type Props = {
-  episodeId: number;
+  entityId: number | string;
+  entityLabel: 'Episode' | 'Season';
+  entitySource: DataSourceValues;
+  entityType: TextEntityTypeValues;
 };
 
-const NameTab = ({ episodeId }: Props) => {
+const TextNameTab = ({ entityId, entityLabel, entitySource, entityType }: Props) => {
   const [nameEditable, toggleNameEditable] = useToggle(true);
 
   const { data: choiceData, isError: choiceError, isFetching: choiceFetching } = usePreferredTextQuery({
-    entitySource: 'Shoko',
-    entityType: 'Episode',
-    entityId: episodeId,
+    entitySource,
+    entityType,
+    entityId,
     kind: 'Title',
   });
   const { data: titlesData, isError: titlesError, isFetching: titlesFetching } = useEntityTextsQuery({
-    entitySource: 'Shoko',
-    entityType: 'Episode',
-    entityId: episodeId,
+    entitySource,
+    entityType,
+    entityId,
     kind: 'Title',
     pageSize: 0,
   });
@@ -36,8 +42,16 @@ const NameTab = ({ episodeId }: Props) => {
   const savedName = choiceData?.Text?.Value ?? choiceData?.Default?.Value ?? '';
   const [name, setName] = useSyncedState(savedName);
 
-  const { isPending: isSaving, mutate: saveTitle } = useSavePreferredTitleMutation('Shoko', 'Episode', episodeId);
-  const { isPending: isResetting, mutate: resetTitle } = useResetPreferredTitleMutation('Shoko', 'Episode', episodeId);
+  const { isPending: isSaving, mutate: saveTitle } = useSavePreferredTitleMutation(
+    entitySource,
+    entityType,
+    entityId,
+  );
+  const { isPending: isResetting, mutate: resetTitle } = useResetPreferredTitleMutation(
+    entitySource,
+    entityType,
+    entityId,
+  );
 
   const isLoading = choiceFetching || titlesFetching;
   const isMutating = isSaving || isResetting;
@@ -45,9 +59,10 @@ const NameTab = ({ episodeId }: Props) => {
   const userTextId = choiceData?.Text?.Source === 'User' && choiceData.Text.ReferenceID === null
     ? (choiceData.Text.ID ?? undefined)
     : undefined;
+  const selectableTitles = titlesData?.filter(title => title.TitleType !== 'Sort');
 
   const handleEdit = () => {
-    if (isLoading || isMutating) return;
+    if (choiceError || isLoading || isMutating) return;
     toggleNameEditable();
   };
 
@@ -58,7 +73,7 @@ const NameTab = ({ episodeId }: Props) => {
   };
 
   const handleSave = () => {
-    if (isLoading || isMutating || name.trim() === '') return;
+    if (choiceError || isLoading || isMutating || name.trim() === '') return;
     if (name === savedName) {
       toggleNameEditable();
       return;
@@ -70,9 +85,29 @@ const NameTab = ({ episodeId }: Props) => {
   };
 
   const handleReset = () => {
-    if (isLoading || isMutating) return;
+    if (choiceError || isLoading || isMutating) return;
     resetTitle({ userTextId });
   };
+
+  useHotkeys(
+    'enter',
+    handleSave,
+    {
+      enabled: !choiceError && nameEditable && !isLoading && !isMutating && name.trim() !== '',
+      enableOnFormTags: ['input'],
+      ignoreEventWhen: event => event.target instanceof HTMLButtonElement,
+    },
+  );
+
+  if (choiceError) {
+    return (
+      <div className="flex h-full">
+        <div className="m-auto text-lg font-semibold text-panel-text-danger">
+          {`${entityLabel} data could not be loaded!`}
+        </div>
+      </div>
+    );
+  }
 
   const resetIcon: EndIcon[] = isCustom
     ? [{
@@ -85,17 +120,15 @@ const NameTab = ({ episodeId }: Props) => {
 
   let nameInputIcons: EndIcon[] = [];
   if (!nameEditable || isLoading) {
-    if (!choiceError) {
-      nameInputIcons = [
-        ...resetIcon,
-        {
-          icon: mdiPencilCircleOutline,
-          className: 'text-panel-text-primary',
-          onClick: handleEdit,
-          tooltip: 'Edit name',
-        },
-      ];
-    }
+    nameInputIcons = [
+      ...resetIcon,
+      {
+        icon: mdiPencilCircleOutline,
+        className: 'text-panel-text-primary',
+        onClick: handleEdit,
+        tooltip: 'Edit name',
+      },
+    ];
   } else {
     nameInputIcons = [
       ...resetIcon,
@@ -120,14 +153,8 @@ const NameTab = ({ episodeId }: Props) => {
 
   return (
     <div className="flex h-full flex-col">
-      {(choiceError || titlesError) && (
-        <div className="m-auto text-lg font-semibold text-panel-text-danger">
-          Episode data could not be loaded!
-        </div>
-      )}
-
       <Input
-        id="episode-name"
+        id={`${entityLabel.toLowerCase()}-name`}
         type="text"
         onChange={event => setName(event.target.value)}
         value={name}
@@ -140,10 +167,15 @@ const NameTab = ({ episodeId }: Props) => {
         autoSelect
         disabled={!nameEditable || isLoading || isMutating}
       />
-      {nameEditable && (
+      {titlesError && (
+        <span className="mb-4 block text-sm font-semibold text-panel-text-danger">
+          {`${entityLabel} title suggestions could not be loaded!`}
+        </span>
+      )}
+      {nameEditable && selectableTitles && selectableTitles.length > 0 && (
         <div className="flex min-h-0 cursor-pointer overflow-y-auto rounded-lg border border-panel-border bg-panel-input p-6">
           <div className="flex grow flex-col gap-y-2 overflow-y-auto bg-panel-input pr-4">
-            {titlesData?.map(title => (
+            {selectableTitles.map(title => (
               <div
                 className="flex justify-between gap-x-4 transition-colors last:border-none hover:text-panel-text-primary"
                 key={title.ID ?? `${title.Source}-${title.Language}-${title.Value}`}
@@ -160,4 +192,4 @@ const NameTab = ({ episodeId }: Props) => {
   );
 };
 
-export default NameTab;
+export default TextNameTab;

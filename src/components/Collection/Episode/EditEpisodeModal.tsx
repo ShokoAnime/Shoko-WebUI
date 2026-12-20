@@ -1,11 +1,14 @@
 import { useState } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
+import { useIsMutating } from '@tanstack/react-query';
 import cx from 'classnames';
 import { map } from 'lodash';
 
-import DescriptionTab from '@/components/Collection/Episode/EditEpisodeTabs/DescriptionTab';
 import ImagesTab from '@/components/Collection/Episode/EditEpisodeTabs/ImagesTab';
-import NameTab from '@/components/Collection/Episode/EditEpisodeTabs/NameTab';
+import TextDescriptionTab from '@/components/Collection/TextDescriptionTab';
+import TextNameTab from '@/components/Collection/TextNameTab';
 import ModalPanel from '@/components/Panels/ModalPanel';
+import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
 
 const tabs = {
   name: 'Name',
@@ -13,15 +16,34 @@ const tabs = {
   images: 'Images',
 };
 
-const renderTab = (activeTab: string, episodeId: number) => {
+const renderTab = (
+  activeTab: string,
+  episodeId: number,
+  onNestedModalChange: (open: boolean) => void,
+) => {
   switch (activeTab) {
     case 'description':
-      return <DescriptionTab episodeId={episodeId} />;
+      return (
+        <TextDescriptionTab
+          entityId={episodeId}
+          entityLabel="Episode"
+          entitySource="Shoko"
+          entityType="Episode"
+          resetTooltip="Restore automatic description from linked metadata sources"
+        />
+      );
     case 'images':
-      return <ImagesTab episodeId={episodeId} />;
+      return <ImagesTab episodeId={episodeId} onNestedModalChange={onNestedModalChange} />;
     case 'name':
     default:
-      return <NameTab episodeId={episodeId} />;
+      return (
+        <TextNameTab
+          entityId={episodeId}
+          entityLabel="Episode"
+          entitySource="Shoko"
+          entityType="Episode"
+        />
+      );
   }
 };
 
@@ -33,16 +55,25 @@ type Props = {
 
 const EditEpisodeModal = ({ episodeId, onClose, show }: Props) => {
   const [activeTab, setActiveTab] = useState<keyof typeof tabs>('name');
+  const [hasNestedModal, setHasNestedModal] = useState(false);
+  const isMutating = useIsMutating() > 0;
+  const canClose = !isMutating && !hasNestedModal;
 
   const handleClose = () => {
+    if (!canClose) return;
     setActiveTab('name');
+    setHasNestedModal(false);
     onClose();
   };
+
+  useToggleModalKeybinds(show, 'modal');
+  useToggleModalKeybinds(!show, 'primary');
+  useHotkeys('escape', handleClose, { enabled: show && canClose });
 
   return (
     <ModalPanel
       show={show}
-      onRequestClose={handleClose}
+      onRequestClose={canClose ? handleClose : undefined}
       header="Edit Episode"
       size="lg"
       noPadding
@@ -59,7 +90,10 @@ const EditEpisodeModal = ({ episodeId, onClose, show }: Props) => {
                     : 'w-48 cursor-pointer rounded-lg p-3 text-center transition-colors hover:bg-panel-menu-item-background-hover',
                 )}
                 key={key}
-                onClick={() => setActiveTab(key)}
+                onClick={() => {
+                  setHasNestedModal(false);
+                  setActiveTab(key);
+                }}
               >
                 {value}
               </div>
@@ -68,7 +102,7 @@ const EditEpisodeModal = ({ episodeId, onClose, show }: Props) => {
         </div>
         <div className="border-r border-panel-border" />
         <div className="grow">
-          {show && episodeId > 0 && renderTab(activeTab, episodeId)}
+          {show && episodeId > 0 && renderTab(activeTab, episodeId, setHasNestedModal)}
         </div>
       </div>
     </ModalPanel>

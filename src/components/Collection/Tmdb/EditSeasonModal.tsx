@@ -2,9 +2,9 @@ import { useState } from 'react';
 import cx from 'classnames';
 import { map } from 'lodash';
 
-import DescriptionTab from '@/components/Collection/Tmdb/EditSeasonTabs/DescriptionTab';
+import TextDescriptionTab from '@/components/Collection/TextDescriptionTab';
+import TextNameTab from '@/components/Collection/TextNameTab';
 import ImagesTab from '@/components/Collection/Tmdb/EditSeasonTabs/ImagesTab';
-import NameTab from '@/components/Collection/Tmdb/EditSeasonTabs/NameTab';
 import ModalPanel from '@/components/Panels/ModalPanel';
 
 const tabs = {
@@ -16,12 +16,27 @@ const tabs = {
 const renderTab = (activeTab: string, seasonId: string) => {
   switch (activeTab) {
     case 'description':
-      return <DescriptionTab seasonId={seasonId} />;
+      return (
+        <TextDescriptionTab
+          entityId={seasonId}
+          entityLabel="Season"
+          entitySource="TMDB"
+          entityType="Season"
+          resetTooltip="Restore automatic description from TMDB"
+        />
+      );
     case 'images':
       return <ImagesTab seasonId={seasonId} />;
     case 'name':
     default:
-      return <NameTab seasonId={seasonId} />;
+      return (
+        <TextNameTab
+          entityId={seasonId}
+          entityLabel="Season"
+          entitySource="TMDB"
+          entityType="Season"
+        />
+      );
   }
 };
 
@@ -33,10 +48,15 @@ type Props = {
 const EditSeasonModal = ({ onClose, seasonId }: Props) => {
   const [activeTab, setActiveTab] = useState<keyof typeof tabs>('name');
 
+  const handleClose = () => {
+    setActiveTab('name');
+    onClose();
+  };
+
   return (
     <ModalPanel
       show={seasonId !== null}
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
       header="Edit Season"
       size="lg"
       noPadding

@@ -16,8 +16,9 @@ import { useUploadSeriesImageMutation } from '@/core/react-query/series/mutation
 import toast from '@/core/toast';
 import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
 
-import type { ImageEntityValues } from '@/core/types/api/common';
+import type { DataSourceValues, ImageEntityValues } from '@/core/types/api/common';
 import type { ImageTabType } from '@/core/types/api/image';
+import type { TextEntityTypeValues } from '@/core/types/api/text-management';
 
 const tabLabelMap: Record<ImageTabType, { label: string, serverType: ImageEntityValues }> = {
   Posters: { label: 'Poster', serverType: 'Primary' },
@@ -29,12 +30,23 @@ type ImageUploadModalProps = {
   show: boolean;
   onClose: () => void;
   id: number | string;
-  type: 'series' | 'group' | 'episode' | 'season';
+  type: 'series' | 'group' | 'episode' | 'entity';
+  entitySource?: DataSourceValues;
+  entityType?: TextEntityTypeValues;
   imageType: ImageTabType;
   label?: string;
 };
 
-const ImageUploadModal = ({ id, imageType, label, onClose, show, type }: ImageUploadModalProps) => {
+const ImageUploadModal = ({
+  entitySource = 'Shoko',
+  entityType = 'Series',
+  id,
+  imageType,
+  label,
+  onClose,
+  show,
+  type,
+}: ImageUploadModalProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -44,12 +56,12 @@ const ImageUploadModal = ({ id, imageType, label, onClose, show, type }: ImageUp
   const { isPending: isSeriesPending, mutate: uploadSeriesImage } = useUploadSeriesImageMutation();
   const { isPending: isGroupPending, mutate: uploadGroupImage } = useUploadGroupImageMutation();
   const { isPending: isEpisodePending, mutate: uploadEpisodeImage } = useUploadEpisodeImageMutation();
-  const { isPending: isSeasonPending, mutate: uploadSeasonImage } = useUploadEntityImageMutation(
-    'TMDB',
-    'Season',
+  const { isPending: isEntityPending, mutate: uploadEntityImage } = useUploadEntityImageMutation(
+    entitySource,
+    entityType,
     id,
   );
-  const isPending = isSeriesPending || isGroupPending || isEpisodePending || isSeasonPending;
+  const isPending = isSeriesPending || isGroupPending || isEpisodePending || isEntityPending;
 
   const selectFile = (selectedFile?: File) => {
     if (!selectedFile) return;
@@ -82,7 +94,7 @@ const ImageUploadModal = ({ id, imageType, label, onClose, show, type }: ImageUp
     } else if (type === 'episode') {
       uploadEpisodeImage({ episodeId: Number(id), file, imageType: serverType }, { onSuccess: onClose });
     } else {
-      uploadSeasonImage({ file, imageType: serverType }, { onSuccess: onClose });
+      uploadEntityImage({ file, imageType: serverType }, { onSuccess: onClose });
     }
   };
 
