@@ -6,7 +6,8 @@ import {
   mdiAccountGroupOutline,
   mdiChevronRight,
   mdiFileDocumentMultipleOutline,
-  mdiFilmstrip,
+  mdiFilmstripBox,
+  mdiFilmstripBoxMultiple,
   mdiImageMultipleOutline,
   mdiInformationOutline,
   mdiLoading,
@@ -147,7 +148,8 @@ const Series = () => {
       <SeriesTopPanel series={series} />
       <div className="flex flex-wrap gap-x-10 gap-y-4 rounded-lg border border-panel-border bg-panel-background-transparent p-6 font-semibold">
         <SeriesTab to="overview" icon={mdiInformationOutline} text="Overview" />
-        <SeriesTab to="episodes" icon={mdiFilmstrip} text="Episodes" />
+        <SeriesTab to="episodes" icon={mdiFilmstripBox} text="Episodes" />
+        {series.IDs.TMDB.Show.length > 0 && <SeriesTab to="seasons" icon={mdiFilmstripBoxMultiple} text="Seasons" />}
         <SeriesTab to="credits" icon={mdiAccountGroupOutline} text="Credits" />
         <SeriesTab to="images" icon={mdiImageMultipleOutline} text="Images" />
         <SeriesTab to="tags" icon={mdiTagTextOutline} text="Tags" />

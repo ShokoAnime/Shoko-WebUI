@@ -6,8 +6,10 @@ import toast from '@/core/toast';
 
 import type {
   ResetPreferredOverviewRequestType,
+  ResetPreferredTitleRequestType,
   ResetSortTitleRequestType,
   SavePreferredOverviewRequestType,
+  SavePreferredTitleRequestType,
   SaveSortTitleRequestType,
 } from '@/core/react-query/text-management/types';
 import type { DataSourceValues } from '@/core/types/api/common';
@@ -21,8 +23,78 @@ const invalidateOverviewQueries = (
   invalidateQueries(['text-management', 'preferred', entitySource, entityType, entityId, 'Overview']);
   if (entitySource === 'Shoko' && entityType === 'Series') {
     invalidateQueries(['series', Number(entityId), 'data']);
+  } else if (entitySource === 'Shoko' && entityType === 'Episode') {
+    invalidateQueries(['episode', Number(entityId)]);
+    invalidateQueries(['series']);
+  } else if (entitySource === 'TMDB' && entityType === 'Season') {
+    invalidateQueries(['series']);
   }
 };
+
+const invalidateTitleQueries = (
+  entitySource: DataSourceValues,
+  entityType: TextEntityTypeValues,
+  entityId: number | string,
+) => {
+  invalidateQueries(['text-management', 'preferred', entitySource, entityType, entityId, 'Title']);
+  invalidateQueries(['text-management', 'entity', entitySource, entityType, entityId]);
+  if (entitySource === 'Shoko' && entityType === 'Episode') {
+    invalidateQueries(['episode', Number(entityId)]);
+    invalidateQueries(['series']);
+  } else if (entitySource === 'TMDB' && entityType === 'Season') {
+    invalidateQueries(['series']);
+  }
+};
+
+export const useSavePreferredTitleMutation = (
+  entitySource: DataSourceValues,
+  entityType: TextEntityTypeValues,
+  entityId: number | string,
+) =>
+  useMutation({
+    mutationFn: ({ existingUserTextId, value }: SavePreferredTitleRequestType) => {
+      if (existingUserTextId !== undefined) {
+        return axios.patch<unknown, ManagedTextType>(`Text/Management/Title/${existingUserTextId}`, {
+          Preference: 'Overall',
+          Value: value,
+        });
+      }
+      return axios.put<unknown, ManagedTextType>(
+        `Text/Management/Preferred/Entity/${entitySource}/${entityType}/${entityId}`,
+        {
+          Kind: 'Title',
+          Value: value,
+        },
+      );
+    },
+    onSuccess: () => {
+      invalidateTitleQueries(entitySource, entityType, entityId);
+      toast.success('Name updated successfully!');
+    },
+    onError: () => toast.error('Name could not be updated!'),
+  });
+
+export const useResetPreferredTitleMutation = (
+  entitySource: DataSourceValues,
+  entityType: TextEntityTypeValues,
+  entityId: number | string,
+) =>
+  useMutation({
+    mutationFn: async ({ userTextId }: ResetPreferredTitleRequestType) => {
+      if (userTextId !== undefined) {
+        await axios.delete(`Text/Management/Title/${userTextId}`);
+      }
+      return axios.delete<unknown, number>(
+        `Text/Management/Preferred/Entity/${entitySource}/${entityType}/${entityId}`,
+        { params: { kind: 'Title' } },
+      );
+    },
+    onSuccess: () => {
+      invalidateTitleQueries(entitySource, entityType, entityId);
+      toast.success('Name reset to default!');
+    },
+    onError: () => toast.error('Name could not be reset!'),
+  });
 
 export const useSavePreferredOverviewMutation = (
   entitySource: DataSourceValues,

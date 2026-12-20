@@ -10,6 +10,7 @@ import type {
   SeriesNextUpRequestType,
   SeriesRequestType,
   SeriesTagsRequestType,
+  SeriesTmdbSeasonsRequestType,
   SeriesWithLinkedFilesRequestType,
   SeriesWithoutFilesRequestType,
 } from '@/core/react-query/series/types';
@@ -29,6 +30,7 @@ import type {
   SeriesType,
 } from '@/core/types/api/series';
 import type { TagType } from '@/core/types/api/tags';
+import type { TmdbSeasonType } from '@/core/types/api/tmdb';
 
 export const useSeriesQuery = (
   seriesId: number,
@@ -116,6 +118,17 @@ export const useSeriesCastQuery = (seriesId: number, enabled = true) =>
     queryKey: ['series', seriesId, 'cast'],
     queryFn: () => axios.get(`Series/${seriesId}/Cast`),
     enabled,
+  });
+
+export const useSeriesTmdbSeasonsQuery = (
+  seriesId: number,
+  params: SeriesTmdbSeasonsRequestType = { include: 'Images' },
+  enabled = true,
+) =>
+  useQuery<TmdbSeasonType[]>({
+    queryKey: ['series', seriesId, 'tmdb', 'seasons', params],
+    queryFn: () => axios.get(`Series/${seriesId}/TMDB/Season`, { params }),
+    enabled: enabled && !!seriesId,
   });
 
 export const useSeriesEpisodesInfiniteQuery = (

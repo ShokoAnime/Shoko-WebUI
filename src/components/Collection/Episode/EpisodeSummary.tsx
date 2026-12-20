@@ -7,6 +7,7 @@ import {
   mdiEyeCheckOutline,
   mdiEyeOffOutline,
   mdiLoading,
+  mdiPencilCircleOutline,
 } from '@mdi/js';
 import { Icon } from '@mdi/react';
 import cx from 'classnames';
@@ -18,7 +19,7 @@ import { useHideEpisodeMutation, useWatchEpisodeMutation } from '@/core/react-qu
 import { useEpisodeFilesQuery } from '@/core/react-query/episode/queries';
 import useEpisodeThumbnail from '@/hooks/useEpisodeThumbnail';
 
-import EditEpisodeTitleModal from './EditEpisodeTitleModal';
+import EditEpisodeModal from './EditEpisodeModal';
 import EpisodeDetails from './EpisodeDetails';
 import EpisodeFiles from './EpisodeFiles';
 
@@ -91,7 +92,7 @@ const EpisodeSummary = (
   const { backdrop } = useOutletContext<SeriesContextType>();
   const thumbnail = useEpisodeThumbnail(episode, backdrop);
   const [open, toggleOpen] = useToggle(false);
-  const [titleModalOpen, toggleTitleModalOpen] = useToggle(false);
+  const [editModalOpen, toggleEditModalOpen] = useToggle(false);
   const episodeId = episode.IDs.ID ?? 0;
 
   const episodeFilesQuery = useEpisodeFilesQuery(
@@ -131,12 +132,21 @@ const EpisodeSummary = (
             </div>
           </div>
           <div className="absolute z-10 flex size-full flex-row justify-between rounded-lg bg-panel-background-poster-overlay opacity-0 transition-opacity group-hover:opacity-100">
-            <div className="flex w-14 flex-col">
+            <div className="flex w-14 flex-col items-center">
               <SelectedStateButton
                 selected={selected}
                 show={typeof selected !== 'undefined'}
                 onClick={onSelectionChange}
               />
+              <div className={cx('px-4', typeof selected === 'undefined' && 'pt-4')}>
+                <Button
+                  className="text-panel-text"
+                  onClick={toggleEditModalOpen}
+                  tooltip="Edit Episode"
+                >
+                  <Icon path={mdiPencilCircleOutline} size={1.2} />
+                </Button>
+              </div>
             </div>
             <div className="flex w-14 flex-col">
               <div className="flex flex-col gap-y-6 p-4 text-panel-text-important">
@@ -160,14 +170,12 @@ const EpisodeSummary = (
             </div>
           </div>
         </BackgroundImagePlaceholderDiv>
-        <EpisodeDetails episode={episode} onEditTitle={toggleTitleModalOpen} />
+        <EpisodeDetails episode={episode} />
       </div>
-      <EditEpisodeTitleModal
-        show={titleModalOpen}
-        onRequestClose={toggleTitleModalOpen}
-        episode={episode}
-        seriesId={seriesId}
-        nextUp={nextUp}
+      <EditEpisodeModal
+        show={editModalOpen}
+        onClose={toggleEditModalOpen}
+        episodeId={episodeId}
       />
       {anidbSeriesId && episode.Size > 0 && (
         <>

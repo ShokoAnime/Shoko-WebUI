@@ -29,6 +29,15 @@ export type ResetPreferredOverviewRequestType = {
   userTextId?: number;
 };
 
+export type SavePreferredTitleRequestType = {
+  value: string;
+  existingUserTextId?: number;
+};
+
+export type ResetPreferredTitleRequestType = {
+  userTextId?: number;
+};
+
 export type SaveSortTitleRequestType = {
   value: string;
   existingUserTextId?: number;
