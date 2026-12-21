@@ -26,6 +26,10 @@ const NameTab = ({ seriesId }: Props) => {
 
   const handleSave = () => {
     if (!nameEditable || isFetching || isSaving || !isSuccess || name.trim() === '') return;
+    if (name === seriesData?.Name) {
+      toggleNameEditable();
+      return;
+    }
     overrideTitle(name, {
       onSuccess: () => toggleNameEditable(),
     });
