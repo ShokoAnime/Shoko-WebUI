@@ -158,7 +158,7 @@ const GroupTab = ({ seriesId }: Props) => {
   const { mutate: moveToExistingGroupMutation } = useMoveGroupMutation();
   const { mutate: renameGroupMutation } = usePatchGroupMutation();
 
-  const moveToNewGroup = () => moveToNewGroupMutation(seriesId);
+  const moveToNewGroup = () => moveToNewGroupMutation({ name: search.trim(), seriesId });
   const moveToExistingGroup = ({ groupId }: { groupId: number }) => {
     const currentGroupId = seriesGroup?.IDs?.ID;
     if (currentGroupId && currentGroupId !== groupId) {

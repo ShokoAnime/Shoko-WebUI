@@ -15,6 +15,11 @@ export type PatchGroupRequestType = {
   operations: Operation[];
 };
 
+export type CreateGroupRequestType = {
+  seriesId: number;
+  name?: string;
+};
+
 export type MoveSeriesGroupRequestType = {
   seriesId: number;
   groupId: number;
