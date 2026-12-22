@@ -6,6 +6,7 @@ import { invalidateQueries } from '@/core/react-query/queryClient';
 import toast from '@/core/toast';
 
 import type {
+  CreateGroupRequestType,
   MoveSeriesGroupRequestType,
   PatchGroupRequestType,
   UploadGroupImageRequestType,
@@ -41,15 +42,17 @@ export const usePatchGroupMutation = () =>
 
 export const useCreateGroupMutation = () =>
   useMutation({
-    mutationFn: (seriesId: number) =>
+    mutationFn: ({ name, seriesId }: CreateGroupRequestType) =>
       axios.post(
         'Group',
         {
           PreferredSeriesID: seriesId,
           SeriesIDs: [seriesId],
+          // Without a name the server names the group after the series.
+          ...(name ? { Name: name, HasCustomName: true } : {}),
         },
       ),
-    onSuccess: (_, seriesId) => {
+    onSuccess: (_, { seriesId }) => {
       defaultInvalidations(seriesId);
       toast.success('Created new group!');
     },

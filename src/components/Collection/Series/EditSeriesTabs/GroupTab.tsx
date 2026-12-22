@@ -20,7 +20,7 @@ import {
   useMoveGroupMutation,
   usePatchGroupMutation,
 } from '@/core/react-query/group/mutations';
-import { useSeriesGroupQuery } from '@/core/react-query/series/queries';
+import { useSeriesGroupQuery, useSeriesQuery } from '@/core/react-query/series/queries';
 import useFlattenListResult from '@/hooks/useFlattenListResult';
 
 import type { CollectionGroupType } from '@/core/types/api/collection';
@@ -142,11 +142,13 @@ const getFilter = (query: string): CreateOrUpdateFilterType => ((query === '') ?
 });
 
 const GroupTab = ({ seriesId }: Props) => {
+  const [newGroupName, setNewGroupName] = useState('');
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebounceValue(search, 200);
 
   const updateSearch = (event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value);
 
+  const { data: series } = useSeriesQuery(seriesId, { includeDataFrom: ['AniDB'] });
   const { data: seriesGroup, isFetching } = useSeriesGroupQuery(seriesId, false);
   const groupsQuery = useFilteredGroupsInfiniteQuery({
     filterCriteria: getFilter(debouncedSearch),
@@ -158,7 +160,7 @@ const GroupTab = ({ seriesId }: Props) => {
   const { mutate: moveToExistingGroupMutation } = useMoveGroupMutation();
   const { mutate: renameGroupMutation } = usePatchGroupMutation();
 
-  const moveToNewGroup = () => moveToNewGroupMutation(seriesId);
+  const moveToNewGroup = () => moveToNewGroupMutation({ name: newGroupName.trim(), seriesId });
   const moveToExistingGroup = ({ groupId }: { groupId: number }) => {
     const currentGroupId = seriesGroup?.IDs?.ID;
     if (currentGroupId && currentGroupId !== groupId) {
@@ -188,13 +190,14 @@ const GroupTab = ({ seriesId }: Props) => {
         renameGroup={renameGroup}
       />
       <Input
-        id="search"
+        id="new-group-name"
         type="text"
-        value={search}
-        onChange={updateSearch}
-        startIcon={mdiMagnify}
-        placeholder="Group Search..."
-        label="Move to group"
+        value={newGroupName}
+        onChange={event => setNewGroupName(event.target.value)}
+        placeholder={series?.Name}
+        label="Create and move to new group"
+        className="mb-4"
+        inputClassName="pr-12 truncate"
         endIcons={[
           {
             icon: mdiPlusCircleOutline,
@@ -203,6 +206,15 @@ const GroupTab = ({ seriesId }: Props) => {
             tooltip: 'Create and move to new group',
           },
         ]}
+      />
+      <Input
+        id="search"
+        type="text"
+        value={search}
+        onChange={updateSearch}
+        startIcon={mdiMagnify}
+        placeholder="Group Search..."
+        label="Move to group"
       />
       <div className="mt-2 flex grow overflow-y-auto rounded-lg border border-panel-border bg-panel-input p-6 pr-3 select-none">
         <div
