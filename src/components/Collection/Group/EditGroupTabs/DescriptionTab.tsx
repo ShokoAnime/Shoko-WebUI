@@ -53,6 +53,7 @@ const DescriptionTab = ({ groupId }: Props) => {
       enabled: !isError && !isFetching && !isSaving && !isBlank && hasChanges,
       enableOnFormTags: false,
       ignoreEventWhen: event => event.target instanceof HTMLButtonElement,
+      scopes: ['modal', 'primary'],
     },
   );
 
@@ -92,6 +93,7 @@ const DescriptionTab = ({ groupId }: Props) => {
             buttonType="secondary"
             buttonSize="normal"
             onClick={handleReset}
+            loading={isSaving}
             disabled={isFetching || isSaving}
             tooltip="Restore automatic description from the main series"
           >

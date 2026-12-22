@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { useIsMutating } from '@tanstack/react-query';
 import cx from 'classnames';
 import { map } from 'lodash';
 
@@ -54,11 +53,11 @@ const EditGroupModal = () => {
   const [hasNestedModal, setHasNestedModal] = useState(false);
 
   const show = groupId !== -1;
-  const isMutating = useIsMutating() > 0;
-  const canClose = !isMutating && !hasNestedModal;
+  const canClose = !hasNestedModal;
 
   const handleClose = () => {
     if (!show || !canClose) return;
+    setActiveTab('name');
     setHasNestedModal(false);
     dispatch(setGroupId(-1));
   };
@@ -69,7 +68,11 @@ const EditGroupModal = () => {
 
   useToggleModalKeybinds(show, 'modal');
   useToggleModalKeybinds(!show, 'primary');
-  useHotkeys('escape', handleClose, { enabled: show && canClose, enableOnFormTags: true });
+  useHotkeys('escape', handleClose, {
+    enabled: show && canClose,
+    enableOnFormTags: true,
+    scopes: ['modal', 'primary'],
+  });
 
   return (
     <ModalPanel

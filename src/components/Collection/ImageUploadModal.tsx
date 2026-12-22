@@ -35,6 +35,7 @@ type ImageUploadModalProps = {
   entityType?: TextEntityTypeValues;
   imageType: ImageTabType;
   label?: string;
+  nested?: boolean;
 };
 
 const ImageUploadModal = ({
@@ -43,6 +44,7 @@ const ImageUploadModal = ({
   id,
   imageType,
   label,
+  nested = false,
   onClose,
   show,
   type,
@@ -98,10 +100,13 @@ const ImageUploadModal = ({
     }
   };
 
-  useToggleModalKeybinds(show, 'modal');
-  useToggleModalKeybinds(!show, 'primary');
-  useHotkeys('escape', () => !isPending && onClose(), { scopes: 'modal' });
-  useHotkeys('enter', handleUpload, { scopes: 'modal' });
+  const scope = nested ? 'nested-modal' : 'modal';
+  const parentScope = nested ? 'modal' : 'primary';
+
+  useToggleModalKeybinds(show, scope);
+  useToggleModalKeybinds(!show, parentScope);
+  useHotkeys('escape', () => !isPending && onClose(), { enabled: show, scopes: scope });
+  useHotkeys('enter', handleUpload, { enabled: show, scopes: scope });
 
   return (
     <ModalPanel

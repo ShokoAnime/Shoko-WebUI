@@ -44,6 +44,7 @@ const NameTab = ({ seriesId }: Props) => {
       ignoreEventWhen: event =>
         event.target instanceof HTMLButtonElement
         || (event.target instanceof HTMLInputElement && event.target.id === 'sort-name'),
+      scopes: ['modal', 'primary'],
     },
   );
 
@@ -114,7 +115,7 @@ const NameTab = ({ seriesId }: Props) => {
         </div>
       )}
       <SortNameInput
-        defaultSortName={seriesData?.SortName ?? seriesData?.Name ?? ''}
+        defaultSortName={seriesData?.SortName ?? ''}
         entityId={seriesId}
         entityType="Series"
       />

@@ -169,6 +169,7 @@ const ImagesTab = ({ episodeId, onNestedModalChange }: Props) => {
       </div>
 
       <ImageUploadModal
+        nested
         show={showUploadModal}
         onClose={closeUploadModal}
         id={episodeId}

@@ -79,6 +79,7 @@ const TextDescriptionTab = ({
       enabled: !isError && !isFetching && !isMutating && !isBlank && hasChanges,
       enableOnFormTags: false,
       ignoreEventWhen: event => event.target instanceof HTMLButtonElement,
+      scopes: ['modal', 'primary'],
     },
   );
 

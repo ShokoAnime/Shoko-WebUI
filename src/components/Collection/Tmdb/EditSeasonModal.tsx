@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { useIsMutating } from '@tanstack/react-query';
 import cx from 'classnames';
 import { map } from 'lodash';
 
@@ -56,8 +55,7 @@ const EditSeasonModal = ({ onClose, seasonId }: Props) => {
   const [activeTab, setActiveTab] = useState<keyof typeof tabs>('name');
   const [hasNestedModal, setHasNestedModal] = useState(false);
   const show = seasonId !== null;
-  const isMutating = useIsMutating() > 0;
-  const canClose = !isMutating && !hasNestedModal;
+  const canClose = !hasNestedModal;
 
   const handleClose = () => {
     if (!canClose) return;
@@ -68,7 +66,11 @@ const EditSeasonModal = ({ onClose, seasonId }: Props) => {
 
   useToggleModalKeybinds(show, 'modal');
   useToggleModalKeybinds(!show, 'primary');
-  useHotkeys('escape', handleClose, { enabled: show && canClose, enableOnFormTags: true });
+  useHotkeys('escape', handleClose, {
+    enabled: show && canClose,
+    enableOnFormTags: true,
+    scopes: ['modal', 'primary'],
+  });
 
   return (
     <ModalPanel

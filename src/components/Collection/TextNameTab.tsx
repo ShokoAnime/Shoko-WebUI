@@ -96,6 +96,7 @@ const TextNameTab = ({ entityId, entityLabel, entitySource, entityType }: Props)
       enabled: !choiceError && nameEditable && !isLoading && !isMutating && name.trim() !== '',
       enableOnFormTags: ['input'],
       ignoreEventWhen: event => event.target instanceof HTMLButtonElement,
+      scopes: ['modal', 'primary'],
     },
   );
 

@@ -101,6 +101,7 @@ const SortNameInput = ({ className, defaultSortName, entityId, entityType }: Pro
       enabled: sortNameEditable && !isFetching && !isMutating && !isError,
       enableOnFormTags: ['input'],
       ignoreEventWhen: event => !(event.target instanceof HTMLInputElement && event.target.id === 'sort-name'),
+      scopes: ['modal', 'primary'],
     },
   );
 
