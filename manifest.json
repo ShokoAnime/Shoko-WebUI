@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.28",
+      "minServerVersion": "6.0.0-dev.552",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.28/Shoko-WebUI-v2.6.2-dev.28.zip",
+      "checksum": "sha256:4606a73a4b78bcad0e3334ed414cda7216109a4d3d9ed4182bf63a6b820eb7ce",
+      "commit": "809bffff2a9894ddac6fd7d11919f47028a8022b",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.0-dev.552** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.0-dev.552** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(collection): let a new group be named when moving a series to it by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1566\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.27...v2.6.2-dev.28\n"
+    },
+    {
       "version": "2.6.2-dev.27",
       "minServerVersion": "6.0.0-dev.552",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.27/Shoko-WebUI-v2.6.2-dev.27.zip",
