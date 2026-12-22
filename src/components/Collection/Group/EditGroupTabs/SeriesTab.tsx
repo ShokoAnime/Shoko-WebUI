@@ -35,7 +35,7 @@ const SeriesTab = ({ groupId }: Props) => {
   const { mutate: setGroupMainSeriesMutation } = usePatchGroupMutation();
 
   const moveSeriesToNewGroup = (seriesId: number) => {
-    moveToNewGroupMutation(seriesId, {
+    moveToNewGroupMutation({ seriesId }, {
       onSuccess: () => {
         invalidateQueries(['group', groupId]);
         invalidateQueries(['group-series', groupId]);

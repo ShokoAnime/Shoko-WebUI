@@ -96,7 +96,7 @@ const EditSeriesModal = () => {
       noPadding
       noGap
     >
-      <div className="flex h-120 flex-row gap-x-6 p-6">
+      <div className="flex h-128 flex-row gap-x-6 p-6">
         <div className="flex shrink-0 gap-y-6 font-semibold">
           <div className="flex flex-col gap-y-1">
             {map(tabs, (value, key) => (
