@@ -1,9 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import type { ChangeEvent } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
 import { mdiCheckUnderlineCircleOutline, mdiCloseCircleOutline, mdiPencilCircleOutline } from '@mdi/js';
 import cx from 'classnames';
 import { useToggle } from 'usehooks-ts';
 
+import SortNameInput from '@/components/Collection/SortNameInput';
 import Input from '@/components/Input/Input';
 import { usePatchGroupMutation } from '@/core/react-query/group/mutations';
 import { useGroupQuery, useGroupSeriesQuery } from '@/core/react-query/group/queries';
@@ -31,8 +33,9 @@ const NameTab = ({ groupId }: Props) => {
 
   const [nameEditable, toggleNameEditable] = useToggle(false);
 
-  const { mutate: renameGroupMutation } = usePatchGroupMutation();
+  const { isPending: isSaving, mutate: renameGroupMutation } = usePatchGroupMutation();
   const renameGroup = useCallback(() => {
+    if (!nameEditable || groupFetching || seriesFetching || isSaving || !(groupSuccess && seriesSuccess)) return;
     if (groupName !== groupData?.Name) {
       renameGroupMutation(
         {
@@ -46,7 +49,32 @@ const NameTab = ({ groupId }: Props) => {
       );
     }
     toggleNameEditable();
-  }, [groupData?.Name, groupId, groupName, renameGroupMutation, toggleNameEditable]);
+  }, [
+    groupData?.Name,
+    groupFetching,
+    groupId,
+    groupName,
+    groupSuccess,
+    isSaving,
+    nameEditable,
+    renameGroupMutation,
+    seriesFetching,
+    seriesSuccess,
+    toggleNameEditable,
+  ]);
+
+  useHotkeys(
+    'enter',
+    renameGroup,
+    {
+      enabled: nameEditable && !groupFetching && !seriesFetching && !isSaving && groupSuccess && seriesSuccess,
+      enableOnFormTags: ['input'],
+      ignoreEventWhen: event =>
+        event.target instanceof HTMLButtonElement
+        || (event.target instanceof HTMLInputElement && event.target.id === 'sort-name'),
+      scopes: ['modal', 'primary'],
+    },
+  );
 
   const updateName = (event: ChangeEvent<HTMLInputElement>) => {
     setGroupName(event.target.value);
@@ -115,7 +143,7 @@ const NameTab = ({ groupId }: Props) => {
         disabled={!nameEditable}
       />
       {nameEditable && (
-        <div className="flex cursor-pointer overflow-y-auto rounded-lg border border-panel-border bg-panel-input p-6">
+        <div className="mb-4 flex min-h-0 cursor-pointer overflow-y-auto rounded-lg border border-panel-border bg-panel-input p-6">
           <div className="flex grow flex-col gap-y-2 overflow-y-auto bg-panel-input pr-4">
             {seriesData?.map(series => (
               <div
@@ -129,6 +157,11 @@ const NameTab = ({ groupId }: Props) => {
           </div>
         </div>
       )}
+      <SortNameInput
+        defaultSortName={groupData?.SortName ?? ''}
+        entityId={groupId}
+        entityType="Collection"
+      />
     </div>
   );
 };

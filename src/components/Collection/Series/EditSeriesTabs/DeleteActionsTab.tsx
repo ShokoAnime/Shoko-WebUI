@@ -7,16 +7,27 @@ import toast from '@/core/toast';
 import useNavigateVoid from '@/hooks/useNavigateVoid';
 
 type Props = {
+  onNestedModalChange?: (open: boolean) => void;
   seriesId: number;
 };
 
-const DeleteActionsTab = ({ seriesId }: Props) => {
+const DeleteActionsTab = ({ onNestedModalChange, seriesId }: Props) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const navigate = useNavigateVoid();
 
   const { isPending: deletePending, mutate: deleteSeries, mutateAsync: deleteSeriesAsync } = useDeleteSeriesMutation();
 
   const navigateToCollection = () => navigate('/webui/collection');
+
+  const openConfirmModal = () => {
+    onNestedModalChange?.(true);
+    setShowConfirmModal(true);
+  };
+
+  const closeConfirmModal = () => {
+    onNestedModalChange?.(false);
+    setShowConfirmModal(false);
+  };
 
   const handleDelete = async () => {
     if (!showConfirmModal || deletePending) return;
@@ -55,13 +66,13 @@ const DeleteActionsTab = ({ seriesId }: Props) => {
       <Action
         name="Delete Series - All Series Data and Files"
         description="Removes ALL DATA AND FILES relating to the series. Use with caution, as you may get temp banned from AniDB if it's abused"
-        onClick={() => setShowConfirmModal(true)}
+        onClick={openConfirmModal}
       />
       <ConfirmationPromptModal
         show={showConfirmModal}
         title="Confirm delete ALL SERIES DATA AND FILES"
         onConfirm={handleDelete}
-        onClose={() => setShowConfirmModal(false)}
+        onClose={closeConfirmModal}
         confirmText="Delete"
         confirmButtonType="danger"
       >

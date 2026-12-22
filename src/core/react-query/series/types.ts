@@ -24,6 +24,10 @@ export type SeriesRequestType = {
   randomImages?: boolean;
 };
 
+export type SeriesTmdbSeasonsRequestType = {
+  include?: string;
+};
+
 export type SeriesAniDBEpisodesRequestType = SeriesEpisodesBaseRequestType & PaginationType;
 
 export type SeriesEpisodesInfiniteRequestType =

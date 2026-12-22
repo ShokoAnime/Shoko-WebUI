@@ -20,6 +20,7 @@ import SeriesEpisodes from '@/pages/collection/series/SeriesEpisodes';
 import SeriesFileSummary from '@/pages/collection/series/SeriesFileSummary';
 import SeriesImages from '@/pages/collection/series/SeriesImages';
 import SeriesOverview from '@/pages/collection/series/SeriesOverview';
+import SeriesSeasons from '@/pages/collection/series/SeriesSeasons';
 import SeriesTags from '@/pages/collection/series/SeriesTags';
 import DashboardPage from '@/pages/dashboard/DashboardPage';
 import Acknowledgement from '@/pages/firstrun/Acknowledgement';
@@ -131,6 +132,7 @@ const router = sentryCreateBrowserRouter(
               <Route index element={<Navigate to="overview" replace />} />
               <Route path="overview" element={<SeriesOverview />} />
               <Route path="episodes" element={<SeriesEpisodes />} />
+              <Route path="seasons" element={<SeriesSeasons />} />
               <Route path="credits" element={<SeriesCredits />} />
               <Route path="images" element={<SeriesImages />} />
               <Route path="images/:imageType" element={<SeriesImages />} />

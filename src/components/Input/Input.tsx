@@ -25,6 +25,7 @@ type Props = {
   className?: string;
   inputClassName?: string;
   autoFocus?: boolean;
+  autoSelect?: boolean;
   disabled?: boolean;
   center?: boolean;
   endIcons?: EndIcon[];
@@ -41,6 +42,7 @@ type TooltipAttributes = {
 const Input = (props: Props) => {
   const {
     autoFocus = false,
+    autoSelect = false,
     center,
     className,
     disabled,
@@ -59,7 +61,7 @@ const Input = (props: Props) => {
   } = props;
 
   const bodyVisible = useBodyVisibleContext();
-  const inputRef = useAutoFocusRef(autoFocus && !disabled && bodyVisible);
+  const inputRef = useAutoFocusRef(autoFocus && !disabled && bodyVisible, autoSelect);
 
   return (
     <div className={className}>
