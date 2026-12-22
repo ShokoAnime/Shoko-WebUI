@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.29",
+      "minServerVersion": "6.0.2-dev.27",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.29/Shoko-WebUI-v2.6.2-dev.29.zip",
+      "checksum": "sha256:1f069522cff2b9beb8a558f0510879b482f8c959935b756147ca7c8098b302a8",
+      "commit": "df770f76de03298a8a8747dfe49f8b9b5c8af782",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.2-dev.27** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.2-dev.27** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(collection): add TMDB seasons tab and expand series, group, season, and episode editing by @natyusha in https://github.com/ShokoAnime/Shoko-WebUI/pull/1564\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.28...v2.6.2-dev.29\n"
+    },
+    {
       "version": "2.6.2-dev.28",
       "minServerVersion": "6.0.0-dev.552",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.28/Shoko-WebUI-v2.6.2-dev.28.zip",
