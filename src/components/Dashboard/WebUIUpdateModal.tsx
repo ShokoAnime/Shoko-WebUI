@@ -30,6 +30,7 @@ const WebUIUpdateModal = ({ onClose, show }: Props) => {
 
     // The server has replaced the bundle this page is running, so reload straight away.
     updateWebui(updateChannel, {
+      onError: () => toast.dismiss('webui-updating'),
       onSuccess: () => window.location.reload(),
     });
   };
