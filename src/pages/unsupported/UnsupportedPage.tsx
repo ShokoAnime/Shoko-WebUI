@@ -1,5 +1,6 @@
 import ShokoMascot from '@/../images/shoko_mascot.png';
 import Button from '@/components/Input/Button';
+import ToastContainer from '@/components/ToastContainer';
 import Events from '@/core/events';
 import { useVersionQuery } from '@/core/react-query/init/queries';
 import { useUpdateWebuiMutation } from '@/core/react-query/webui/mutations';
@@ -29,6 +30,7 @@ const UnsupportedPage = () => {
   return (
     <>
       <title>Unsupported Version | Shoko</title>
+      <ToastContainer toastPosition="bottom-right" />
       <div className="relative flex grow items-center justify-center overflow-hidden p-6">
         <div className="z-20 flex h-full max-w-225.75 flex-col items-center justify-center gap-y-4 overflow-y-auto md:gap-y-6">
           <div className="text-2xl text-panel-text md:text-5xl">STOP!</div>
