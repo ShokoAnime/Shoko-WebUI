@@ -181,3 +181,8 @@ export type SeriesCast = {
   RoleName: string;
   RoleDetails: string;
 };
+
+export type SeriesUserDataType = {
+  // Missing on servers that don't expose it yet
+  LastVideoPlayedAt?: string | null;
+};
