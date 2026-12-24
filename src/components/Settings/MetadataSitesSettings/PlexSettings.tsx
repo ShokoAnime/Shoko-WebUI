@@ -160,6 +160,10 @@ const PlexSettings = () => {
       actions={<PlexLinkButton />}
     >
       <div className={cx('flex flex-col gap-y-2', !isAuthenticated && 'pointer-events-none opacity-65')}>
+        <div>
+          These options are only for libraries using the legacy ShokoRelay.bundle agent. The Shoko Relay plugin is set
+          up from its own dashboard.
+        </div>
         <SelectSmall
           label="Server"
           id="server"
