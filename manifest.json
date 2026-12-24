@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.31",
+      "minServerVersion": "6.0.2-dev.27",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.31/Shoko-WebUI-v2.6.2-dev.31.zip",
+      "checksum": "sha256:47476ca38d044f968b6f98e6d77ee4afb217b65cd6c0d821540dbc4449ca7c65",
+      "commit": "2d831ee912c7ec4bbfbba49b8a2e924638b9ab9e",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.2-dev.27** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.2-dev.27** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(plex): say the library options are for ShokoRelay.bundle only by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1570\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.30...v2.6.2-dev.31\n"
+    },
+    {
       "version": "2.6.2-dev.30",
       "minServerVersion": "6.0.2-dev.27",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.30/Shoko-WebUI-v2.6.2-dev.30.zip",
