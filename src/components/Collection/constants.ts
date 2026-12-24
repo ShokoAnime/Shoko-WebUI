@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 
-import type { ImageLinkType } from '@/core/types/api/common';
+import type { ImageEntityValues, ImageLinkType } from '@/core/types/api/common';
+import type { ImageTabType } from '@/core/types/api/image';
 import type { SeriesType } from '@/core/types/api/series';
 
 export const posterItemSize = {
@@ -14,6 +15,12 @@ export const listItemSize = {
   height: 319,
   widthAlt: 907,
   gap: 32,
+};
+
+export const tabToImageTypeMap: Record<ImageTabType, ImageEntityValues> = {
+  Posters: 'Primary',
+  Backdrops: 'Backdrop',
+  Logos: 'Logo',
 };
 
 export type SeriesContextType = {
