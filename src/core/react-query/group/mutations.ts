@@ -11,6 +11,7 @@ import type {
   PatchGroupRequestType,
   UploadGroupImageRequestType,
 } from '@/core/react-query/group/types';
+import type { ImageEntityValues } from '@/core/types/api/common';
 import type { SeriesType } from '@/core/types/api/series';
 
 // TODO: FIX INVALIDATIONS
@@ -99,24 +100,24 @@ export const useUploadGroupImageMutation = () =>
     onError: (_, { imageType }) => toast.error(`Failed to upload ${imageEntityLabels[imageType].toLowerCase()}`),
   });
 
-export const useSetGroupDefaultImageMutation = (groupId: number) =>
+export const useSetGroupDefaultImageMutation = (groupId: number, imageType: ImageEntityValues = 'Primary') =>
   useMutation({
-    mutationFn: (imageUID: string) => axios.put(`Group/${groupId}/Images/Primary/Default`, { ID: imageUID }),
+    mutationFn: (imageUID: string) => axios.put(`Group/${groupId}/Images/${imageType}/Default`, { ID: imageUID }),
     onSuccess: () => {
-      toast.success(`Preferred ${imageEntityLabels.Primary} has been set.`);
+      toast.success(`Preferred ${imageEntityLabels[imageType]} has been set.`);
       invalidateQueries(['group', groupId]);
       invalidateQueries(['filter', 'preview']);
     },
-    onError: () => toast.error(`Failed to set preferred ${imageEntityLabels.Primary}.`),
+    onError: () => toast.error(`Failed to set preferred ${imageEntityLabels[imageType]}.`),
   });
 
-export const useUnsetGroupDefaultImageMutation = (groupId: number) =>
+export const useUnsetGroupDefaultImageMutation = (groupId: number, imageType: ImageEntityValues = 'Primary') =>
   useMutation({
-    mutationFn: () => axios.delete(`Group/${groupId}/Images/Primary/Default`),
+    mutationFn: () => axios.delete(`Group/${groupId}/Images/${imageType}/Default`),
     onSuccess: () => {
-      toast.success(`Preferred ${imageEntityLabels.Primary} has been unset.`);
+      toast.success(`Preferred ${imageEntityLabels[imageType]} has been unset.`);
       invalidateQueries(['group', groupId]);
       invalidateQueries(['filter', 'preview']);
     },
-    onError: () => toast.error(`Failed to unset preferred ${imageEntityLabels.Primary}.`),
+    onError: () => toast.error(`Failed to unset preferred ${imageEntityLabels[imageType]}.`),
   });
