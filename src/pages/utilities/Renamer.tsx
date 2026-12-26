@@ -3,6 +3,7 @@ import AnimateHeight from 'react-animate-height';
 import {
   mdiAlertCircleOutline,
   mdiCheckCircleOutline,
+  mdiCheckboxMarkedCircleMinusOutline,
   mdiCloseCircleOutline,
   mdiCogOutline,
   mdiFileDocumentEditOutline,
@@ -196,15 +197,28 @@ const getStatusColumn = (
 
 type MenuProps = {
   disable: boolean;
+  disableRemoveUnchanged: boolean;
   moveFiles: boolean;
+  onRemoveUnchanged: () => Promise<void>;
+  removingUnchanged: boolean;
   renameFiles: boolean;
+  selectedRows: FileType[];
   toggleMoveFiles: () => void;
   toggleRenameFiles: () => void;
-  selectedRows: FileType[];
 };
 
 const Menu = (props: MenuProps) => {
-  const { disable, moveFiles, renameFiles, selectedRows, toggleMoveFiles, toggleRenameFiles } = props;
+  const {
+    disable,
+    disableRemoveUnchanged,
+    moveFiles,
+    onRemoveUnchanged,
+    removingUnchanged,
+    renameFiles,
+    selectedRows,
+    toggleMoveFiles,
+    toggleRenameFiles,
+  } = props;
 
   const dispatch = useDispatch();
 
@@ -230,6 +244,15 @@ const Menu = (props: MenuProps) => {
         onClick={() => dispatch(clearFiles())}
         icon={mdiMinusCircleMultipleOutline}
         name="Remove All"
+      />
+      <MenuButton
+        onClick={() => {
+          onRemoveUnchanged().catch(console.error);
+        }}
+        icon={removingUnchanged ? mdiLoading : mdiCheckboxMarkedCircleMinusOutline}
+        name="Remove Unchanged"
+        loading={removingUnchanged}
+        disabled={!disable && disableRemoveUnchanged}
       />
       <Checkbox
         id="move-files"
@@ -315,6 +338,7 @@ const Renamer = () => {
   const [showAddFilesModal, toggleAddFilesModal] = useToggle(false);
   const [showPresetModal, togglePresetModal] = useToggle(false);
   const [presetRename, setPresetRename] = useState(false);
+  const [removingUnchanged, setRemovingUnchanged] = useState(false);
 
   const configEdited = renamerHasConfig && !isEqual(configQuery.data, newConfig);
   const configInitialized = !isEqual({}, newConfig);
@@ -450,6 +474,58 @@ const Renamer = () => {
     setRowSelection,
   } = useRowSelection(addedFiles);
 
+  const unchangedFileIds = addedFiles
+    .filter((file) => {
+      const result = relocationResults[file.ID];
+      return result !== undefined && !result.ErrorMessage && result.IsRelocated === false;
+    })
+    .map(file => file.ID);
+
+  const unloadedFileIds = addedFiles
+    .map(file => file.ID)
+    .filter(fileId => !relocationResults[fileId]);
+
+  const canPreviewUnloaded = unloadedFileIds.length > 0 && !!renamer && (!renamer.Configuration || configInitialized);
+  const disableRemoveUnchanged = removingUnchanged || (unchangedFileIds.length === 0 && !canPreviewUnloaded);
+
+  const handleRemoveUnchanged = async () => {
+    if (removingUnchanged) return;
+
+    const idsToRemove = [...unchangedFileIds];
+    if (canPreviewUnloaded && renamer) {
+      setRemovingUnchanged(true);
+      try {
+        await chunk(unloadedFileIds, 1000).reduce<Promise<void>>(
+          async (previousChunk, fileIdChunk) => {
+            await previousChunk;
+            const results = await previewRelocation({
+              move: moveFiles,
+              rename: renameFiles,
+              FileIDs: fileIdChunk,
+              ProviderID: renamer.ID,
+              Configuration: renamerHasConfig ? newConfig : undefined,
+            });
+            results.forEach((result) => {
+              if (!result.ErrorMessage && result.IsRelocated === false) {
+                idsToRemove.push(result.FileID);
+              }
+            });
+          },
+          Promise.resolve(),
+        );
+      } catch (error) {
+        console.error(error);
+        setRemovingUnchanged(false);
+        return;
+      }
+      setRemovingUnchanged(false);
+    }
+
+    if (idsToRemove.length > 0) {
+      dispatch(removeFiles(idsToRemove));
+    }
+  };
+
   const columns = useMemo(() => {
     const managedFolders = managedFoldersQuery?.data ?? [];
     return [
@@ -494,7 +570,10 @@ const Renamer = () => {
               renameFiles={renameFiles}
               toggleMoveFiles={toggleMoveFiles}
               toggleRenameFiles={toggleRenameFiles}
-              disable={isRelocatePending}
+              disable={isRelocatePending || removingUnchanged}
+              disableRemoveUnchanged={disableRemoveUnchanged}
+              onRemoveUnchanged={handleRemoveUnchanged}
+              removingUnchanged={removingUnchanged}
             />
             <div className="flex gap-x-3">
               <Button
@@ -521,7 +600,7 @@ const Renamer = () => {
                 className="flex h-13 flex-wrap items-center gap-x-2"
                 onClick={handleRename}
                 loading={isRelocatePending}
-                disabled={renameDisabled}
+                disabled={renameDisabled || removingUnchanged}
                 tooltip={renameDisabledReason}
               >
                 <Icon path={mdiFileDocumentEditOutline} size={1} />
