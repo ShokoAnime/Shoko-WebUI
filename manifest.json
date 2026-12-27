@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.32",
+      "minServerVersion": "6.0.2-dev.27",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.32/Shoko-WebUI-v2.6.2-dev.32.zip",
+      "checksum": "sha256:d81d2b67775f816625a04d033763f7f79ee3db4d35ad54ed0f620e5562ff81af",
+      "commit": "34fbfad6fa3ec56619f8b8918287d7edde9531bb",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.2-dev.27** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.2-dev.27** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* feat(collection): show episode watch count and series last watched date by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1568\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.31...v2.6.2-dev.32\n"
+    },
+    {
       "version": "2.6.2-dev.31",
       "minServerVersion": "6.0.2-dev.27",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.31/Shoko-WebUI-v2.6.2-dev.31.zip",
