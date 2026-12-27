@@ -1,8 +1,22 @@
-import { mdiCalendarMonthOutline, mdiClipboardOutline, mdiClockOutline, mdiOpenInNew, mdiStarHalfFull } from '@mdi/js';
+import {
+  mdiCalendarMonthOutline,
+  mdiClipboardOutline,
+  mdiClockOutline,
+  mdiEyeCheckOutline,
+  mdiOpenInNew,
+  mdiStarHalfFull,
+} from '@mdi/js';
 import { Icon } from '@mdi/react';
 import { toNumber } from 'lodash';
 
-import { convertTimeSpanToMs, copyToClipboard, dayjs, formatDate, getAnidbEpisodeLink } from '@/core/util';
+import {
+  convertTimeSpanToMs,
+  copyToClipboard,
+  dayjs,
+  formatDate,
+  formatThousand,
+  getAnidbEpisodeLink,
+} from '@/core/util';
 
 import type { EpisodeType } from '@/core/types/api/episode';
 
@@ -24,13 +38,27 @@ const EpisodeDetails = ({ episode }: { episode: EpisodeType }) => (
         &nbsp;
         {episode.AniDB?.EpisodeNumber}
       </div>
-      {episode.Size > 1 && (
-        <div>
-          <span className="text-panel-text-important">{episode.Size}</span>
-          &nbsp;
-          {episode.Size === 1 ? 'File' : 'Files'}
-        </div>
-      )}
+      <div className="flex items-center gap-x-4">
+        {episode.WatchCount > 0 && (
+          <div
+            className="flex items-center gap-x-2"
+            data-tooltip-id="tooltip"
+            data-tooltip-content={`Watched ${formatThousand(episode.WatchCount)} ${
+              episode.WatchCount === 1 ? 'time' : 'times'
+            }`}
+          >
+            <Icon className="text-panel-icon" path={mdiEyeCheckOutline} size={1} />
+            <span>{formatThousand(episode.WatchCount)}</span>
+          </div>
+        )}
+        {episode.Size > 1 && (
+          <div>
+            <span className="text-panel-text-important">{episode.Size}</span>
+            &nbsp;
+            {episode.Size === 1 ? 'File' : 'Files'}
+          </div>
+        )}
+      </div>
     </div>
 
     <div className="-mt-4 flex items-center gap-x-2 text-xl font-semibold">

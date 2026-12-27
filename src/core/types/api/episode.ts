@@ -10,6 +10,7 @@ export type EpisodeType = {
   Duration: string;
   ResumePosition: string | null;
   Watched: string | null;
+  WatchCount: number;
   Size: number;
   AniDB?: AniDBEpisodeType;
   TMDB?: {
