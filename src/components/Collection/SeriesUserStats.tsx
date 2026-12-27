@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import SeriesLastWatched from '@/components/Collection/Series/SeriesLastWatched';
 import SeriesRating from '@/components/Collection/Series/SeriesRating';
 import { formatThousand } from '@/core/util';
 
@@ -46,8 +47,11 @@ const SeriesUserStats = ({ series }: SeriesInfoProps) => (
             </span>
           </>
         )}
+        <SeriesLastWatched inline seriesId={series.IDs.ID} />
       </div>
     </div>
+
+    <SeriesLastWatched seriesId={series.IDs.ID} />
 
     <div className="flex justify-between">
       <div className="font-semibold">Missing</div>

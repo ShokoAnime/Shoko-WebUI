@@ -28,9 +28,17 @@ import type {
   SeriesCast,
   SeriesRecommendedType,
   SeriesType,
+  SeriesUserDataType,
 } from '@/core/types/api/series';
 import type { TagType } from '@/core/types/api/tags';
 import type { TmdbSeasonType } from '@/core/types/api/tmdb';
+
+// Keyed under 'data' so that marking episodes watched refreshes it too
+export const useSeriesUserDataQuery = (seriesId: number) =>
+  useQuery<SeriesUserDataType>({
+    queryKey: ['series', seriesId, 'data', 'user-data'],
+    queryFn: () => axios.get(`Series/${seriesId}/UserData`),
+  });
 
 export const useSeriesQuery = (
   seriesId: number,
