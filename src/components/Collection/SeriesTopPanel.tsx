@@ -56,7 +56,7 @@ const SeriesTopPanel = ({ series }: { series: SeriesType }) => {
     <div className="flex w-full gap-x-6">
       <BackgroundImagePlaceholderDiv
         image={poster}
-        className="aspect-5/6 h-[41.1rem] min-w-88 rounded-sm drop-shadow-md lg:aspect-4/6 2xl:h-[32.1rem]"
+        className="aspect-5/6 h-[32.1rem] min-w-88 rounded-sm drop-shadow-md lg:aspect-4/6"
       >
         {(series.AniDB?.Restricted ?? false) && (
           <div className="absolute bottom-0 left-0 flex w-full justify-center bg-panel-background-overlay py-1.5 text-sm font-semibold text-panel-text opacity-100 transition-opacity group-hover:opacity-0">
@@ -79,7 +79,7 @@ const SeriesTopPanel = ({ series }: { series: SeriesType }) => {
 
         <ShokoPanel
           title="Series Information"
-          className="h-96! 2xl:h-60!"
+          className="h-60!"
           transparent
         >
           <div className="grid h-66 grid-cols-1 gap-x-12 gap-y-2 overflow-y-auto pr-2 text-base font-normal 2xl:h-32 2xl:grid-cols-2 2xl:pr-0">
@@ -109,7 +109,7 @@ const SeriesTopPanel = ({ series }: { series: SeriesType }) => {
 
         <ShokoPanel
           title="User Stats"
-          className="h-96! 2xl:h-60!"
+          className="h-60!"
           contentClassName="flex-wrap gap-3"
           transparent
         >
