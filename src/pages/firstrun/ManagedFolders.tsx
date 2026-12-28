@@ -1,7 +1,6 @@
 import { mdiMinusCircleOutline, mdiPencilCircleOutline } from '@mdi/js';
 import { Icon } from '@mdi/react';
 
-import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import ManagedFolderModal from '@/components/Dialogs/ManagedFolderModal';
 import Button from '@/components/Input/Button';
 import TransitionDiv from '@/components/TransitionDiv';
@@ -55,12 +54,9 @@ const Folder = (props: ManagedFolderType) => {
           </Button>
         </div>
       </div>
-      <div className="mt-3.5 flex justify-between gap-x-2">
+      <div className="mt-3.5 flex justify-between">
         Location
-        <div className="flex min-w-0 items-center gap-x-1">
-          <span className="truncate">{Path}</span>
-          <OpenFolderButton path={Path} />
-        </div>
+        <span>{Path}</span>
       </div>
       <div className="mt-1 flex justify-between">
         Type
