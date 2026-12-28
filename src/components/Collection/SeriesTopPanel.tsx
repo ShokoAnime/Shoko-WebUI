@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { mdiTagPlusOutline } from '@mdi/js';
 import Icon from '@mdi/react';
+import cx from 'classnames';
 import { flatMap, toNumber } from 'lodash';
 import { useToggle } from 'usehooks-ts';
 
@@ -30,6 +31,8 @@ const SeriesTopPanel = ({ series }: { series: SeriesType }) => {
 
   const { showRandomPoster } = useSettingsQuery().data.WebUI_Settings.collection.image;
   const { enabled: companionEnabled } = useCompanion();
+  const hasLocalFiles = series.Sizes.Local.Episodes + series.Sizes.Local.Specials + series.Sizes.Local.Others > 0;
+  const showPlayButton = companionEnabled && hasLocalFiles;
   const mainPoster = getMainPoster(series);
   const [poster, setPoster] = useState<ImageLinkType>();
   const [showTagModal, toggleTagModal] = useToggle(false);
@@ -59,12 +62,17 @@ const SeriesTopPanel = ({ series }: { series: SeriesType }) => {
     <div className="flex w-full gap-x-6">
       <BackgroundImagePlaceholderDiv
         image={poster}
-        className="group aspect-5/6 h-[32.1rem] min-w-88 rounded-sm drop-shadow-md lg:aspect-4/6"
-        overlayOnHover={companionEnabled}
+        className={cx(
+          showPlayButton && 'group',
+          'aspect-5/6 h-[32.1rem] min-w-88 rounded-sm drop-shadow-md lg:aspect-4/6',
+        )}
+        overlayOnHover={showPlayButton}
       >
-        <div className="pointer-events-none absolute top-1/2 left-1/2 z-60 -translate-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
-          <CompanionPlayButton shokoSeriesId={series.IDs.ID} />
-        </div>
+        {showPlayButton && (
+          <div className="pointer-events-none absolute top-1/2 left-1/2 z-60 -translate-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
+            <CompanionPlayButton shokoSeriesId={series.IDs.ID} />
+          </div>
+        )}
         {(series.AniDB?.Restricted ?? false) && (
           <div className="absolute bottom-0 left-0 flex w-full justify-center bg-panel-background-overlay py-1.5 text-sm font-semibold text-panel-text opacity-100 transition-opacity group-hover:opacity-0">
             18+ Adults Only

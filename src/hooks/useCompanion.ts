@@ -22,7 +22,6 @@ const useCompanion = () => {
     openFolder,
     playEpisode,
     playSeries,
-    serverSubPath,
   };
 };
 

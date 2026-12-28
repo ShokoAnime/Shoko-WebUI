@@ -16,6 +16,7 @@ import { getAnidbAnimeLink, getAnidbEpisodeLink } from '@/core/util';
 import type { ImageType } from '@/core/types/api/common';
 
 type Props = {
+  canPlay?: boolean;
   children?: ReactNode;
   title: string;
   subtitle?: string;
@@ -32,6 +33,7 @@ const SeriesPoster = (props: Props) => {
   const {
     anidbEpisodeId,
     anidbSeriesId,
+    canPlay = true,
     children,
     image,
     inCollection,
@@ -103,9 +105,12 @@ const SeriesPoster = (props: Props) => {
           </div>
         )}
 
-        {shokoId && (
+        {shokoId && canPlay && (
           <div className="pointer-events-none absolute top-1/2 left-1/2 z-60 -translate-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
-            <CompanionPlayButton shokoSeriesId={shokoId} />
+            <CompanionPlayButton
+              anidbEpisodeId={anidbEpisodeId}
+              shokoSeriesId={anidbEpisodeId ? undefined : shokoId}
+            />
           </div>
         )}
 

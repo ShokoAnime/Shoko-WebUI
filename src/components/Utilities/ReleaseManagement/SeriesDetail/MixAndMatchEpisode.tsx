@@ -138,7 +138,7 @@ export const MixAndMatchEpisode = ({
                 <div
                   key={placeID}
                   className={cx(
-                    'flex w-full items-start gap-3 border-b border-panel-border/50 px-4 py-2.5 text-left text-sm transition-colors last:border-0',
+                    'flex w-full items-start border-b border-panel-border/50 text-left text-sm transition-colors last:border-0',
                     isSelected
                       ? 'bg-panel-background-selected-row'
                       : 'hover:bg-panel-background-selected-row',
@@ -146,7 +146,7 @@ export const MixAndMatchEpisode = ({
                 >
                   <button
                     type="button"
-                    className="flex min-w-0 grow items-start gap-3 text-left"
+                    className="flex min-w-0 grow items-start gap-3 px-4 py-2.5 text-left"
                     onClick={() => onSelectOption(episode.key, placeID)}
                   >
                     <Icon
@@ -188,12 +188,13 @@ export const MixAndMatchEpisode = ({
                         </div>
                       )}
                     </div>
+
+                    <div className="shrink-0 text-xs opacity-65">
+                      {prettyBytes(fileSize, { binary: true })}
+                    </div>
                   </button>
 
-                  <div className="flex shrink-0 items-center gap-x-2 text-xs">
-                    <OpenFolderButton path={getDirectoryPath(absolutePath)} size={0.75} />
-                    <span className="opacity-65">{prettyBytes(fileSize, { binary: true })}</span>
-                  </div>
+                  <OpenFolderButton className="mt-2.5 mr-4" path={getDirectoryPath(absolutePath)} size={0.75} />
                 </div>
               );
             })}

@@ -54,6 +54,7 @@ const EpisodeDetails = ({ episode, isInCollection = false, showDate = false }: P
   const airDate = dayjs(episode.AirDate);
   const relativeTime = airDate.calendar(null, CalendarConfig);
   const title = `${anidbEpisodePrefixes(episode.Type, episode.Number)} - ${episode.Title}`;
+  const hasFile = !!episode.IDs.ShokoFile;
 
   // showDate is only true for Upcoming Anime panel
   // I didn't want to add another prop
@@ -61,6 +62,7 @@ const EpisodeDetails = ({ episode, isInCollection = false, showDate = false }: P
     return (
       <DashboardEpisode
         key={`episode-${episode.IDs.ID}`}
+        canPlay={hasFile}
         episodeId={episode.IDs.ID}
         shokoId={episode.IDs.ShokoSeries!}
         thumbnail={episode.Thumbnail}
@@ -85,6 +87,7 @@ const EpisodeDetails = ({ episode, isInCollection = false, showDate = false }: P
       )}
 
       <SeriesPoster
+        canPlay={hasFile}
         image={episode.SeriesPoster}
         title={episode.SeriesTitle}
         subtitle={title}

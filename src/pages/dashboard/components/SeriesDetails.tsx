@@ -18,6 +18,7 @@ const SeriesDetails = ({ series }: Props) => {
 
   return (
     <SeriesPoster
+      canPlay={fileCount > 0}
       image={mainPoster}
       title={series.Name}
       subtitle={subtitle}

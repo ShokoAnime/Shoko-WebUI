@@ -86,9 +86,11 @@ const PosterViewItem = ({ isSeries = false, item }: Props) => {
             >
               <Icon path={mdiPencilCircleOutline} size="2rem" />
             </Button>
-            <div className="absolute top-1/2 left-1/2 -translate-1/2">
-              <CompanionPlayButton shokoSeriesId={playSeriesId} />
-            </div>
+            {episodeCount > 0 && (
+              <div className="absolute top-1/2 left-1/2 -translate-1/2">
+                <CompanionPlayButton shokoSeriesId={playSeriesId} />
+              </div>
+            )}
           </div>
           {showGroupIndicator && !isSeries && groupCount > 1 && (
             <div className="absolute bottom-4 left-3 flex w-[90%] justify-center rounded-lg bg-panel-background-overlay py-2 text-sm font-semibold text-panel-text opacity-100 transition-opacity group-hover:opacity-0">

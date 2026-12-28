@@ -102,6 +102,7 @@ const ListViewItem = ({ groupExtras, isSeries = false, isSidebarOpen, item }: Pr
   const routeLink = useRouteLink(item);
   const editSeriesModalCallback = useEditSeriesCallback(item);
   const editGroupModalCallback = useEditGroupCallback(item);
+  const localCount = item.Sizes.Local.Episodes + item.Sizes.Local.Specials + item.Sizes.Local.Others;
   const playSeriesId = isSeries
     ? item.IDs.ID
     : ((item as CollectionGroupType).IDs.DefaultSeries ?? (item as CollectionGroupType).IDs.MainSeries);
@@ -129,9 +130,11 @@ const ListViewItem = ({ groupExtras, isSeries = false, isSidebarOpen, item }: Pr
               >
                 <Icon path={mdiPencilCircleOutline} size="2rem" />
               </Button>
-              <div className="absolute top-1/2 left-1/2 -translate-1/2">
-                <CompanionPlayButton shokoSeriesId={playSeriesId} />
-              </div>
+              {localCount > 0 && (
+                <div className="absolute top-1/2 left-1/2 -translate-1/2">
+                  <CompanionPlayButton shokoSeriesId={playSeriesId} />
+                </div>
+              )}
             </div>
             {showGroupIndicator && groupCount > 1 && (
               <div className="absolute bottom-0 left-0 flex w-full justify-center rounded-bl-md bg-panel-background-overlay py-1.5 text-sm font-semibold opacity-100 transition-opacity group-hover:opacity-0">

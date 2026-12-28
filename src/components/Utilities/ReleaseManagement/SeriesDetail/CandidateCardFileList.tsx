@@ -5,6 +5,7 @@ import prettyBytes from 'pretty-bytes';
 
 import { Badge } from '@/components/Badge';
 import OpenFolderButton from '@/components/Companion/OpenFolderButton';
+import { getDirectoryPath } from '@/core/utilities/companion';
 import { buildEpisodeCoverageString } from '@/core/utilities/releaseManagementHelpers';
 
 import type {
@@ -84,7 +85,7 @@ const CandidateCardFileList = ({ candidate, isAiring, isPrimary, primaryEpisodes
                   <div className="truncate opacity-65" data-tooltip-id="tooltip" data-tooltip-content={dirPath}>
                     {dirPath}
                   </div>
-                  <OpenFolderButton path={dirPath} size={0.75} />
+                  <OpenFolderButton path={getDirectoryPath(file.AbsolutePath)} size={0.75} />
                 </div>
               )}
               <div className="ml-auto shrink-0">

@@ -11,14 +11,12 @@ type Props = {
   className?: string;
   path?: string | null;
   size?: number;
-  tooltip?: string;
 };
 
 const OpenFolderButton = ({
   className,
   path,
   size = 0.85,
-  tooltip = 'Open folder with Shoko Companion',
 }: Props) => {
   const { enabled, openFolder } = useCompanion();
 
@@ -37,7 +35,7 @@ const OpenFolderButton = ({
         className,
       )}
       onClick={handleClick}
-      tooltip={tooltip}
+      tooltip="Open folder with Shoko Companion"
     >
       <Icon path={mdiFolderOpenOutline} size={size} />
     </Button>
