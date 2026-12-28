@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.33",
+      "minServerVersion": "6.0.2-dev.27",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.33/Shoko-WebUI-v2.6.2-dev.33.zip",
+      "checksum": "sha256:1e60a71a0923a657bfb755e91b89306eb55e5723d71c52fe21754f8215a6bf05",
+      "commit": "156c7c0954a36017628f7dc0f6829fecf014cb20",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.2-dev.27** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.2-dev.27** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(SeriesTopPanel): Maintain Poster Aspect Ratio by @natyusha in https://github.com/ShokoAnime/Shoko-WebUI/pull/1572\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.32...v2.6.2-dev.33\n"
+    },
+    {
       "version": "2.6.2-dev.32",
       "minServerVersion": "6.0.2-dev.27",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.32/Shoko-WebUI-v2.6.2-dev.32.zip",
