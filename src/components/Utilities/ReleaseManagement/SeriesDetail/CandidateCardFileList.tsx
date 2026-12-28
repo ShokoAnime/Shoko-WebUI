@@ -4,6 +4,7 @@ import cx from 'classnames';
 import prettyBytes from 'pretty-bytes';
 
 import { Badge } from '@/components/Badge';
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import { buildEpisodeCoverageString } from '@/core/utilities/releaseManagementHelpers';
 
 import type {
@@ -79,8 +80,11 @@ const CandidateCardFileList = ({ candidate, isAiring, isPrimary, primaryEpisodes
           >
             <div className="flex grow items-center gap-x-2">
               {dirPath && (
-                <div className="truncate opacity-65" data-tooltip-id="tooltip" data-tooltip-content={dirPath}>
-                  {dirPath}
+                <div className="flex min-w-0 items-center gap-x-1">
+                  <div className="truncate opacity-65" data-tooltip-id="tooltip" data-tooltip-content={dirPath}>
+                    {dirPath}
+                  </div>
+                  <OpenFolderButton path={dirPath} size={0.75} />
                 </div>
               )}
               <div className="ml-auto shrink-0">

@@ -6,6 +6,7 @@ import { Icon } from '@mdi/react';
 import cx from 'classnames';
 
 import BackgroundImagePlaceholderDiv from '@/components/BackgroundImagePlaceholderDiv';
+import CompanionPlayButton from '@/components/Companion/CompanionPlayButton';
 import Button from '@/components/Input/Button';
 import { invalidateQueries } from '@/core/react-query/queryClient';
 import { useRefreshAniDBSeriesMutation } from '@/core/react-query/series/mutations';
@@ -99,6 +100,12 @@ const SeriesPoster = (props: Props) => {
             >
               <Icon path={mdiPlusCircleOutline} size={1} />
             </Button>
+          </div>
+        )}
+
+        {shokoId && (
+          <div className="pointer-events-none absolute top-1/2 left-1/2 z-60 -translate-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
+            <CompanionPlayButton shokoSeriesId={shokoId} />
           </div>
         )}
 

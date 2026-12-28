@@ -3,12 +3,14 @@ import { mdiTrashCanOutline } from '@mdi/js';
 import Icon from '@mdi/react';
 import cx from 'classnames';
 
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import ConfirmationPromptModal from '@/components/Dialogs/ConfirmationPromptModal';
 import Button from '@/components/Input/Button';
 import { formatFolderPath } from '@/components/Utilities/constants';
 import { useDeleteFileLocationMutation } from '@/core/react-query/file/mutations';
 import { invalidateQueries } from '@/core/react-query/queryClient';
 import { extractFileNameFromPath } from '@/core/util';
+import { getDirectoryPath } from '@/core/utilities/companion';
 import useManagedFolderName from '@/hooks/useManagedFolderName';
 import useToggleModalKeybinds from '@/hooks/useToggleModalKeybinds';
 
@@ -67,6 +69,7 @@ const DuplicatesInfo = ({ file, location }: Props) => {
           </div>
 
           <div className="flex gap-2">
+            {!isDeleted && <OpenFolderButton path={getDirectoryPath(location.AbsolutePath)} size={1} />}
             <Button
               buttonType="danger"
               buttonSize="small"

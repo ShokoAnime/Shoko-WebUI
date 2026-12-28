@@ -16,6 +16,7 @@ import { reduce } from 'lodash';
 import BackgroundImagePlaceholderDiv from '@/components/BackgroundImagePlaceholderDiv';
 import { listItemSize } from '@/components/Collection/constants';
 import TagButton from '@/components/Collection/TagButton';
+import CompanionPlayButton from '@/components/Companion/CompanionPlayButton';
 import Button from '@/components/Input/Button';
 import { useSeriesTagsQuery } from '@/core/react-query/series/queries';
 import { useSettingsQuery } from '@/core/react-query/settings/queries';
@@ -101,6 +102,9 @@ const ListViewItem = ({ groupExtras, isSeries = false, isSidebarOpen, item }: Pr
   const routeLink = useRouteLink(item);
   const editSeriesModalCallback = useEditSeriesCallback(item);
   const editGroupModalCallback = useEditGroupCallback(item);
+  const playSeriesId = isSeries
+    ? item.IDs.ID
+    : ((item as CollectionGroupType).IDs.DefaultSeries ?? (item as CollectionGroupType).IDs.MainSeries);
 
   return (
     <div
@@ -125,6 +129,9 @@ const ListViewItem = ({ groupExtras, isSeries = false, isSidebarOpen, item }: Pr
               >
                 <Icon path={mdiPencilCircleOutline} size="2rem" />
               </Button>
+              <div className="absolute top-1/2 left-1/2 -translate-1/2">
+                <CompanionPlayButton shokoSeriesId={playSeriesId} />
+              </div>
             </div>
             {showGroupIndicator && groupCount > 1 && (
               <div className="absolute bottom-0 left-0 flex w-full justify-center rounded-bl-md bg-panel-background-overlay py-1.5 text-sm font-semibold opacity-100 transition-opacity group-hover:opacity-0">

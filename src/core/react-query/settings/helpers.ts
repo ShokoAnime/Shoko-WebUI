@@ -266,6 +266,10 @@ export const initialSettings: SettingsType = {
     toastPosition: 'bottom-right',
     updateChannel: 'Auto',
     serverUpdateChannel: 'Auto',
+    companion: {
+      enabled: false,
+      serverSubPath: '',
+    },
     layout: initialLayout,
     releaseInfoProviders: [{ id: OFFLINE_IMPORTER_RELEASE_PROVIDER_ID, enabled: true }],
     linkWithProviders: {

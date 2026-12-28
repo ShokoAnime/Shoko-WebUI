@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import prettyBytes from 'pretty-bytes';
 
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import { extractFileNameFromPath, formatDate, getManagedFolderName } from '@/core/util';
+import { resolveFileFolderPath } from '@/core/utilities/companion';
 import getFileHash from '@/core/utilities/getFileHash';
 
 import type { EpisodeType } from '@/core/types/api/episode';
@@ -50,36 +52,43 @@ export const formatFolderPath = (folderName: string, relativePath: string) => (
   folderName ? `${folderName} - ${relativePath}` : relativePath
 );
 
-export const getFileNameColumn = (managedFolders?: ManagedFolderType[]): UtilityHeaderType<FileType> => ({
+export const getFileNameColumn = (
+  managedFolders?: ManagedFolderType[],
+  showManagedFolderName = true,
+): UtilityHeaderType<FileType> => ({
   id: 'filename',
   name: 'Filename',
   className: 'line-clamp-2 grow basis-0 overflow-hidden',
   item: (file) => {
     const path = file.Locations[0]?.RelativePath ?? '';
     const { fileName, relativePath } = extractFileNameFromPath(path);
-    const folderName = managedFolders
+    const folderName = managedFolders && showManagedFolderName
       ? getManagedFolderName(managedFolders, file?.Locations[0]?.ManagedFolderID)
       : '';
+    const folderPath = resolveFileFolderPath(file.Locations[0], managedFolders);
     return (
       <div
-        className="flex flex-col"
+        className="flex items-center justify-between gap-x-2"
         data-tooltip-id="tooltip"
         data-tooltip-content={path}
         data-tooltip-delay-show={500}
       >
-        <span className="line-clamp-1 text-sm font-semibold opacity-65">
-          {formatFolderPath(folderName, relativePath)}
-        </span>
-        <span className="line-clamp-1">
-          {fileName}
-        </span>
+        <div className="flex min-w-0 flex-col">
+          <span className="line-clamp-1 text-sm font-semibold opacity-65">
+            {formatFolderPath(folderName, relativePath)}
+          </span>
+          <span className="line-clamp-1">
+            {fileName}
+          </span>
+        </div>
+        <OpenFolderButton path={folderPath} />
       </div>
     );
   },
 });
 
-export const staticColumns: UtilityHeaderType<FileType>[] = [
-  getFileNameColumn(),
+export const getStaticColumns = (managedFolders?: ManagedFolderType[]): UtilityHeaderType<FileType>[] => [
+  getFileNameColumn(managedFolders, false),
   {
     id: 'crc32',
     name: 'CRC32',
@@ -99,3 +108,5 @@ export const staticColumns: UtilityHeaderType<FileType>[] = [
     item: file => formatDate(file.Created, 'MMMM DD YYYY, HH:mm'),
   },
 ];
+
+export const staticColumns: UtilityHeaderType<FileType>[] = getStaticColumns();

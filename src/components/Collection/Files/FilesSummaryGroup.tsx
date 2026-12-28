@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { forEach, map, omit } from 'lodash';
 import prettyBytes from 'pretty-bytes';
+
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 
 import type { WebuiSeriesFileSummaryGroupRangeByType, WebuiSeriesFileSummaryGroupType } from '@/core/types/api/webui';
 
@@ -30,16 +33,18 @@ const Header = ({ ranges }: HeaderProps) => (
 );
 
 type RowProps = {
+  action?: ReactNode;
   label: string;
   value: string;
 };
-const Row = ({ label, value }: RowProps) => (
+const Row = ({ action, label, value }: RowProps) => (
   <div className="flex gap-x-12">
     <div className="w-20 shrink-0 font-semibold">
       {label}
     </div>
-    <div className="max-w-132 wrap-break-word">
-      {value}
+    <div className="flex max-w-132 items-center gap-x-2 wrap-break-word">
+      <span>{value}</span>
+      {action}
     </div>
   </div>
 );
@@ -130,7 +135,11 @@ const Group = ({ group }: { group: WebuiSeriesFileSummaryGroupType }) => {
         <div className="flex flex-col gap-y-2">
           <Row label="Group" value={groupDetails} />
           <Row label="Video" value={videoDetails} />
-          <Row label="Location" value={locationDetails} />
+          <Row
+            label="Location"
+            value={locationDetails}
+            action={group.FileLocation ? <OpenFolderButton path={group.FileLocation} /> : undefined}
+          />
         </div>
         <div className="flex flex-col gap-y-2">
           <Row label="Total" value={sizes} />

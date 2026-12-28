@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import BackgroundImagePlaceholderDiv from '@/components/BackgroundImagePlaceholderDiv';
+import CompanionPlayButton from '@/components/Companion/CompanionPlayButton';
 
 import type { ImageType } from '@/core/types/api/common';
 
@@ -27,7 +28,11 @@ const DashboardEpisode = ({ episodeId, shokoId, subtitle, thumbnail, title }: Pr
         hidePlaceholderOnHover
         overlayOnHover
         zoomOnHover
-      />
+      >
+        <div className="pointer-events-none absolute top-1/2 left-1/2 z-60 -translate-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
+          <CompanionPlayButton shokoSeriesId={shokoId} />
+        </div>
+      </BackgroundImagePlaceholderDiv>
 
       <div
         className="mt-4 truncate text-center font-semibold"

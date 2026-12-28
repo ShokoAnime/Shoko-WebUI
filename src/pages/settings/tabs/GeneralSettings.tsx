@@ -7,6 +7,7 @@ import cx from 'classnames';
 import ConfirmationPromptModal from '@/components/Dialogs/ConfirmationPromptModal';
 import Button from '@/components/Input/Button';
 import Checkbox from '@/components/Input/Checkbox';
+import InputSmall from '@/components/Input/InputSmall';
 import SelectSmall from '@/components/Input/SelectSmall';
 import SettingsDivider from '@/components/Settings/SettingsDivider';
 import SettingsHeader from '@/components/Settings/SettingsHeader';
@@ -151,8 +152,8 @@ const GeneralSettings = () => {
           </>
         }
       >
-        Here you can find settings for version details, theme customization, notification management, and log
-        configurations.
+        Here you can find settings for version details, theme customization, notification management, Shoko Companion
+        integration, and log configurations.
       </SettingsHeader>
 
       <SettingsDivider />
@@ -324,6 +325,52 @@ const GeneralSettings = () => {
             <option value="bottom-right">Bottom Right</option>
             <option value="top-right">Top Right</option>
           </SelectSmall>
+        </div>
+      </SettingsSection>
+
+      <SettingsDivider />
+
+      <SettingsSection
+        title="Companion Options"
+        actions={
+          <Checkbox
+            label="Enable"
+            id="enable-companion"
+            isChecked={WebUI_Settings.companion.enabled}
+            onChange={event =>
+              updateSetting('WebUI_Settings', 'companion', {
+                ...WebUI_Settings.companion,
+                enabled: event.target.checked,
+              })}
+          />
+        }
+      >
+        <div
+          className={cx(
+            'flex flex-col gap-y-2 transition-opacity',
+            !WebUI_Settings.companion.enabled && 'pointer-events-none opacity-65',
+          )}
+        >
+          <div className="flex items-center justify-between gap-x-4">
+            <div className="flex flex-col">
+              <span>Reverse Proxy Sub-Path</span>
+              <span className="text-xs opacity-65">
+                Optional path prefix for reverse proxy setups.
+              </span>
+            </div>
+            <InputSmall
+              id="companion-server-sub-path"
+              type="text"
+              className="w-60 px-3"
+              placeholder="/proxy/v2/client"
+              value={WebUI_Settings.companion.serverSubPath}
+              onChange={event =>
+                updateSetting('WebUI_Settings', 'companion', {
+                  ...WebUI_Settings.companion,
+                  serverSubPath: event.target.value,
+                })}
+            />
+          </div>
         </div>
       </SettingsSection>
 

@@ -4,6 +4,7 @@ import Icon from '@mdi/react';
 import cx from 'classnames';
 import prettyBytes from 'pretty-bytes';
 
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import Button from '@/components/Input/Button';
 import SettingsDivider from '@/components/Settings/SettingsDivider';
 import { useRescanManagedFolderMutation } from '@/core/react-query/managed-folder/mutations';
@@ -74,7 +75,10 @@ const ManagedFolder = (props: ManagedFolderProps) => {
         </div>
         <div className="mb-1 flex">
           <div className="grow">Location</div>
-          <div title={folder.Path} className="line-clamp-1 pl-2">{folder.Path}</div>
+          <div className="flex min-w-0 items-center gap-x-1 pl-2">
+            <div title={folder.Path} className="line-clamp-1">{folder.Path}</div>
+            <OpenFolderButton path={folder.Path} />
+          </div>
         </div>
         <div className="mb-1 flex">
           <div className="grow">Type</div>

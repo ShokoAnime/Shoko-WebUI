@@ -52,7 +52,7 @@ const DuplicateFilesUnrecognizedTab = () => {
 
   const columns: UtilityHeaderType<FileType>[] = [
     getManagedFolderColumn(managedFolders),
-    getFileNameColumn(),
+    getFileNameColumn(managedFolders, false),
     {
       id: 'duplicate-count',
       name: 'Duplicate Count',

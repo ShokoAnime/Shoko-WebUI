@@ -4,6 +4,7 @@ import { Icon } from '@mdi/react';
 import { reduce } from 'lodash';
 
 import BackgroundImagePlaceholderDiv from '@/components/BackgroundImagePlaceholderDiv';
+import CompanionPlayButton from '@/components/Companion/CompanionPlayButton';
 import Button from '@/components/Input/Button';
 import { useSettingsQuery } from '@/core/react-query/settings/queries';
 import { getMainPoster } from '@/core/util';
@@ -38,6 +39,9 @@ const PosterViewItem = ({ isSeries = false, item }: Props) => {
   const routeLink = useRouteLink(item);
   const editSeriesModalCallback = useEditSeriesCallback(item);
   const editGroupModalCallback = useEditGroupCallback(item);
+  const playSeriesId = isSeries
+    ? item.IDs.ID
+    : ((item as CollectionGroupType).IDs.DefaultSeries ?? (item as CollectionGroupType).IDs.MainSeries);
 
   return (
     <div
@@ -82,6 +86,9 @@ const PosterViewItem = ({ isSeries = false, item }: Props) => {
             >
               <Icon path={mdiPencilCircleOutline} size="2rem" />
             </Button>
+            <div className="absolute top-1/2 left-1/2 -translate-1/2">
+              <CompanionPlayButton shokoSeriesId={playSeriesId} />
+            </div>
           </div>
           {showGroupIndicator && !isSeries && groupCount > 1 && (
             <div className="absolute bottom-4 left-3 flex w-[90%] justify-center rounded-lg bg-panel-background-overlay py-2 text-sm font-semibold text-panel-text opacity-100 transition-opacity group-hover:opacity-0">
