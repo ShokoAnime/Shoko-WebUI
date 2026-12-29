@@ -1,22 +1,27 @@
-import Action from '@/components/Collection/Group/EditGroupTabs/Action';
-import { useRelocateGroupFilesMutation } from '@/core/react-query/group/mutations';
+import FileActionsTab from '@/components/Collection/FileActionsTab';
+import {
+  useRehashGroupFilesMutation,
+  useRelocateGroupFilesMutation,
+  useRescanGroupFilesMutation,
+} from '@/core/react-query/group/mutations';
 
 type Props = {
   groupId: number;
 };
 
-const FileActionsTab = ({ groupId }: Props) => {
+const GroupFileActionsTab = ({ groupId }: Props) => {
+  const { mutate: rescanGroupFiles } = useRescanGroupFilesMutation(groupId);
+  const { mutate: rehashGroupFiles } = useRehashGroupFilesMutation(groupId);
   const { mutate: relocateGroupFiles } = useRelocateGroupFilesMutation(groupId);
 
   return (
-    <div className="flex h-88 grow flex-col gap-y-4 overflow-y-auto">
-      <Action
-        name="Relocate Files"
-        description="Rename/Move every file associated with the group."
-        onClick={relocateGroupFiles}
-      />
-    </div>
+    <FileActionsTab
+      entityLabel="group"
+      onRehash={rehashGroupFiles}
+      onRelocate={relocateGroupFiles}
+      onRescan={rescanGroupFiles}
+    />
   );
 };
 
-export default FileActionsTab;
+export default GroupFileActionsTab;
