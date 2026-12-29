@@ -270,13 +270,6 @@ export type SettingsServerType = {
   Plugins: PluginSettingsType;
 };
 
-export type CompanionSettingsType = {
-  /** Whether to show Shoko Companion play and open-folder buttons throughout the WebUI. */
-  enabled: boolean;
-  /** Optional reverse-proxy sub-path appended after the host in `shoko://` URLs (e.g. `/proxy/v2/client`). */
-  serverSubPath: string;
-};
-
 export type WebUISettingsType = {
   notifications: boolean;
   settingsRevision: number;
@@ -285,7 +278,6 @@ export type WebUISettingsType = {
   toastPosition: 'top-right' | 'bottom-right';
   updateChannel: ReleaseChannelValues;
   serverUpdateChannel: ReleaseChannelValues;
-  companion: CompanionSettingsType;
   layout: {
     dashboard: Partial<Record<string, Layout>>;
   };

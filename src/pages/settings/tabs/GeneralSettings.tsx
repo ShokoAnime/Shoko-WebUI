@@ -21,6 +21,7 @@ import {
 } from '@/core/react-query/webui/queries';
 import toast from '@/core/toast';
 import { getUiVersion, isDebug } from '@/core/util';
+import useCompanion from '@/hooks/useCompanion';
 import useServerLifecycleActions from '@/hooks/useServerLifecycleActions';
 import useSettingsContext from '@/hooks/useSettingsContext';
 
@@ -35,6 +36,13 @@ const GeneralSettings = () => {
     Logging,
     WebUI_Settings,
   } = newSettings;
+
+  const {
+    enabled: companionEnabled,
+    serverSubPath: companionSubPath,
+    updateCompanionSettings,
+    userReady: companionUserReady,
+  } = useCompanion();
 
   const serverUpdateCheckQuery = useServerUpdateCheckQuery(
     { channel: newSettings.WebUI_Settings.serverUpdateChannel, force: true },
@@ -331,24 +339,28 @@ const GeneralSettings = () => {
       <SettingsDivider />
 
       <SettingsSection
-        title="Companion Options"
+        title={
+          <div className="flex flex-col">
+            <span>Companion Options</span>
+            <span className="text-xs font-normal opacity-65">
+              Saved per user in this browser (for this server address).
+            </span>
+          </div>
+        }
         actions={
           <Checkbox
             label="Enable"
             id="enable-companion"
-            isChecked={WebUI_Settings.companion.enabled}
-            onChange={event =>
-              updateSetting('WebUI_Settings', 'companion', {
-                ...WebUI_Settings.companion,
-                enabled: event.target.checked,
-              })}
+            disabled={!companionUserReady}
+            isChecked={companionEnabled}
+            onChange={event => updateCompanionSettings({ enabled: event.target.checked })}
           />
         }
       >
         <div
           className={cx(
             'flex flex-col gap-y-2 transition-opacity',
-            !WebUI_Settings.companion.enabled && 'pointer-events-none opacity-65',
+            (!companionEnabled || !companionUserReady) && 'pointer-events-none opacity-65',
           )}
         >
           <div className="flex items-center justify-between gap-x-4">
@@ -363,12 +375,8 @@ const GeneralSettings = () => {
               type="text"
               className="w-60 px-3"
               placeholder="/proxy/v2/client"
-              value={WebUI_Settings.companion.serverSubPath}
-              onChange={event =>
-                updateSetting('WebUI_Settings', 'companion', {
-                  ...WebUI_Settings.companion,
-                  serverSubPath: event.target.value,
-                })}
+              value={companionSubPath}
+              onChange={event => updateCompanionSettings({ serverSubPath: event.target.value })}
             />
           </div>
         </div>

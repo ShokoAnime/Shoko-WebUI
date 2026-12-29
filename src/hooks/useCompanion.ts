@@ -1,8 +1,27 @@
-import { useSettingsQuery } from '@/core/react-query/settings/queries';
+import { useSyncExternalStore } from 'react';
+
+import {
+  type CompanionSettingsType,
+  DEFAULT_COMPANION_SETTINGS,
+  getCompanionSettings,
+  setCompanionSettings,
+  subscribeCompanionSettings,
+} from '@/core/localStorage';
+import { useCurrentUserQuery } from '@/core/react-query/user/queries';
 import { buildCompanionOpenFolderUrl, buildCompanionPlayUrl, looksLikePath } from '@/core/utilities/companion';
 
 const useCompanion = () => {
-  const { enabled, serverSubPath } = useSettingsQuery().data.WebUI_Settings.companion;
+  const userId = useCurrentUserQuery().data?.ID;
+  const settings = useSyncExternalStore(
+    subscribeCompanionSettings,
+    () => (userId !== undefined ? getCompanionSettings(userId) : DEFAULT_COMPANION_SETTINGS),
+  );
+  const { enabled, serverSubPath } = settings;
+
+  const updateCompanionSettings = (partial: Partial<CompanionSettingsType>) => {
+    if (userId === undefined) return;
+    setCompanionSettings(userId, { ...getCompanionSettings(userId), ...partial });
+  };
 
   const playSeries = (shokoSeriesId: number) => {
     window.location.href = buildCompanionPlayUrl(`s${shokoSeriesId}`, serverSubPath);
@@ -22,6 +41,9 @@ const useCompanion = () => {
     openFolder,
     playEpisode,
     playSeries,
+    serverSubPath,
+    updateCompanionSettings,
+    userReady: userId !== undefined,
   };
 };
 

@@ -1,18 +1,12 @@
 import type { AiringScheduleDraftType } from '@/core/react-query/airing-schedule/draft';
 import type { MetadataProviderDraftType } from '@/core/react-query/metadata/draft';
-import type {
-  CompanionSettingsType,
-  PluginRenamerSettingsType,
-  SettingsAnidbMyListType,
-  SettingsType,
-} from '@/core/types/api/settings';
+import type { PluginRenamerSettingsType, SettingsAnidbMyListType, SettingsType } from '@/core/types/api/settings';
 
 export type SettingValueType =
   | string
   | string[]
   | number
   | boolean
-  | CompanionSettingsType
   | SettingsAnidbMyListType
   | PluginRenamerSettingsType
   | undefined;
