@@ -5,7 +5,7 @@ import { countBy } from 'lodash';
 import Input from '@/components/Input/Input';
 import ShokoPanel from '@/components/Panels/ShokoPanel';
 import TransitionDiv from '@/components/TransitionDiv';
-import { getManagedFolderColumn, staticColumns } from '@/components/Utilities/constants';
+import { getManagedFolderColumn, getStaticColumns } from '@/components/Utilities/constants';
 import ItemCount from '@/components/Utilities/ItemCount';
 import MenuButton from '@/components/Utilities/Unrecognized/MenuButton';
 import Title from '@/components/Utilities/Unrecognized/Title';
@@ -113,7 +113,7 @@ const IgnoredFilesTab = () => {
 
   const columns: UtilityHeaderType<FileType>[] = [
     getManagedFolderColumn(managedFolders),
-    ...staticColumns,
+    ...getStaticColumns(managedFolders),
   ];
 
   const {

@@ -7,6 +7,7 @@ import cx from 'classnames';
 import ConfirmationPromptModal from '@/components/Dialogs/ConfirmationPromptModal';
 import Button from '@/components/Input/Button';
 import Checkbox from '@/components/Input/Checkbox';
+import InputSmall from '@/components/Input/InputSmall';
 import SelectSmall from '@/components/Input/SelectSmall';
 import SettingsDivider from '@/components/Settings/SettingsDivider';
 import SettingsHeader from '@/components/Settings/SettingsHeader';
@@ -20,6 +21,7 @@ import {
 } from '@/core/react-query/webui/queries';
 import toast from '@/core/toast';
 import { getUiVersion, isDebug } from '@/core/util';
+import useCompanion from '@/hooks/useCompanion';
 import useServerLifecycleActions from '@/hooks/useServerLifecycleActions';
 import useSettingsContext from '@/hooks/useSettingsContext';
 
@@ -34,6 +36,13 @@ const GeneralSettings = () => {
     Logging,
     WebUI_Settings,
   } = newSettings;
+
+  const {
+    enabled: companionEnabled,
+    serverSubPath: companionSubPath,
+    updateCompanionSettings,
+    userReady: companionUserReady,
+  } = useCompanion();
 
   const serverUpdateCheckQuery = useServerUpdateCheckQuery(
     { channel: newSettings.WebUI_Settings.serverUpdateChannel, force: true },
@@ -151,8 +160,8 @@ const GeneralSettings = () => {
           </>
         }
       >
-        Here you can find settings for version details, theme customization, notification management, and log
-        configurations.
+        Here you can find settings for version details, theme customization, notification management, Shoko Companion
+        integration, and log configurations.
       </SettingsHeader>
 
       <SettingsDivider />
@@ -324,6 +333,52 @@ const GeneralSettings = () => {
             <option value="bottom-right">Bottom Right</option>
             <option value="top-right">Top Right</option>
           </SelectSmall>
+        </div>
+      </SettingsSection>
+
+      <SettingsDivider />
+
+      <SettingsSection
+        title={
+          <div className="flex flex-col">
+            <span>Companion Options</span>
+            <span className="text-xs font-normal opacity-65">
+              Saved per user in this browser (for this server address).
+            </span>
+          </div>
+        }
+        actions={
+          <Checkbox
+            label="Enable"
+            id="enable-companion"
+            disabled={!companionUserReady}
+            isChecked={companionEnabled}
+            onChange={event => updateCompanionSettings({ enabled: event.target.checked })}
+          />
+        }
+      >
+        <div
+          className={cx(
+            'flex flex-col gap-y-2 transition-opacity',
+            (!companionEnabled || !companionUserReady) && 'pointer-events-none opacity-65',
+          )}
+        >
+          <div className="flex items-center justify-between gap-x-4">
+            <div className="flex flex-col">
+              <span>Reverse Proxy Sub-Path</span>
+              <span className="text-xs opacity-65">
+                Optional path prefix for reverse proxy setups.
+              </span>
+            </div>
+            <InputSmall
+              id="companion-server-sub-path"
+              type="text"
+              className="w-60 px-3"
+              placeholder="/proxy/v2/client"
+              value={companionSubPath}
+              onChange={event => updateCompanionSettings({ serverSubPath: event.target.value })}
+            />
+          </div>
         </div>
       </SettingsSection>
 

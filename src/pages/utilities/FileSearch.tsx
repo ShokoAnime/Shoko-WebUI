@@ -21,6 +21,7 @@ import cx from 'classnames';
 import { forEach, reverse } from 'lodash';
 import prettyBytes from 'pretty-bytes';
 
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import DeleteFilesModal from '@/components/Dialogs/DeleteFilesModal';
 import Button from '@/components/Input/Button';
 import Input from '@/components/Input/Input';
@@ -196,7 +197,10 @@ const MediaInfoDetails = ({ file }: { file: FileType }) => {
         <div className="flex justify-between capitalize">
           <span className="font-semibold">Location</span>
         </div>
-        <span className="break-all">{mediaInfo.Location ?? 'N/A'}</span>
+        <div className="flex min-w-0 items-center gap-x-2">
+          <span className="break-all">{mediaInfo.Location ?? 'N/A'}</span>
+          <OpenFolderButton path={mediaInfo.Location} />
+        </div>
       </div>
       <div className="flex flex-col gap-y-1">
         <div className="flex justify-between capitalize">

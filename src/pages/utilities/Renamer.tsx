@@ -22,6 +22,7 @@ import { chunk, find, isEqual } from 'lodash';
 import { useImmer } from 'use-immer';
 import { useDebounceValue, useToggle } from 'usehooks-ts';
 
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import DynamicUiForm from '@/components/DynamicUi/DynamicUiForm';
 import Button from '@/components/Input/Button';
 import Checkbox from '@/components/Input/Checkbox';
@@ -52,6 +53,7 @@ import { clearFiles, clearResults, removeFiles } from '@/core/slices/utilities/r
 import { useDispatch, useSelector } from '@/core/store';
 import toast from '@/core/toast';
 import { extractFileNameFromPath, getManagedFolderName } from '@/core/util';
+import { resolveFileFolderPath } from '@/core/utilities/companion';
 import useRowSelection from '@/hooks/useRowSelection';
 
 import type { UtilityHeaderType } from '@/components/Utilities/constants';
@@ -71,19 +73,23 @@ const getFileColumn = (managedFolders: ManagedFolderType[]) => ({
     const path = file.Locations[0]?.RelativePath ?? '';
     const { fileName, relativePath } = extractFileNameFromPath(path);
     const managedFolder = getManagedFolderName(managedFolders, file?.Locations[0]?.ManagedFolderID);
+    const folderPath = resolveFileFolderPath(file.Locations[0], managedFolders);
     return (
       <div
-        className="flex flex-col"
+        className="flex items-center justify-between gap-x-2"
         data-tooltip-id="tooltip"
         data-tooltip-content={path}
         data-tooltip-delay-show={500}
       >
-        <span className="line-clamp-1 text-sm font-semibold opacity-65">
-          {formatFolderPath(managedFolder, relativePath)}
-        </span>
-        <span className="line-clamp-1 break-all">
-          {fileName}
-        </span>
+        <div className="flex min-w-0 flex-col">
+          <span className="line-clamp-1 text-sm font-semibold opacity-65">
+            {formatFolderPath(managedFolder, relativePath)}
+          </span>
+          <span className="line-clamp-1 break-all">
+            {fileName}
+          </span>
+        </div>
+        <OpenFolderButton path={folderPath} />
       </div>
     );
   },

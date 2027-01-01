@@ -3,6 +3,7 @@ import { mdiClipboardOutline } from '@mdi/js';
 import Icon from '@mdi/react';
 import prettyBytes from 'pretty-bytes';
 
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import { copyToClipboard, formatDate } from '@/core/util';
 import getEd2kLink from '@/core/utilities/getEd2kLink';
 import useMediaInfo from '@/hooks/useMediaInfo';
@@ -29,7 +30,10 @@ const FileInfo = ({ compact, file }: { compact?: boolean, file: FileType }) => {
           </div>
           <div className="flex">
             <div className="min-w-37.5 font-semibold">Location</div>
-            {mediaInfo.Location}
+            <div className="flex min-w-0 items-center gap-x-2">
+              <span className="break-all">{mediaInfo.Location}</span>
+              <OpenFolderButton path={mediaInfo.Location} />
+            </div>
           </div>
           <div className="flex">
             <div className="min-w-37.5 font-semibold">Size</div>

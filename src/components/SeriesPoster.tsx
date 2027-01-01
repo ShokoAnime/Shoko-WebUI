@@ -6,6 +6,7 @@ import { Icon } from '@mdi/react';
 import cx from 'classnames';
 
 import BackgroundImagePlaceholderDiv from '@/components/BackgroundImagePlaceholderDiv';
+import CompanionPlayButton from '@/components/Companion/CompanionPlayButton';
 import Button from '@/components/Input/Button';
 import { invalidateQueries } from '@/core/react-query/queryClient';
 import { useRefreshAniDBSeriesMutation } from '@/core/react-query/series/mutations';
@@ -15,6 +16,7 @@ import { getAnidbAnimeLink, getAnidbEpisodeLink } from '@/core/util';
 import type { ImageType } from '@/core/types/api/common';
 
 type Props = {
+  canPlay?: boolean;
   children?: ReactNode;
   title: string;
   subtitle?: string;
@@ -31,6 +33,7 @@ const SeriesPoster = (props: Props) => {
   const {
     anidbEpisodeId,
     anidbSeriesId,
+    canPlay = true,
     children,
     image,
     inCollection,
@@ -99,6 +102,15 @@ const SeriesPoster = (props: Props) => {
             >
               <Icon path={mdiPlusCircleOutline} size={1} />
             </Button>
+          </div>
+        )}
+
+        {shokoId && canPlay && (
+          <div className="pointer-events-none absolute top-1/2 left-1/2 z-60 -translate-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
+            <CompanionPlayButton
+              anidbEpisodeId={anidbEpisodeId}
+              shokoSeriesId={anidbEpisodeId ? undefined : shokoId}
+            />
           </div>
         )}
 

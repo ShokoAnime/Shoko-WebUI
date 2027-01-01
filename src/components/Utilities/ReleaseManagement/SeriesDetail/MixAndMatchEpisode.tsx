@@ -6,7 +6,9 @@ import prettyBytes from 'pretty-bytes';
 import { useToggle } from 'usehooks-ts';
 
 import { Badge } from '@/components/Badge';
+import OpenFolderButton from '@/components/Companion/OpenFolderButton';
 import { formatDate } from '@/core/util';
+import { getDirectoryPath } from '@/core/utilities/companion';
 
 export type FileOption = {
   placeID: number;
@@ -133,61 +135,67 @@ export const MixAndMatchEpisode = ({
               const summary = getOptionSummary(option);
 
               return (
-                <button
+                <div
                   key={placeID}
-                  type="button"
                   className={cx(
-                    'flex w-full items-start gap-3 border-b border-panel-border/50 px-4 py-2.5 text-left text-sm transition-colors last:border-0',
+                    'flex w-full items-start border-b border-panel-border/50 text-left text-sm transition-colors last:border-0',
                     isSelected
                       ? 'bg-panel-background-selected-row'
                       : 'hover:bg-panel-background-selected-row',
                   )}
-                  onClick={() => onSelectOption(episode.key, placeID)}
                 >
-                  <Icon
-                    path={isSelected ? mdiRadioboxMarked : mdiRadioboxBlank}
-                    size={0.8333}
-                    className="mt-0.5 shrink-0 text-panel-icon-action"
-                  />
+                  <button
+                    type="button"
+                    className="flex min-w-0 grow items-start gap-3 px-4 py-2.5 text-left"
+                    onClick={() => onSelectOption(episode.key, placeID)}
+                  >
+                    <Icon
+                      path={isSelected ? mdiRadioboxMarked : mdiRadioboxBlank}
+                      size={0.8333}
+                      className="mt-0.5 shrink-0 text-panel-icon-action"
+                    />
 
-                  <div className="min-w-0 grow">
-                    <div className="flex items-center gap-x-2">
-                      <div className="font-semibold">{groupLabel}</div>
-                      {isVariation && <Badge className="bg-panel-input">Variation</Badge>}
+                    <div className="min-w-0 grow">
+                      <div className="flex items-center gap-x-2">
+                        <div className="font-semibold">{groupLabel}</div>
+                        {isVariation && <Badge className="bg-panel-input">Variation</Badge>}
+                      </div>
+                      <div className="text-xs opacity-65">{summary}</div>
+                      {(audioLanguages.length > 0 || subtitleLanguages.length > 0) && (
+                        <div className="text-xs opacity-65">
+                          {audioLanguages.length > 0 && `Audio: ${audioLanguages.join(', ')}`}
+                          {audioLanguages.length > 0 && subtitleLanguages.length > 0 && ', '}
+                          {subtitleLanguages.length > 0 && `Subs: ${subtitleLanguages.join(', ')}`}
+                        </div>
+                      )}
+                      {(!!releasedAt || !!importedAt) && (
+                        <div className="text-xs opacity-65">
+                          {releasedAt && `Released: ${formatDate(releasedAt, 'MMMM Do, YYYY')}`}
+                          {releasedAt && importedAt && ', '}
+                          {importedAt && `Imported: ${formatDate(importedAt, 'MMMM Do, YYYY | HH:mm')}`}
+                        </div>
+                      )}
+                      {absolutePath != null
+                        ? <div className="truncate text-xs opacity-50">{fileName}</div>
+                        : <div className="text-xs text-panel-text-warning">Path unavailable</div>}
+                      {originalFilename && originalFilename !== fileName && (
+                        <div
+                          className="truncate text-xs opacity-50"
+                          data-tooltip-id="tooltip"
+                          data-tooltip-content={originalFilename}
+                        >
+                          Original: {originalFilename}
+                        </div>
+                      )}
                     </div>
-                    <div className="text-xs opacity-65">{summary}</div>
-                    {(audioLanguages.length > 0 || subtitleLanguages.length > 0) && (
-                      <div className="text-xs opacity-65">
-                        {audioLanguages.length > 0 && `Audio: ${audioLanguages.join(', ')}`}
-                        {audioLanguages.length > 0 && subtitleLanguages.length > 0 && ', '}
-                        {subtitleLanguages.length > 0 && `Subs: ${subtitleLanguages.join(', ')}`}
-                      </div>
-                    )}
-                    {(!!releasedAt || !!importedAt) && (
-                      <div className="text-xs opacity-65">
-                        {releasedAt && `Released: ${formatDate(releasedAt, 'MMMM Do, YYYY')}`}
-                        {releasedAt && importedAt && ', '}
-                        {importedAt && `Imported: ${formatDate(importedAt, 'MMMM Do, YYYY | HH:mm')}`}
-                      </div>
-                    )}
-                    {absolutePath != null
-                      ? <div className="truncate text-xs opacity-50">{fileName}</div>
-                      : <div className="text-xs text-panel-text-warning">Path unavailable</div>}
-                    {originalFilename && originalFilename !== fileName && (
-                      <div
-                        className="truncate text-xs opacity-50"
-                        data-tooltip-id="tooltip"
-                        data-tooltip-content={originalFilename}
-                      >
-                        Original: {originalFilename}
-                      </div>
-                    )}
-                  </div>
 
-                  <div className="shrink-0 text-xs opacity-65">
-                    {prettyBytes(fileSize, { binary: true })}
-                  </div>
-                </button>
+                    <div className="shrink-0 text-xs opacity-65">
+                      {prettyBytes(fileSize, { binary: true })}
+                    </div>
+                  </button>
+
+                  <OpenFolderButton className="mt-2.5 mr-4" path={getDirectoryPath(absolutePath)} size={0.75} />
+                </div>
               );
             })}
           </div>

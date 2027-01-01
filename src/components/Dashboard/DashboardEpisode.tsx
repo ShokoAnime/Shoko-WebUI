@@ -1,10 +1,12 @@
 import { Link } from 'react-router';
 
 import BackgroundImagePlaceholderDiv from '@/components/BackgroundImagePlaceholderDiv';
+import CompanionPlayButton from '@/components/Companion/CompanionPlayButton';
 
 import type { ImageType } from '@/core/types/api/common';
 
 type Props = {
+  canPlay?: boolean;
   episodeId: number;
   shokoId: number;
   thumbnail?: ImageType;
@@ -12,7 +14,7 @@ type Props = {
   subtitle: string;
 };
 
-const DashboardEpisode = ({ episodeId, shokoId, subtitle, thumbnail, title }: Props) => (
+const DashboardEpisode = ({ canPlay = false, episodeId, shokoId, subtitle, thumbnail, title }: Props) => (
   <Link
     className="group flex w-115 shrink-0 flex-col justify-center"
     to={`/webui/collection/series/${shokoId}`}
@@ -27,7 +29,13 @@ const DashboardEpisode = ({ episodeId, shokoId, subtitle, thumbnail, title }: Pr
         hidePlaceholderOnHover
         overlayOnHover
         zoomOnHover
-      />
+      >
+        {canPlay && (
+          <div className="pointer-events-none absolute top-1/2 left-1/2 z-60 -translate-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
+            <CompanionPlayButton anidbEpisodeId={episodeId} />
+          </div>
+        )}
+      </BackgroundImagePlaceholderDiv>
 
       <div
         className="mt-4 truncate text-center font-semibold"

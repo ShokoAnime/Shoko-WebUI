@@ -22,7 +22,7 @@ import DropdownButton from '@/components/Input/DropdownButton';
 import Input from '@/components/Input/Input';
 import ShokoPanel from '@/components/Panels/ShokoPanel';
 import TransitionDiv from '@/components/TransitionDiv';
-import { getManagedFolderColumn, staticColumns } from '@/components/Utilities/constants';
+import { getManagedFolderColumn, getStaticColumns } from '@/components/Utilities/constants';
 import ItemCount from '@/components/Utilities/ItemCount';
 import AVDumpFileIcon from '@/components/Utilities/Unrecognized/AvDumpFileIcon';
 import AvDumpSeriesSelectModal from '@/components/Utilities/Unrecognized/AvDumpSeriesSelectModal';
@@ -267,7 +267,7 @@ const UnrecognizedTab = () => {
 
   const columns: UtilityHeaderType<FileType>[] = [
     getManagedFolderColumn(managedFolders),
-    ...staticColumns,
+    ...getStaticColumns(managedFolders),
     {
       id: 'status',
       name: 'Status',

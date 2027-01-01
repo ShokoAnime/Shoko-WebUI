@@ -14,6 +14,7 @@ import cx from 'classnames';
 import { useToggle } from 'usehooks-ts';
 
 import BackgroundImagePlaceholderDiv from '@/components/BackgroundImagePlaceholderDiv';
+import CompanionPlayButton from '@/components/Companion/CompanionPlayButton';
 import Button from '@/components/Input/Button';
 import { useHideEpisodeMutation, useWatchEpisodeMutation } from '@/core/react-query/episode/mutations';
 import { useEpisodeFilesQuery } from '@/core/react-query/episode/queries';
@@ -132,6 +133,11 @@ const EpisodeSummary = (
             </div>
           </div>
           <div className="absolute z-10 flex size-full flex-row justify-between rounded-lg bg-panel-background-poster-overlay opacity-0 transition-opacity group-hover:opacity-100">
+            {episode.Size > 0 && episode.AniDB?.ID && (
+              <div className="absolute top-1/2 left-1/2 -translate-1/2">
+                <CompanionPlayButton anidbEpisodeId={episode.AniDB.ID} />
+              </div>
+            )}
             <div className="flex w-14 flex-col items-center">
               <SelectedStateButton
                 selected={selected}

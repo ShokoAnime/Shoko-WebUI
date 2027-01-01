@@ -80,3 +80,88 @@ export const getStoredTheme = () => {
     return null;
   }
 };
+
+export type CompanionSettingsType = {
+  /** Whether to show Shoko Companion play and open-folder buttons for this user in this browser. */
+  enabled: boolean;
+  /** Optional reverse-proxy sub-path appended after the host in `shoko://` URLs (e.g. `/proxy/v2/client`). */
+  serverSubPath: string;
+};
+
+const COMPANION_KEY_PREFIX = 'companion:';
+export const DEFAULT_COMPANION_SETTINGS: CompanionSettingsType = {
+  enabled: false,
+  serverSubPath: '',
+};
+
+const companionListeners = new Set<() => void>();
+const companionSnapshotCache = new Map<string, { raw: string | null, value: CompanionSettingsType }>();
+
+const notifyCompanionListeners = () => {
+  companionListeners.forEach(listener => listener());
+};
+
+const handleCompanionStorageEvent = (event: StorageEvent) => {
+  if (event.storageArea !== globalThis.localStorage) return;
+  if (event.key === null || event.key.startsWith(COMPANION_KEY_PREFIX)) {
+    notifyCompanionListeners();
+  }
+};
+
+export const getCompanionStorageKey = (userId: number) =>
+  `${COMPANION_KEY_PREFIX}${globalThis.location.origin}:${userId}`;
+
+export const subscribeCompanionSettings = (listener: () => void) => {
+  if (companionListeners.size === 0) {
+    globalThis.addEventListener('storage', handleCompanionStorageEvent);
+  }
+  companionListeners.add(listener);
+
+  return () => {
+    companionListeners.delete(listener);
+    if (companionListeners.size === 0) {
+      globalThis.removeEventListener('storage', handleCompanionStorageEvent);
+    }
+  };
+};
+
+export const getCompanionSettings = (userId: number): CompanionSettingsType => {
+  const key = getCompanionStorageKey(userId);
+  let raw: string | null = null;
+  try {
+    raw = globalThis.localStorage.getItem(key);
+  } catch (_) {
+    return DEFAULT_COMPANION_SETTINGS;
+  }
+
+  const cached = companionSnapshotCache.get(key);
+  if (cached?.raw === raw) return cached.value;
+
+  let value = DEFAULT_COMPANION_SETTINGS;
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<CompanionSettingsType>;
+      value = {
+        enabled: parsed.enabled === true,
+        serverSubPath: typeof parsed.serverSubPath === 'string' ? parsed.serverSubPath : '',
+      };
+    } catch (_) {
+      value = DEFAULT_COMPANION_SETTINGS;
+    }
+  }
+
+  companionSnapshotCache.set(key, { raw, value });
+  return value;
+};
+
+export const setCompanionSettings = (userId: number, settings: CompanionSettingsType) => {
+  const key = getCompanionStorageKey(userId);
+  const raw = JSON.stringify(settings);
+  try {
+    globalThis.localStorage.setItem(key, raw);
+  } catch (_) { // Ignore storage errors.
+    return;
+  }
+  companionSnapshotCache.set(key, { raw, value: settings });
+  notifyCompanionListeners();
+};
