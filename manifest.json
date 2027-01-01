@@ -131,6 +131,14 @@
   ],
   "Dev": [
     {
+      "version": "2.6.2-dev.34",
+      "minServerVersion": "6.0.2-dev.27",
+      "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.34/Shoko-WebUI-v2.6.2-dev.34.zip",
+      "checksum": "sha256:844e1b12670c65cef8ae2975f1996c4be07a280d3042eb5b94f255f66f102c59",
+      "commit": "807c6bd36691f89dd566d424467f9c6402ebf2b0",
+      "releaseNotes": "<!-- Minimum Server Version: **6.0.2-dev.27** -->\n> [!Warning]\n> This version requires a **Shoko Server** of at least version **6.0.2-dev.27** to function. Attempting to use this package with a **Shoko Server** which does not meet this requirement will result in a locked UI.\n\n\n\n## What's Changed\n* fix(dynamic-ui): keep an action's changes when a read-only code editor updates by @hidden4003 in https://github.com/ShokoAnime/Shoko-WebUI/pull/1576\n\n\n**Full Changelog**: https://github.com/ShokoAnime/Shoko-WebUI/compare/v2.6.2-dev.33...v2.6.2-dev.34\n"
+    },
+    {
       "version": "2.6.2-dev.33",
       "minServerVersion": "6.0.2-dev.27",
       "downloadUrl": "https://github.com/ShokoAnime/Shoko-WebUI/releases/download/v2.6.2-dev.33/Shoko-WebUI-v2.6.2-dev.33.zip",
