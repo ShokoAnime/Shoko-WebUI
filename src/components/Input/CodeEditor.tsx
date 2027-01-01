@@ -18,9 +18,10 @@ const CodeEditor = ({ autoFormatOnLoad = false, language, onChange, readOnly = f
   return (
     <Editor
       defaultLanguage={language}
-      onChange={(nextValue) => {
+      onChange={(nextValue, event) => {
         // Formatting on load is not an edit: the user has not changed anything yet.
-        if (!isFormatting.current) onChange(nextValue ?? '');
+        // Nor is a flush: a new `value` for a read-only editor, reported to the previous render's `onChange`.
+        if (!isFormatting.current && !event.isFlush) onChange(nextValue ?? '');
       }}
       onMount={(editor) => {
         if (!autoFormatOnLoad) return;
