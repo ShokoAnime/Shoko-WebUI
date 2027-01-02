@@ -3,6 +3,7 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import cx from 'classnames';
 import { map } from 'lodash';
 
+import DeleteActionsTab from '@/components/Collection/Group/EditGroupTabs/DeleteActionsTab';
 import DescriptionTab from '@/components/Collection/Group/EditGroupTabs/DescriptionTab';
 import FileActionsTab from '@/components/Collection/Group/EditGroupTabs/FileActionsTab';
 import ImagesTab from '@/components/Collection/Group/EditGroupTabs/ImagesTab';
@@ -19,12 +20,14 @@ const tabs = {
   series: 'Series',
   images: 'Images',
   file_actions: 'File Actions',
+  delete_actions: 'Delete Actions',
 };
 
 const renderTab = (
   activeTab: string,
   groupId: number,
   onNestedModalChange: (open: boolean) => void,
+  onClose: () => void,
 ) => {
   if (groupId === -1) {
     return null;
@@ -39,6 +42,8 @@ const renderTab = (
       return <ImagesTab groupId={groupId} onNestedModalChange={onNestedModalChange} />;
     case 'file_actions':
       return <FileActionsTab groupId={groupId} />;
+    case 'delete_actions':
+      return <DeleteActionsTab groupId={groupId} onClose={onClose} onNestedModalChange={onNestedModalChange} />;
     case 'name':
     default:
       return <NameTab groupId={groupId} />;
@@ -55,11 +60,15 @@ const EditGroupModal = () => {
   const show = groupId !== -1;
   const canClose = !hasNestedModal;
 
-  const handleClose = () => {
-    if (!show || !canClose) return;
+  const closeModal = () => {
     setActiveTab('name');
     setHasNestedModal(false);
     dispatch(setGroupId(-1));
+  };
+
+  const handleClose = () => {
+    if (!show || !canClose) return;
+    closeModal();
   };
 
   useEffect(() => () => {
@@ -106,7 +115,7 @@ const EditGroupModal = () => {
         </div>
         <div className="border-r border-panel-border" />
         <div className="grow">
-          {renderTab(activeTab, groupId, setHasNestedModal)}
+          {renderTab(activeTab, groupId, setHasNestedModal, closeModal)}
         </div>
       </div>
     </ModalPanel>

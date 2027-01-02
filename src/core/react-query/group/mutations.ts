@@ -11,6 +11,7 @@ import type {
   PatchGroupRequestType,
   UploadGroupImageRequestType,
 } from '@/core/react-query/group/types';
+import type { ImageEntityValues } from '@/core/types/api/common';
 import type { SeriesType } from '@/core/types/api/series';
 
 // TODO: FIX INVALIDATIONS
@@ -68,20 +69,72 @@ export const useMoveGroupMutation = () =>
     },
   });
 
-export const useRelocateGroupFilesMutation = (groupId: number) =>
+const fetchGroupSeries = (groupId: number) =>
+  axios.get<unknown, SeriesType[]>(`Group/${groupId}/Series`, {
+    params: { recursive: true },
+  });
+
+const notifyGroupFileAction = (count: number, successMessage: string) => {
+  if (count === 0) {
+    toast.info('No series found in this group.');
+    return;
+  }
+  toast.success(successMessage);
+};
+
+const useGroupFileActionMutation = (
+  groupId: number,
+  action: 'Rehash' | 'Relocate' | 'Rescan',
+  successMessage: string,
+) =>
   useMutation({
     mutationFn: async () => {
-      const targetSeries = await axios.get<unknown, SeriesType[]>(`Group/${groupId}/Series`, {
-        params: { recursive: true },
-      });
+      const targetSeries = await fetchGroupSeries(groupId);
+      await Promise.all(
+        targetSeries.map(series => axios.post(`Series/${series.IDs.ID}/File/${action}`)),
+      );
+      return targetSeries.length;
+    },
+    onSuccess: count => notifyGroupFileAction(count, successMessage),
+  });
 
-      return Promise.all(
-        targetSeries.map(
-          series => axios.post(`Series/${series.IDs.ID}/File/Relocate`),
+export const useRescanGroupFilesMutation = (groupId: number) =>
+  useGroupFileActionMutation(groupId, 'Rescan', 'Group files rescan queued!');
+
+export const useRehashGroupFilesMutation = (groupId: number) =>
+  useGroupFileActionMutation(groupId, 'Rehash', 'Group files rehash queued!');
+
+export const useRelocateGroupFilesMutation = (groupId: number) =>
+  useGroupFileActionMutation(groupId, 'Relocate', 'Group files renamed/moved!');
+
+export const useDeleteGroupMutation = () =>
+  useMutation({
+    mutationFn: async ({
+      completelyRemove = false,
+      deleteFiles = false,
+      groupId,
+    }: {
+      completelyRemove?: boolean;
+      deleteFiles?: boolean;
+      groupId: number;
+    }) => {
+      const targetSeries = await fetchGroupSeries(groupId);
+      await Promise.all(
+        targetSeries.map(series =>
+          axios.delete(`Series/${series.IDs.ID}`, {
+            params: { deleteFiles, completelyRemove },
+          })
         ),
       );
+      return targetSeries.length;
     },
-    onSuccess: () => toast.success('Group files renamed/moved!'),
+    onSuccess: (_, { groupId }) => {
+      invalidateQueries(['filter']);
+      invalidateQueries(['groups']);
+      invalidateQueries(['group', groupId]);
+      invalidateQueries(['group-series', groupId]);
+      invalidateQueries(['series', 'without-files']);
+    },
   });
 
 export const useUploadGroupImageMutation = () =>
@@ -99,24 +152,24 @@ export const useUploadGroupImageMutation = () =>
     onError: (_, { imageType }) => toast.error(`Failed to upload ${imageEntityLabels[imageType].toLowerCase()}`),
   });
 
-export const useSetGroupDefaultImageMutation = (groupId: number) =>
+export const useSetGroupDefaultImageMutation = (groupId: number, imageType: ImageEntityValues = 'Primary') =>
   useMutation({
-    mutationFn: (imageUID: string) => axios.put(`Group/${groupId}/Images/Primary/Default`, { ID: imageUID }),
+    mutationFn: (imageUID: string) => axios.put(`Group/${groupId}/Images/${imageType}/Default`, { ID: imageUID }),
     onSuccess: () => {
-      toast.success(`Preferred ${imageEntityLabels.Primary} has been set.`);
+      toast.success(`Preferred ${imageEntityLabels[imageType]} has been set.`);
       invalidateQueries(['group', groupId]);
       invalidateQueries(['filter', 'preview']);
     },
-    onError: () => toast.error(`Failed to set preferred ${imageEntityLabels.Primary}.`),
+    onError: () => toast.error(`Failed to set preferred ${imageEntityLabels[imageType]}.`),
   });
 
-export const useUnsetGroupDefaultImageMutation = (groupId: number) =>
+export const useUnsetGroupDefaultImageMutation = (groupId: number, imageType: ImageEntityValues = 'Primary') =>
   useMutation({
-    mutationFn: () => axios.delete(`Group/${groupId}/Images/Primary/Default`),
+    mutationFn: () => axios.delete(`Group/${groupId}/Images/${imageType}/Default`),
     onSuccess: () => {
-      toast.success(`Preferred ${imageEntityLabels.Primary} has been unset.`);
+      toast.success(`Preferred ${imageEntityLabels[imageType]} has been unset.`);
       invalidateQueries(['group', groupId]);
       invalidateQueries(['filter', 'preview']);
     },
-    onError: () => toast.error(`Failed to unset preferred ${imageEntityLabels.Primary}.`),
+    onError: () => toast.error(`Failed to unset preferred ${imageEntityLabels[imageType]}.`),
   });

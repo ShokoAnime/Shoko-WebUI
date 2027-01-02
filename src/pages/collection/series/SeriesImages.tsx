@@ -74,9 +74,17 @@ const SeriesImages = () => {
   const [selectedImage, setSelectedImage] = useState<ImageType | null>(null);
   const imageLabel = tabType.slice(0, -1);
 
-  const { mutate: setPreferred } = useSetSeriesPreferredImageMutation(series.IDs.ID, tabToImageTypeMap[tabType]);
-  const { mutate: unsetPreferred } = useUnsetSeriesPreferredImageMutation(series.IDs.ID, tabToImageTypeMap[tabType]);
-  const { mutateAsync: deleteImage } = useDeleteImageMutation();
+  const { isPending: isSettingPreferred, mutate: setPreferred } = useSetSeriesPreferredImageMutation(
+    series.IDs.ID,
+    tabToImageTypeMap[tabType],
+  );
+  const { isPending: isUnsettingPreferred, mutate: unsetPreferred } = useUnsetSeriesPreferredImageMutation(
+    series.IDs.ID,
+    tabToImageTypeMap[tabType],
+  );
+  const { isPending: isDeleting, mutateAsync: deleteImage } = useDeleteImageMutation();
+  const isPreferring = isSettingPreferred || isUnsettingPreferred;
+  const isBusy = isPreferring || isDeleting;
   const [showUploadModal, toggleUploadModal] = useToggle(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -85,7 +93,7 @@ const SeriesImages = () => {
   };
 
   const handleTogglePreferredImage = () => {
-    if (!selectedImage) return;
+    if (!selectedImage || isBusy) return;
     if (selectedImage.Preferred) {
       unsetPreferred(undefined, { onSuccess: () => setSelectedImage(null) });
     } else {
@@ -94,7 +102,7 @@ const SeriesImages = () => {
   };
 
   const handleDeleteImage = async () => {
-    if (!selectedImage) return;
+    if (!selectedImage || isBusy) return;
     await deleteImage(selectedImage.UID, {
       onSuccess: () => setSelectedImage(null),
     });
@@ -157,7 +165,8 @@ const SeriesImages = () => {
             <Button
               buttonType="primary"
               buttonSize="normal"
-              disabled={!selectedImage}
+              disabled={!selectedImage || isBusy}
+              loading={isPreferring}
               onClick={handleTogglePreferredImage}
             >
               {selectedImage?.Preferred
@@ -167,7 +176,7 @@ const SeriesImages = () => {
             <Button
               buttonType="danger"
               buttonSize="normal"
-              disabled={!selectedImage || selectedImage.Source !== 'User'}
+              disabled={!selectedImage || selectedImage.Source !== 'User' || isBusy}
               tooltip={selectedImage && selectedImage.Source !== 'User'
                 ? 'Only user-uploaded images can be deleted'
                 : ''}

@@ -176,6 +176,7 @@ const EpisodeSummary = (
         show={editModalOpen}
         onClose={toggleEditModalOpen}
         episodeId={episodeId}
+        seriesId={seriesId}
       />
       {anidbSeriesId && episode.Size > 0 && (
         <>

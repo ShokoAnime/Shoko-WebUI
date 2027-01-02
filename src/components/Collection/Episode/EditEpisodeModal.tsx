@@ -3,6 +3,8 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import cx from 'classnames';
 import { map } from 'lodash';
 
+import DeleteActionsTab from '@/components/Collection/Episode/EditEpisodeTabs/DeleteActionsTab';
+import FileActionsTab from '@/components/Collection/Episode/EditEpisodeTabs/FileActionsTab';
 import ImagesTab from '@/components/Collection/Episode/EditEpisodeTabs/ImagesTab';
 import TextDescriptionTab from '@/components/Collection/TextDescriptionTab';
 import TextNameTab from '@/components/Collection/TextNameTab';
@@ -13,12 +15,16 @@ const tabs = {
   name: 'Name',
   description: 'Description',
   images: 'Images',
+  file_actions: 'File Actions',
+  delete_actions: 'Delete Actions',
 };
 
 const renderTab = (
   activeTab: string,
   episodeId: number,
   onNestedModalChange: (open: boolean) => void,
+  onClose: () => void,
+  seriesId?: number,
 ) => {
   switch (activeTab) {
     case 'description':
@@ -33,6 +39,17 @@ const renderTab = (
       );
     case 'images':
       return <ImagesTab episodeId={episodeId} onNestedModalChange={onNestedModalChange} />;
+    case 'file_actions':
+      return <FileActionsTab episodeId={episodeId} />;
+    case 'delete_actions':
+      return (
+        <DeleteActionsTab
+          episodeId={episodeId}
+          onClose={onClose}
+          onNestedModalChange={onNestedModalChange}
+          seriesId={seriesId}
+        />
+      );
     case 'name':
     default:
       return (
@@ -49,19 +66,24 @@ const renderTab = (
 type Props = {
   episodeId: number;
   onClose: () => void;
+  seriesId?: number;
   show: boolean;
 };
 
-const EditEpisodeModal = ({ episodeId, onClose, show }: Props) => {
+const EditEpisodeModal = ({ episodeId, onClose, seriesId, show }: Props) => {
   const [activeTab, setActiveTab] = useState<keyof typeof tabs>('name');
   const [hasNestedModal, setHasNestedModal] = useState(false);
   const canClose = !hasNestedModal;
 
-  const handleClose = () => {
-    if (!canClose) return;
+  const closeModal = () => {
     setActiveTab('name');
     setHasNestedModal(false);
     onClose();
+  };
+
+  const handleClose = () => {
+    if (!canClose) return;
+    closeModal();
   };
 
   useToggleModalKeybinds(show, 'modal');
@@ -104,7 +126,7 @@ const EditEpisodeModal = ({ episodeId, onClose, show }: Props) => {
         </div>
         <div className="border-r border-panel-border" />
         <div className="grow">
-          {show && episodeId > 0 && renderTab(activeTab, episodeId, setHasNestedModal)}
+          {show && episodeId > 0 && renderTab(activeTab, episodeId, setHasNestedModal, closeModal, seriesId)}
         </div>
       </div>
     </ModalPanel>

@@ -14,6 +14,8 @@ import type {
 import type { ListResultType } from '@/core/types/api';
 import type { ImageEntityValues } from '@/core/types/api/common';
 import type { EpisodeType } from '@/core/types/api/episode';
+import type { FileType } from '@/core/types/api/file';
+import type { RelocationPresetType } from '@/core/types/api/relocation';
 import type { InfiniteData } from '@tanstack/react-query';
 
 export const useHideEpisodeMutation = (seriesId?: number, nextUp = false) =>
@@ -117,4 +119,97 @@ export const useUnsetEpisodePreferredImageMutation = (episodeId: number, imageTy
       invalidateQueries(['series']);
     },
     onError: () => toast.error(`Failed to unset preferred ${imageEntityLabels[imageType]}.`),
+  });
+
+const fetchEpisodeFiles = async (episodeId: number) => {
+  const result = await axios.get<unknown, ListResultType<FileType>>(`Episode/${episodeId}/File`, {
+    params: { pageSize: 0 },
+  });
+  return result.List;
+};
+
+const notifyEpisodeFileAction = (count: number, successMessage: string) => {
+  if (count === 0) {
+    toast.info('No files found for this episode.');
+    return;
+  }
+  toast.success(successMessage);
+};
+
+const useEpisodeFileActionMutation = (
+  episodeId: number,
+  action: 'Rehash' | 'Rescan',
+  successMessage: string,
+  invalidateFiles = false,
+) =>
+  useMutation({
+    mutationFn: async () => {
+      const files = await fetchEpisodeFiles(episodeId);
+      await Promise.all(files.map(file => axios.post(`File/${file.ID}/${action}`)));
+      return files.length;
+    },
+    onSuccess: (count) => {
+      notifyEpisodeFileAction(count, successMessage);
+      if (invalidateFiles && count > 0) invalidateQueries(['episode', 'files', episodeId]);
+    },
+  });
+
+export const useRescanEpisodeFilesMutation = (episodeId: number) =>
+  useEpisodeFileActionMutation(episodeId, 'Rescan', 'Episode files rescan queued!', true);
+
+export const useRehashEpisodeFilesMutation = (episodeId: number) =>
+  useEpisodeFileActionMutation(episodeId, 'Rehash', 'Episode files rehash queued!');
+
+export const useRelocateEpisodeFilesMutation = (episodeId: number) =>
+  useMutation({
+    mutationFn: async (params: { allowRelocationInsideDestination?: boolean, move?: boolean, rename?: boolean }) => {
+      const files = await fetchEpisodeFiles(episodeId);
+      if (files.length === 0) return 'empty' as const;
+
+      const presets = await axios.get<unknown, RelocationPresetType[]>('Relocation/Preset');
+      const defaultPreset = presets.find(preset => preset.IsDefault);
+      if (!defaultPreset) return 'no-preset' as const;
+
+      await axios.post(
+        `Relocation/Preset/${defaultPreset.ID}/Relocate`,
+        files.map(file => file.ID),
+        { params: { ...params, deleteEmptyDirectories: true } },
+      );
+      return 'relocated' as const;
+    },
+    onSuccess: (status) => {
+      if (status === 'empty') {
+        toast.info('No files found for this episode.');
+        return;
+      }
+      if (status === 'no-preset') {
+        toast.error('No default renamer preset configured!');
+        return;
+      }
+      toast.success('Episode files renamed/moved!');
+      invalidateQueries(['episode', 'files', episodeId]);
+    },
+  });
+
+export const useDeleteEpisodeFilesMutation = (episodeId: number, seriesId?: number) =>
+  useMutation({
+    mutationFn: async ({ removeFiles }: { removeFiles: boolean }) => {
+      const files = await fetchEpisodeFiles(episodeId);
+      await Promise.all(
+        files.map(file =>
+          axios.delete(`File/${file.ID}`, {
+            params: { removeFiles, removeFolder: removeFiles },
+          })
+        ),
+      );
+      return files.length;
+    },
+    onSuccess: (count) => {
+      if (count === 0) return;
+      invalidateQueries(['episode', 'files', episodeId]);
+      if (!seriesId) return;
+      invalidateQueries(['series', seriesId, 'episodes']);
+      invalidateQueries(['series', seriesId, 'data']);
+      invalidateQueries(['series', seriesId, 'next-up']);
+    },
   });
