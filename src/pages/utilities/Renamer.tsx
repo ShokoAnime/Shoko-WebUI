@@ -3,6 +3,7 @@ import AnimateHeight from 'react-animate-height';
 import {
   mdiAlertCircleOutline,
   mdiCheckCircleOutline,
+  mdiCheckboxMarkedCircleMinusOutline,
   mdiCloseCircleOutline,
   mdiCogOutline,
   mdiFileDocumentEditOutline,
@@ -196,17 +197,33 @@ const getStatusColumn = (
 
 type MenuProps = {
   disable: boolean;
+  disableRemoveUnchanged: boolean;
   moveFiles: boolean;
+  onCancelRemoveUnchanged: () => void;
+  onRemoveUnchanged: () => Promise<void>;
+  removeUnchangedProgress: { checked: number, total: number } | null;
   renameFiles: boolean;
+  selectedRows: FileType[];
   toggleMoveFiles: () => void;
   toggleRenameFiles: () => void;
-  selectedRows: FileType[];
 };
 
 const Menu = (props: MenuProps) => {
-  const { disable, moveFiles, renameFiles, selectedRows, toggleMoveFiles, toggleRenameFiles } = props;
+  const {
+    disable,
+    disableRemoveUnchanged,
+    moveFiles,
+    onCancelRemoveUnchanged,
+    onRemoveUnchanged,
+    removeUnchangedProgress,
+    renameFiles,
+    selectedRows,
+    toggleMoveFiles,
+    toggleRenameFiles,
+  } = props;
 
   const dispatch = useDispatch();
+  const removingUnchanged = removeUnchangedProgress !== null;
 
   return (
     <div
@@ -219,17 +236,53 @@ const Menu = (props: MenuProps) => {
         onClick={() => dispatch(clearResults())}
         icon={mdiRefresh}
         name="Refresh"
+        disabled={removingUnchanged}
       />
       <MenuButton
         onClick={() => dispatch(removeFiles(selectedRows.map(row => row.ID)))}
         icon={mdiMinusCircleOutline}
         name="Remove"
-        disabled={!disable && selectedRows.length === 0}
+        disabled={(!disable && selectedRows.length === 0) || removingUnchanged}
       />
+      {removeUnchangedProgress
+        ? (
+          <div className="flex items-center gap-x-2">
+            <div className="flex items-center gap-x-2 text-base font-normal text-panel-text">
+              <Icon path={mdiLoading} size={1} spin />
+              <span>Checking</span>
+              <span className="tabular-nums">
+                {`${
+                  String(removeUnchangedProgress.checked).padStart(
+                    String(removeUnchangedProgress.total).length,
+                    '0',
+                  )
+                }/${removeUnchangedProgress.total}`}
+              </span>
+            </div>
+            <Button
+              onClick={onCancelRemoveUnchanged}
+              tooltip="Cancel"
+              className="flex items-center text-panel-text-primary"
+            >
+              <Icon path={mdiCloseCircleOutline} size={1} />
+            </Button>
+          </div>
+        )
+        : (
+          <MenuButton
+            onClick={() => {
+              onRemoveUnchanged().catch(console.error);
+            }}
+            icon={mdiCheckboxMarkedCircleMinusOutline}
+            name="Remove Unchanged"
+            disabled={!disable && disableRemoveUnchanged}
+          />
+        )}
       <MenuButton
         onClick={() => dispatch(clearFiles())}
         icon={mdiMinusCircleMultipleOutline}
         name="Remove All"
+        disabled={removingUnchanged}
       />
       <Checkbox
         id="move-files"
@@ -237,6 +290,7 @@ const Menu = (props: MenuProps) => {
         onChange={toggleMoveFiles}
         label="Move Files"
         labelRight
+        disabled={removingUnchanged}
       />
       <Checkbox
         id="rename-files"
@@ -244,6 +298,7 @@ const Menu = (props: MenuProps) => {
         onChange={toggleRenameFiles}
         label="Rename Files"
         labelRight
+        disabled={removingUnchanged}
       />
     </div>
   );
@@ -315,6 +370,19 @@ const Renamer = () => {
   const [showAddFilesModal, toggleAddFilesModal] = useToggle(false);
   const [showPresetModal, togglePresetModal] = useToggle(false);
   const [presetRename, setPresetRename] = useState(false);
+
+  const cancelRemoveUnchangedRef = useRef(false);
+  const [removeUnchangedProgress, setRemoveUnchangedProgress] = useState<
+    {
+      checked: number;
+      total: number;
+    } | null
+  >(null);
+  const removingUnchanged = removeUnchangedProgress !== null;
+
+  useEffect(() => () => {
+    cancelRemoveUnchangedRef.current = true;
+  }, []);
 
   const configEdited = renamerHasConfig && !isEqual(configQuery.data, newConfig);
   const configInitialized = !isEqual({}, newConfig);
@@ -474,6 +542,75 @@ const Renamer = () => {
     });
   };
 
+  const unchangedFileIds = addedFiles
+    .filter((file) => {
+      const result = relocationResults[file.ID];
+      return result !== undefined && !result.ErrorMessage && result.IsRelocated === false;
+    })
+    .map(file => file.ID);
+
+  const unloadedFileIds = addedFiles
+    .map(file => file.ID)
+    .filter(fileId => !relocationResults[fileId]);
+
+  const canPreviewUnloaded = unloadedFileIds.length > 0 && !!renamer && (!renamer.Configuration || configInitialized);
+  const disableRemoveUnchanged = removingUnchanged || (unchangedFileIds.length === 0 && !canPreviewUnloaded);
+
+  const handleCancelRemoveUnchanged = () => {
+    cancelRemoveUnchangedRef.current = true;
+  };
+
+  const handleRemoveUnchanged = async () => {
+    if (removingUnchanged) return;
+
+    const idsToRemove = [...unchangedFileIds];
+    if (!canPreviewUnloaded || !renamer) {
+      if (idsToRemove.length > 0) {
+        dispatch(removeFiles(idsToRemove));
+      }
+      return;
+    }
+
+    cancelRemoveUnchangedRef.current = false;
+    const total = unloadedFileIds.length;
+    setRemoveUnchangedProgress({ checked: 0, total });
+
+    try {
+      await chunk(unloadedFileIds, 1000).reduce<Promise<number>>(
+        async (previousCount, fileIdChunk) => {
+          const checkedSoFar = await previousCount;
+          if (cancelRemoveUnchangedRef.current) return checkedSoFar;
+
+          const results = await previewRelocation({
+            move: moveFiles,
+            rename: renameFiles,
+            FileIDs: fileIdChunk,
+            ProviderID: renamer.ID,
+            Configuration: renamerHasConfig ? newConfig : undefined,
+          });
+
+          for (const result of results) {
+            if (!result.ErrorMessage && result.IsRelocated === false) {
+              idsToRemove.push(result.FileID);
+            }
+          }
+
+          const nextChecked = checkedSoFar + fileIdChunk.length;
+          setRemoveUnchangedProgress({ checked: nextChecked, total });
+          return nextChecked;
+        },
+        Promise.resolve(0),
+      );
+    } catch (error) {
+      console.error(error);
+    }
+
+    if (idsToRemove.length > 0) {
+      dispatch(removeFiles(idsToRemove));
+    }
+    setRemoveUnchangedProgress(null);
+  };
+
   const [renameDisabled, renameDisabledReason] = useMemo(() => {
     if (isRelocatePending) return [true, 'Renaming in progress...'];
     if (configEdited) return [true, 'Config has been edited, please save before renaming files'];
@@ -489,12 +626,16 @@ const Renamer = () => {
         <ShokoPanel title="File Rename">
           <div className="flex items-center gap-x-3">
             <Menu
-              selectedRows={selectedRows}
+              disable={isRelocatePending}
+              disableRemoveUnchanged={disableRemoveUnchanged}
               moveFiles={moveFiles}
+              onCancelRemoveUnchanged={handleCancelRemoveUnchanged}
+              onRemoveUnchanged={handleRemoveUnchanged}
+              removeUnchangedProgress={removeUnchangedProgress}
               renameFiles={renameFiles}
+              selectedRows={selectedRows}
               toggleMoveFiles={toggleMoveFiles}
               toggleRenameFiles={toggleRenameFiles}
-              disable={isRelocatePending}
             />
             <div className="flex gap-x-3">
               <Button
@@ -502,7 +643,7 @@ const Renamer = () => {
                 buttonSize="normal"
                 className="flex h-13 items-center"
                 onClick={toggleSettings}
-                disabled={!relocationPresetsQuery.isSuccess}
+                disabled={!relocationPresetsQuery.isSuccess || removingUnchanged}
               >
                 <Icon path={mdiCogOutline} size={1} />
               </Button>
@@ -511,7 +652,7 @@ const Renamer = () => {
                 buttonSize="normal"
                 className="flex h-13 items-center"
                 onClick={toggleAddFilesModal}
-                disabled={isRelocatePending}
+                disabled={isRelocatePending || removingUnchanged}
               >
                 Add Files
               </Button>
@@ -521,7 +662,7 @@ const Renamer = () => {
                 className="flex h-13 flex-wrap items-center gap-x-2"
                 onClick={handleRename}
                 loading={isRelocatePending}
-                disabled={renameDisabled}
+                disabled={renameDisabled || removingUnchanged}
                 tooltip={renameDisabledReason}
               >
                 <Icon path={mdiFileDocumentEditOutline} size={1} />
@@ -533,7 +674,12 @@ const Renamer = () => {
         </ShokoPanel>
 
         <AnimateHeight height={showSettings ? 'auto' : 0}>
-          <div className={cx('my-3 flex h-128! gap-x-6', isRelocatePending && 'pointer-events-none opacity-65')}>
+          <div
+            className={cx(
+              'my-3 flex h-128! gap-x-6',
+              (isRelocatePending || removingUnchanged) && 'pointer-events-none opacity-65',
+            )}
+          >
             {relocationPresetsQuery.isSuccess && (
               <>
                 <div className="flex w-1/3 flex-col gap-y-6">
